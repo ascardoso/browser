@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIDI Chord Keyboard (88 keys)</title>
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f3f1ec;--ink:#1d1b19;--mute:#6d675f;--panel:#fff;--line:#d8d3c9;--accent:#1f6f6b;
+  --wkey:#fbfaf7;--bkey:#23211f;--wact:#3fb8ae;--bact:#1f8f86;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17191c;--ink:#ecebe7;--mute:#9a9a94;--panel:#202327;--line:#34383d;--accent:#5fd3c8;
+  --wkey:#d9d7d0;--bkey:#0e0f10;--wact:#3fb8ae;--bact:#5fd3c8;}}
+:root[data-theme="dark"]{--bg:#17191c;--ink:#ecebe7;--mute:#9a9a94;--panel:#202327;--line:#34383d;--accent:#5fd3c8;--wkey:#d9d7d0;--bkey:#0e0f10;--wact:#3fb8ae;--bact:#5fd3c8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:960px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:1.1rem;font-weight:600;margin:0}
+#status{font-size:.9rem;color:var(--mute)}
+#status.ok{color:var(--accent)}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ped{font-size:.8rem;color:var(--bg);background:var(--accent);border-radius:999px;padding:2px 10px;visibility:hidden}
+#ped.on{visibility:visible}
+.stage{margin:28px 0 24px;padding:28px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:center;height:230px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#chord{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.6rem,9vw,4.5rem);line-height:1.05;letter-spacing:-.02em;height:5.2rem;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+#chord.idle{color:var(--mute);font-size:clamp(1.3rem,4vw,1.8rem);letter-spacing:0;font-family:inherit}
+#alt{color:var(--mute);margin-top:6px;height:1.5em;overflow:hidden;white-space:nowrap;font-size:1rem}
+#notes{margin-top:14px;font-size:1.05rem;height:2.2rem;overflow:hidden;display:flex;gap:6px;justify-content:center;flex-wrap:nowrap}
+#notes span{white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 12px}
+.kbwrap{overflow-x:auto;border-radius:10px;padding-bottom:4px}
+#kb{position:relative;height:150px;min-width:1150px;user-select:none;touch-action:none}
+.w,.b{position:absolute;top:0;border-radius:0 0 5px 5px}
+.w{height:100%;background:var(--wkey);border:1px solid #0003;z-index:1}
+.b{height:62%;background:var(--bkey);z-index:2}
+.w.on{background:var(--wact)}.b.on{background:var(--bact)}
+.w .l{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;color:#6d675f;pointer-events:none}
+.w.on .l{color:#06201e}
+.hint{color:var(--mute);font-size:.85rem;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>MIDI chord keyboard <span id="ped">Sustain</span></h1>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="dev" aria-label="MIDI input device"><option>No device</option></select>
+      <button id="acc" title="Switch between sharp and flat spelling">♯ / ♭: ♯</button>
+      <button id="snd" aria-pressed="true">Sound: on</button>
+      <button id="stop" title="Release every note">Panic</button>
+      <button id="conn">Connect MIDI</button>
+    </div>
+  </header>
+  <div id="status">Press “Connect MIDI” and allow access. Or touch the keys or use your computer keyboard.</div>
+
+  <section class="stage" aria-live="polite">
+    <div id="chord" class="idle">Play some notes</div>
+    <div id="alt"></div>
+    <div id="notes"></div>
+  </section>
+
+  <div class="kbwrap" id="wrap"><div id="kb"></div></div>
+  <p class="hint">MIDI input needs Chrome, Edge or Opera (Safari doesn’t support Web MIDI). If the browser blocks access inside a preview, open the page in its own tab. The keyboard spans all 88 keys, A0 to C8; scroll it sideways on narrow screens. Touch or click keys with several fingers and slide across them for glissandi. Computer keys: A–K are the white keys from C4, W E T Y U the black keys; Z / X shift the octave; Space acts as a sustain pedal. A MIDI sustain pedal works too.</p>
+</main>
+<script>
+const SHARP=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],FLAT=["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
+let NAMES=SHARP;
+const TPL=[ // [suffix, intervals]; earlier = preferred
+["",[0,4,7]],["m",[0,3,7]],["7",[0,4,7,10]],["maj7",[0,4,7,11]],["m7",[0,3,7,10]],
+["dim",[0,3,6]],["aug",[0,4,8]],["sus4",[0,5,7]],["sus2",[0,2,7]],
+["6",[0,4,7,9]],["m6",[0,3,7,9]],["m7♭5",[0,3,6,10]],["dim7",[0,3,6,9]],["mMaj7",[0,3,7,11]],
+["add9",[0,2,4,7]],["madd9",[0,2,3,7]],["add11",[0,4,5,7]],["9",[0,2,4,7,10]],["maj9",[0,2,4,7,11]],["m9",[0,2,3,7,10]],
+["7sus4",[0,5,7,10]],["7♭9",[0,1,4,7,10]],["7♯9",[0,3,4,7,10]],["7♭5",[0,4,6,10]],["aug7",[0,4,8,10]],
+["7♯11",[0,4,6,7,10]],["7♭13",[0,4,7,8,10]],["9sus4",[0,2,5,7,10]],["6/9",[0,2,4,7,9]],["m6/9",[0,2,3,7,9]],
+["maj7♯11",[0,4,6,7,11]],["11",[0,2,4,5,7,10]],["m11",[0,2,3,5,7,10]],["13",[0,2,4,7,9,10]],["maj13",[0,2,4,7,9,11]],
+["5",[0,7]],["7(no5)",[0,4,10]],["m7(no5)",[0,3,10]],["maj7(no5)",[0,4,11]]
+];
+const INTV=["unison","minor 2nd","major 2nd","minor 3rd","major 3rd","perfect 4th","tritone","perfect 5th","minor 6th","major 6th","minor 7th","major 7th"];
+const held=new Map(),phys=new Set(); // held: sounding/counted notes (incl. sustained); phys: keys physically down
+let pedal=false;
+const el=id=>document.getElementById(id);
+const nm=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+
+function detect(){
+  const ms=[...held.keys()].sort((a,b)=>a-b);
+  if(!ms.length)return null;
+  const bass=ms[0]%12,pcs=[...new Set(ms.map(m=>m%12))];
+  if(pcs.length===1)return {main:NAMES[bass],alt:ms.length>1?"octave":"single note"};
+  const found=[];
+  for(const root of pcs){
+    const set=new Set(pcs.map(p=>(p-root+12)%12));
+    TPL.forEach(([suf,iv],i)=>{
+      if(iv.length===set.size&&iv.every(x=>set.has(x)))
+        found.push({name:NAMES[root]+suf+(root!==bass?"/"+NAMES[bass]:""),score:(root===bass?0:100)+i});
+    });
+  }
+  found.sort((a,b)=>a.score-b.score);
+  if(found.length){
+    const alts=[...new Set(found.slice(1).map(f=>f.name))].slice(0,3);
+    return {main:found[0].name,alt:alts.length?"also: "+alts.join(", "):""};
+  }
+  if(pcs.length===2)return {main:NAMES[ms[0]%12]+" + "+NAMES[ms[ms.length-1]%12],alt:INTV[(ms[ms.length-1]-ms[0])%12]};
+  return {main:null,alt:"No standard chord found"};
+}
+
+function render(){
+  const ms=[...held.keys()].sort((a,b)=>a-b);
+  document.querySelectorAll("#kb .on").forEach(k=>k.classList.remove("on"));
+  ms.forEach(m=>{const k=document.querySelector(`[data-m="${m}"]`);if(k)k.classList.add("on")});
+  const c=el("chord"),r=detect();
+  if(!r){c.className="idle";c.textContent="Play some notes";el("alt").textContent="";}
+  else if(r.main){c.className="";c.textContent=r.main;el("alt").textContent=r.alt||"";}
+  else{c.className="idle";c.textContent=r.alt;el("alt").textContent="";}
+  el("notes").innerHTML=ms.map(m=>`<span>${nm(m)}</span>`).join("");
+  el("ped").classList.toggle("on",pedal);
+}
+
+// Piano-ish synth (Web Audio)
+let ctx=null,master=null,muted=false;const voices=new Map();
+function initAudio(){
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();master=ctx.createDynamicsCompressor();const g=ctx.createGain();g.gain.value=.7;master.connect(g);g.connect(ctx.destination);}
+  if(ctx.state==="suspended")ctx.resume();
+}
+function killVoice(m,rel){
+  const v=voices.get(m);if(!v||!ctx)return;const t=ctx.currentTime;
+  v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.setTargetAtTime(0,t,rel/3);
+  v.oscs.forEach(o=>{try{o.stop(t+rel*2+.1)}catch(e){}});voices.delete(m);
+}
+function noteOn(m,v){
+  if(muted)return;initAudio();if(!ctx)return;killVoice(m,.03);
+  const t=ctx.currentTime,f=440*Math.pow(2,(m-69)/12),vel=Math.pow(v/127,1.3),peak=.32*vel+.04;
+  const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type="lowpass";
+  lp.frequency.setValueAtTime(Math.min(2000+vel*6000,12000),t);lp.frequency.setTargetAtTime(Math.max(f*2,800),t+.02,.6);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.004);
+  g.gain.setTargetAtTime(peak*.3,t+.004,.3);
+  g.gain.setTargetAtTime(0,t+.5,Math.max(.8,3.5-(m-36)/25));
+  g.connect(lp);lp.connect(master);
+  const oscs=[[1,"triangle",1,0],[2,"sine",.5,3],[3,"sine",.25,-4],[4,"sine",.1,5]].map(([mul,type,a,det])=>{
+    const o=ctx.createOscillator(),og=ctx.createGain();o.type=type;o.frequency.value=Math.min(f*mul,15000);o.detune.value=det;
+    og.gain.value=a;o.connect(og);og.connect(g);o.start(t);return o;});
+  voices.set(m,{g,oscs});
+}
+
+// Note handling, with sustain pedal
+const wrap=el("wrap");
+function follow(m){ // scroll the keyboard so a note played from MIDI/computer keys is visible
+  const k=document.querySelector(`[data-m="${m}"]`);
+  if(!k)return;const a=k.offsetLeft,b=a+k.offsetWidth;
+  if(a<wrap.scrollLeft||b>wrap.scrollLeft+wrap.clientWidth)wrap.scrollTo({left:a-wrap.clientWidth/2,behavior:"smooth"});
+}
+function on(m,v=100,fol){phys.add(m);held.set(m,v);render();noteOn(m,v);if(fol)follow(m)}
+function off(m){phys.delete(m);if(pedal)return;held.delete(m);render();killVoice(m,.25)}
+function setPedal(d){
+  if(d===pedal)return;pedal=d;
+  if(!d)for(const m of [...held.keys()])if(!phys.has(m)){held.delete(m);killVoice(m,.4)}
+  render();
+}
+function panic(){
+  held.clear();phys.clear();pedal=false;ptr.clear();ck.clear();
+  [...voices.keys()].forEach(m=>killVoice(m,.05));render();
+}
+el("stop").onclick=panic;
+el("snd").onclick=()=>{
+  muted=!muted;el("snd").textContent="Sound: "+(muted?"off":"on");el("snd").setAttribute("aria-pressed",String(!muted));
+  if(muted)[...voices.keys()].forEach(m=>killVoice(m,.1));else initAudio();
+};
+el("acc").onclick=()=>{NAMES=NAMES===SHARP?FLAT:SHARP;el("acc").textContent="♯ / ♭: "+(NAMES===SHARP?"♯":"♭");render()};
+
+// On-screen keyboard: 88 keys (A0 = 21 to C8 = 108), multi-touch with glissando
+const ptr=new Map();
+(function build(){
+  const kb=el("kb"),LO=21,HI=108,isB=m=>[1,3,6,8,10].includes(m%12);
+  let whites=0;for(let m=LO;m<=HI;m++)if(!isB(m))whites++;
+  const w=100/whites,bw=w*.62;let wi=0,c4=0;
+  for(let m=LO;m<=HI;m++){
+    const d=document.createElement("div");d.dataset.m=m;
+    if(isB(m)){d.className="b";d.style.width=bw+"%";d.style.left=(wi*w-bw/2)+"%";}
+    else{d.className="w";d.style.width=w+"%";d.style.left=(wi*w)+"%";
+      if(m%12===0)d.innerHTML=`<span class="l">C${Math.floor(m/12)-1}</span>`;
+      if(m===60)c4=wi;wi++;}
+    kb.appendChild(d);
+  }
+  const keyAt=(x,y)=>{const e=document.elementFromPoint(x,y),d=e&&e.closest?e.closest("[data-m]"):null;return d&&kb.contains(d)?+d.dataset.m:null};
+  kb.addEventListener("pointerdown",e=>{const m=keyAt(e.clientX,e.clientY);if(m===null)return;ptr.set(e.pointerId,m);kb.setPointerCapture(e.pointerId);on(m)});
+  kb.addEventListener("pointermove",e=>{
+    if(!ptr.has(e.pointerId))return;const m=keyAt(e.clientX,e.clientY),o=ptr.get(e.pointerId);
+    if(m!==null&&m!==o){ptr.set(e.pointerId,m);off(o);on(m)}
+  });
+  const up=e=>{if(ptr.has(e.pointerId)){off(ptr.get(e.pointerId));ptr.delete(e.pointerId)}};
+  kb.addEventListener("pointerup",up);kb.addEventListener("pointercancel",up);
+  wrap.scrollLeft=kb.scrollWidth*c4/whites-wrap.clientWidth/2; // start centred on middle C
+})();
+
+// Computer keyboard
+const MAP={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
+let oct=4;const ck=new Map();
+addEventListener("keydown",e=>{
+  if(e.repeat||e.metaKey||e.ctrlKey||e.target.tagName==="SELECT")return;
+  const k=e.key.toLowerCase();
+  if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();setPedal(true);return}
+  if(k==="z"){oct=Math.max(0,oct-1);return}
+  if(k==="x"){oct=Math.min(7,oct+1);return}
+  if(k in MAP&&!ck.has(k)){const m=12*(oct+1)+MAP[k];ck.set(k,m);on(m,100,true)}
+});
+addEventListener("keyup",e=>{
+  if(e.key===" "){setPedal(false);return}
+  const k=e.key.toLowerCase();if(ck.has(k)){off(ck.get(k));ck.delete(k)}
+});
+
+// Web MIDI
+let access=null;
+function status(t,ok){const s=el("status");s.textContent=t;s.className=ok?"ok":""}
+function handle(e){
+  const [s,a,b]=e.data,cmd=s&0xf0;
+  if(cmd===0x90&&b>0)on(a,b,true);
+  else if(cmd===0x80||(cmd===0x90&&b===0))off(a);
+  else if(cmd===0xb0){
+    if(a===64)setPedal(b>=64);
+    else if(a===123||a===120)panic();
+  }
+}
+function bind(){
+  const sel=el("dev");sel.innerHTML="";
+  const ins=[...access.inputs.values()];
+  access.inputs.forEach(i=>i.onmidimessage=null);
+  if(!ins.length){sel.innerHTML="<option>No device</option>";status("Connected, but no MIDI input found. Plug in a keyboard.");return}
+  const all=document.createElement("option");all.value="all";all.textContent="All inputs";sel.appendChild(all);
+  ins.forEach(i=>{const o=document.createElement("option");o.value=i.id;o.textContent=i.name||i.id;sel.appendChild(o)});
+  const use=()=>{
+    ins.forEach(i=>i.onmidimessage=null);
+    ins.filter(i=>sel.value==="all"||i.id===sel.value).forEach(i=>i.onmidimessage=handle);
+    panic();
+  };
+  sel.onchange=use;use();
+  status("Listening: "+ins.map(i=>i.name).join(", "),true);
+}
+el("conn").onclick=async()=>{
+  initAudio();
+  if(!navigator.requestMIDIAccess){status("This browser doesn’t support Web MIDI. Try Chrome, Edge or Opera. The on-screen and computer keyboards still work.");return}
+  try{
+    access=await navigator.requestMIDIAccess();
+    access.onstatechange=bind;bind();
+  }catch(err){
+    status("MIDI access was blocked ("+(err.name||"error")+"). Allow MIDI in the browser prompt, or open this page in its own tab.");
+  }
+};
+</script>
+</body>
+</html>
