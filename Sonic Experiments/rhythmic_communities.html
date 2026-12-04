@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhythmic Communities — an emergent music laboratory</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#191d24;--panel2:#202630;--line:#303845;--ink:#e9edf2;--muted:#9aa6b5;--accent:#e6b875;--a:#e6b875;--b:#7dc6bb;--c:#a99be8;--d:#e58ca0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29313c 0,#101216 55%);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 22px 40px}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:20px}
+h1{font-size:clamp(25px,4vw,38px);font-weight:500;letter-spacing:-.04em;margin:0 0 5px}.sub{color:var(--muted);max-width:650px}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.18em;font-size:10px;margin-bottom:8px}
+button{border:1px solid var(--line);background:#252c36;color:var(--ink);padding:10px 15px;border-radius:8px;cursor:pointer;font:inherit;transition:.15s}button:hover{background:#303a47;border-color:#667386}button.primary{background:#b78d58;color:#151515;border-color:#d3ad7d;font-weight:650}button:disabled{opacity:.4;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:14px}
+.panel{background:linear-gradient(145deg,#1b2028,#171b21);border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:0 12px 35px #0003}
+.panel h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#c5ced9;margin:0 0 13px}
+.community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.community{background:#151a20;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.comm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.name{font-size:14px;font-weight:650}.tag{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+canvas{display:block;width:100%;height:auto}.wheel{width:100%;max-width:220px;margin:4px auto 2px}.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.meter{height:4px;background:#303640;border-radius:4px;overflow:hidden;margin-top:6px}.meter span{display:block;height:100%;width:0;background:var(--col);transition:width .15s}
+.global{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.metric{background:#151a20;border:1px solid var(--line);border-radius:9px;padding:12px}.metric .big{font-size:27px;font-variant-numeric:tabular-nums;font-weight:350}.metric small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+.controls{display:grid;gap:15px}.control label{display:flex;justify-content:space-between;gap:12px;color:#d9e0e8;font-size:12px;margin-bottom:6px}.control output{color:var(--accent);font-variant-numeric:tabular-nums}.control input{width:100%;accent-color:var(--accent)}.hint{font-size:11px;color:var(--muted);margin-top:3px}
+.palette{display:grid;gap:8px}.voice{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:8px;font-size:12px;color:#dce2e9}.dot{width:9px;height:9px;border-radius:50%;background:var(--col)}.voice input{accent-color:var(--col)}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.widecanvas{width:100%;height:130px}.note{color:var(--muted);font-size:11px;margin-top:8px}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.led{width:7px;height:7px;border-radius:50%;background:#606975}.led.on{background:#8bc6a4;box-shadow:0 0 10px #8bc6a4}
+.footer{margin-top:18px;color:#7f8996;font-size:11px;text-align:center}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}.top{display:block}.actions{margin-top:14px}.community-grid{gap:8px}}
+@media(max-width:440px){main{padding:18px 12px}.community-grid{grid-template-columns:1fr 1fr}.panel{padding:12px}.community{padding:8px}.wheel{max-width:160px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top">
+  <div><div class="eyebrow">An emergent music laboratory · experiment 02</div><h1>Rhythmic Communities</h1><div class="sub">Four small worlds, each finding its own pulse. Turn up their relationships and listen for the moments when separate rhythms begin to influence one another.</div></div>
+  <div class="actions"><button class="primary" id="start">▶ Start listening</button><button id="new">New world</button><button id="reset">Scatter phases</button></div>
+ </div>
+ <div class="layout">
+  <section class="panel">
+   <h2>The communities <span class="status" style="float:right"><i class="led" id="led"></i><span id="state">Paused</span></span></h2>
+   <div class="community-grid" id="communities"></div>
+   <div class="global">
+    <div class="metric"><small>Global coherence</small><div class="big" id="globalR">0.00</div><div class="hint">Are all four groups aligned?</div></div>
+    <div class="metric"><small>Local coherence</small><div class="big" id="localR">0.00</div><div class="hint">Average agreement inside each group</div></div>
+   </div>
+  </section>
+  <aside class="panel">
+   <h2>Relationships</h2>
+   <div class="controls">
+    <div class="control"><label for="inside">Within-community influence <output id="insideVal">72%</output></label><input id="inside" type="range" min="0" max="100" value="72"><div class="hint">How strongly neighbors in the same group pull together.</div></div>
+    <div class="control"><label for="between">Between-community influence <output id="betweenVal">12%</output></label><input id="between" type="range" min="0" max="100" value="12"><div class="hint">How much the four groups affect one another.</div></div>
+    <div class="control"><label for="freedom">Rhythmic freedom <output id="freedomVal">38%</output></label><input id="freedom" type="range" min="0" max="100" value="38"><div class="hint">Variation in each member's natural tempo.</div></div>
+    <div class="control"><label for="tempo">Overall pace <output id="tempoVal">100%</output></label><input id="tempo" type="range" min="55" max="145" value="100"><div class="hint">Affects the whole ecosystem, not a fixed beat.</div></div>
+    <div class="control"><label for="volume">Listening level <output id="volumeVal">35%</output></label><input id="volume" type="range" min="0" max="100" value="35"></div>
+    <div><h2 style="margin:0 0 9px">Voices</h2><div class="palette" id="voices"></div></div>
+   </div>
+  </aside>
+ </div>
+ <div class="bottom">
+  <section class="panel"><h2>Collective movement · coherence over time</h2><canvas id="history" class="widecanvas" width="650" height="130"></canvas><div class="note">Gold: global coherence · colored traces: each community's internal coherence. A low global score can coexist with four highly organized groups.</div></section>
+  <section class="panel"><h2>Listening notes</h2><div id="narrative" style="font-size:13px;color:#d4dce5;min-height:70px">Start the sound, then slowly increase within-community influence. Listen for each group to settle into its own recurring pattern.</div><div class="note">This is a generative model inspired by coupled oscillators, not a simulation of any particular biological system.</div></section>
+ </div>
+ <div class="footer">No score. No destination. Let the system find its own temporary arrangements.</div>
+</main>
+<script>
+(()=>{
+const groups=[
+ {name:"The Pulse",kind:"low / rounded",color:"#e6b875",base:.78,wave:"triangle",notes:[55,82.41,110,146.83,164.81,220]},
+ {name:"The Motion",kind:"plucked / bright",color:"#7dc6bb",base:1.13,wave:"pluck",notes:[261.63,293.66,349.23,392,440,523.25]},
+ {name:"The Atmosphere",kind:"sustained / soft",color:"#a99be8",base:.53,wave:"pad",notes:[130.81,164.81,196,220,261.63,293.66]},
+ {name:"The Wanderers",kind:"bell / drifting",color:"#e58ca0",base:1.47,wave:"bell",notes:[392,440,493.88,587.33,659.25,783.99]}
+];
+const N=6,TAU=Math.PI*2;let agents=[],running=false,audio=null,master=null,last=0,history=[],lastNarrative=0;
+const $=id=>document.getElementById(id);
+const params=()=>({inside:+$("inside").value/100*4.2,between:+$("between").value/100*1.25,freedom:+$("freedom").value/100,tempo:+$("tempo").value/100});
+function makeAgents(){agents=[];groups.forEach((g,gi)=>{for(let j=0;j<N;j++)agents.push({g:gi,j,phase:Math.random()*TAU,base:g.base*(.86+Math.random()*.28),prev:0,coh:0})});history=[]}
+function wrap(x){return ((x%TAU)+TAU)%TAU}
+function stats(){let local=[];groups.forEach((g,gi)=>{let aa=agents.filter(a=>a.g===gi),x=0,y=0;aa.forEach(a=>{x+=Math.cos(a.phase);y+=Math.sin(a.phase)});local.push(Math.hypot(x,y)/aa.length)});let x=0,y=0;agents.forEach(a=>{x+=Math.cos(a.phase);y+=Math.sin(a.phase)});return {local,global:Math.hypot(x,y)/agents.length,mean:local.reduce((a,b)=>a+b,0)/4}}
+function buildUI(){
+ const c=$("communities");c.innerHTML="";groups.forEach((g,i)=>{let el=document.createElement("div");el.className="community";el.innerHTML=`<div class="comm-head"><span class="name" style="color:${g.color}">${g.name}</span><span class="tag">${g.kind}</span></div><canvas class="wheel" id="wheel${i}" width="220" height="190"></canvas><div class="stats"><span>Internal coherence</span><b id="coh${i}">0.00</b></div><div class="meter"><span id="bar${i}" style="--col:${g.color};background:${g.color}"></span></div>`;c.appendChild(el)});
+ const v=$("voices");v.innerHTML="";groups.forEach((g,i)=>{let el=document.createElement("label");el.className="voice";el.innerHTML=`<span class="dot" style="--col:${g.color}"></span><span>${g.name}</span><input type="checkbox" checked id="voice${i}" aria-label="Enable ${g.name}">`;v.appendChild(el)});
+}
+function drawWheel(i){let cv=$("wheel"+i),ctx=cv.getContext("2d"),w=cv.width,h=cv.height,cx=w/2,cy=h/2,r=65;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#39424e";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke();for(let k=0;k<12;k++){let a=k*TAU/12;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(r-3),cy+Math.sin(a)*(r-3));ctx.lineTo(cx+Math.cos(a)*(r+3),cy+Math.sin(a)*(r+3));ctx.stroke()}
+ let aa=agents.filter(a=>a.g===i);aa.forEach((a,j)=>{let x=cx+Math.cos(a.phase)*r,y=cy+Math.sin(a.phase)*r;ctx.fillStyle=groups[i].color;ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(x,y,5,0,TAU);ctx.fill();ctx.globalAlpha=1});
+ let x=0,y=0;aa.forEach(a=>{x+=Math.cos(a.phase);y+=Math.sin(a.phase)});x/=aa.length;y/=aa.length;ctx.strokeStyle=groups[i].color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+x*r,cy+y*r);ctx.stroke();ctx.fillStyle="#9aa6b5";ctx.font="10px system-ui";ctx.textAlign="center";ctx.fillText("phase space",cx,h-5);
+}
+function drawHistory(){let cv=$("history"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#303845";ctx.lineWidth=1;for(let y=0;y<=1;y+=.25){let yy=h-12-y*(h-24);ctx.beginPath();ctx.moveTo(28,yy);ctx.lineTo(w-5,yy);ctx.stroke()}ctx.fillStyle="#8793a2";ctx.font="10px system-ui";ctx.fillText("1",8,17);ctx.fillText("0",8,h-10);let series=[{color:"#e6b875",key:"global"},...groups.map((g,i)=>({color:g.color,key:"local"+i}))];series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=s.key==="global"?2:1.4;ctx.beginPath();history.forEach((d,i)=>{let x=28+i/(Math.max(1,history.length-1))*(w-35),y=h-12-d[s.key]*(h-24);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke()})}
+function updateUI(st){groups.forEach((g,i)=>{drawWheel(i);$("coh"+i).textContent=st.local[i].toFixed(2);$("bar"+i).style.width=(st.local[i]*100)+"%"});$("globalR").textContent=st.global.toFixed(2);$("localR").textContent=st.mean.toFixed(2);drawHistory();if(performance.now()-lastNarrative>1800){let max=Math.max(...st.local),min=Math.min(...st.local);let msg=st.global>.78?"The four groups are moving in close agreement. Listen for a shared pulse emerging across the whole field.":min>.72?"Each community is finding its own internal order, while the larger world remains diverse.":max-min>.35?"One community is gathering faster than the others. Notice how its character differs from the looser groups.":st.mean<.35?"The field is still loose and exploratory. Individual rhythms are wandering before any strong local agreement forms.":"Small pockets of agreement are forming. The groups may settle at different speeds."; $("narrative").textContent=msg;lastNarrative=performance.now()}}
+function step(dt){let p=params(),old=agents.map(a=>a.phase);agents.forEach((a,i)=>{let own=0,other=0;for(let j=0;j<agents.length;j++){if(i===j)continue;let b=agents[j],v=Math.sin(old[j]-old[i]);if(a.g===b.g)own+=v;else other+=v}let intr=own/(N-1),inter=other/(agents.length-N);let rate=a.base*p.tempo;let d=rate*TAU + p.inside*intr + p.between*inter; a.phase=wrap(a.phase+d*dt);});
+ // Trigger note on phase wrap. The phase is a rhythm generator; timbre makes communities audible.
+ if(running&&audio){agents.forEach((a,i)=>{if(a.phase<old[i] && old[i]-a.phase>Math.PI){let voice=$("voice"+a.g);if(voice.checked)trigger(a.g,a.j)}})}
+}
+function ensureAudio(){if(audio)return;audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=+$("volume").value/100*.55;master.connect(audio.destination)}
+function trigger(gi,j){let now=audio.currentTime,g=groups[gi],freq=g.notes[j],osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.connect(filter);filter.connect(gain);gain.connect(master);
+ if(gi===0){osc.type="triangle";osc.frequency.setValueAtTime(freq,now);filter.type="lowpass";filter.frequency.value=380;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.20,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.42);osc.start(now);osc.stop(now+.45)}
+ if(gi===1){osc.type="triangle";osc.frequency.setValueAtTime(freq,now);filter.type="lowpass";filter.frequency.setValueAtTime(3500,now);filter.frequency.exponentialRampToValueAtTime(650,now+.18);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.13,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+.24);osc.start(now);osc.stop(now+.26)}
+ if(gi===2){osc.type="sine";osc.frequency.setValueAtTime(freq/2,now);filter.type="lowpass";filter.frequency.value=900;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.065,now+.12);gain.gain.exponentialRampToValueAtTime(.0001,now+1.15);osc.start(now);osc.stop(now+1.2)}
+ if(gi===3){osc.type="sine";osc.frequency.setValueAtTime(freq,now);osc.frequency.exponentialRampToValueAtTime(freq*2.01,now+.025);filter.type="highpass";filter.frequency.value=300;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.004);gain.gain.exponentialRampToValueAtTime(.0001,now+.58);osc.start(now);osc.stop(now+.6)}
+}
+function frame(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||.016);last=t;step(dt);let st=stats();if(!history.length||t-(frame.lastHist||0)>110){history.push({global:st.global,...Object.fromEntries(st.local.map((v,i)=>["local"+i,v]))});if(history.length>180)history.shift();frame.lastHist=t}updateUI(st);requestAnimationFrame(frame)}
+function setRun(v){running=v;$("start").textContent=v?"Ⅱ Pause":"▶ Start listening";$("led").classList.toggle("on",v);$("state").textContent=v?"Running":"Paused";if(v){ensureAudio();audio.resume();last=performance.now();requestAnimationFrame(frame)}}
+$("start").onclick=()=>setRun(!running);$("new").onclick=()=>{makeAgents();updateUI(stats())};$("reset").onclick=()=>{agents.forEach(a=>a.phase=Math.random()*TAU);updateUI(stats())};
+["inside","between","freedom","tempo","volume"].forEach(id=>$(id).addEventListener("input",()=>{let v=+$(id).value,suffix=id==="tempo"?"%": "%";$(id+"Val").textContent=v+suffix;if(id==="volume"&&master)master.gain.setTargetAtTime(v/100*.55,audio.currentTime,.03)}));
+$("freedom").addEventListener("input",()=>{let f=params().freedom;agents.forEach(a=>{a.base=groups[a.g].base*(1+(Math.random()-.5)*f*.9)})});
+buildUI();makeAgents();updateUI(stats());
+})();
+</script>
+</body></html>

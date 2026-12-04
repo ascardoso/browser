@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gathering — Emergent Music Laboratory</title>
+<style>
+:root{
+  --bg:#101316;--panel:#191f23;--panel2:#20282d;--line:#344047;
+  --text:#e8eceb;--muted:#9ba9aa;--accent:#8bd4c4;--accent2:#e5bd82;
+  --glow:rgba(139,212,196,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263238 0%,var(--bg) 55%);
+ color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 22px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
+.eyebrow{color:var(--accent);letter-spacing:.19em;text-transform:uppercase;font-size:11px;font-weight:700}
+h1{font:500 clamp(32px,5vw,48px)/1.05 Georgia,serif;margin:7px 0 8px;letter-spacing:-.025em}
+.subtitle{color:var(--muted);max-width:650px}
+.version{color:var(--muted);font-size:12px;text-align:right}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.panel{background:linear-gradient(145deg,rgba(31,40,45,.96),rgba(22,28,32,.96));border:1px solid var(--line);
+ border-radius:16px;padding:18px;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.panel h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c7d2d0;font-weight:650;margin:0 0 12px}
+.phase-wrap{position:relative}
+canvas{display:block;width:100%;height:auto}
+#phase{max-height:420px}
+.phase-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.meter-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.big-number{font:42px/1 Georgia,serif;color:var(--accent);font-variant-numeric:tabular-nums}
+.meter-label{color:var(--muted);font-size:12px}
+#history{height:112px;margin-top:8px}
+#spectrum{height:116px;margin-top:8px}
+.controls{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.control{padding:14px;border-radius:12px;background:rgba(10,14,16,.25);border:1px solid rgba(85,105,111,.35)}
+.control-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+label{font-size:13px;color:#d7dfdd}
+output{color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.small{color:var(--muted);font-size:11px;margin-top:5px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{border:1px solid #53636a;background:#263238;color:var(--text);border-radius:999px;padding:11px 19px;
+ font:600 13px system-ui;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--accent);background:#304148}
+button.primary{background:var(--accent);border-color:var(--accent);color:#12201e}
+button.primary:hover{background:#a4e4d5}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{margin-left:auto;align-self:center;color:var(--muted);font-size:12px}
+.note{margin-top:16px;padding:15px 17px;border-left:2px solid var(--accent2);background:rgba(229,189,130,.06);
+ border-radius:0 10px 10px 0;color:#c5cfcc;font-size:13px}
+.note strong{color:#f0d2a7;font-weight:600}
+footer{margin-top:18px;color:#788689;font-size:11px;display:flex;justify-content:space-between;gap:15px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr}header{display:block}.version{text-align:left;margin-top:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div>
+  <div class="eyebrow">Resonance · Emergent Music Laboratory</div>
+  <h1>The Gathering</h1>
+  <div class="subtitle">A small population of independent oscillators. No conductor, no score — just interaction, feedback, and the possibility of collective rhythm.</div>
+ </div>
+ <div class="version">EXPERIMENT 01<br>COUPLED OSCILLATORS</div>
+</header>
+
+<div class="grid">
+ <section class="panel">
+  <h2>01 / Phase field</h2>
+  <div class="phase-wrap"><canvas id="phase" width="700" height="560"></canvas></div>
+  <div class="phase-caption"><span>Each dot is an oscillator's phase</span><span>One full circle = one cycle</span></div>
+ </section>
+ <section class="panel">
+  <h2>02 / Collective coherence</h2>
+  <div class="meter-head"><div><div class="big-number" id="rvalue">0.00</div><div class="meter-label">ORDER PARAMETER · R</div></div>
+   <div class="meter-label" id="state">DISPERSED</div></div>
+  <canvas id="history" width="620" height="180"></canvas>
+  <div class="small">A rising line means the phases are becoming more aligned.</div>
+  <div style="height:20px"></div>
+  <h2>03 / Sound spectrum</h2>
+  <canvas id="spectrum" width="620" height="180"></canvas>
+  <div class="small">Live frequency energy · summed oscillator output</div>
+ </section>
+</div>
+
+<section class="panel" style="margin-top:16px">
+ <h2>04 / Shape the conditions</h2>
+ <div class="controls">
+  <div class="control">
+   <div class="control-top"><label for="coupling">Coupling strength</label><output id="couplingOut">0.0</output></div>
+   <input id="coupling" type="range" min="0" max="18" step=".1" value="0">
+   <div class="small">How strongly each oscillator is influenced by the others.</div>
+  </div>
+  <div class="control">
+   <div class="control-top"><label for="spread">Natural frequency spread</label><output id="spreadOut">3.0 Hz</output></div>
+   <input id="spread" type="range" min=".2" max="7" step=".1" value="3">
+   <div class="small">How different the oscillators are before they interact.</div>
+  </div>
+  <div class="control">
+   <div class="control-top"><label for="count">Population</label><output id="countOut">24</output></div>
+   <input id="count" type="range" min="8" max="40" step="1" value="24">
+   <div class="small">Number of independent voices in the system.</div>
+  </div>
+  <div class="control">
+   <div class="control-top"><label for="pitch">Center pitch</label><output id="pitchOut">146.8 Hz</output></div>
+   <input id="pitch" type="range" min="80" max="240" step=".1" value="146.8">
+   <div class="small">The center frequency around which the voices are distributed.</div>
+  </div>
+ </div>
+ <div class="actions">
+  <button class="primary" id="start">Start listening</button>
+  <button id="pause" disabled>Pause</button>
+  <button id="reset">New gathering</button>
+  <button id="reseed">Randomize phases</button>
+  <div class="status" id="status">Ready · sound is off</div>
+ </div>
+</section>
+
+<div class="note"><strong>Try this:</strong> Start listening with coupling at zero. Let the independent voices drift for a little while. Then slowly raise coupling. Watch the dots, follow the coherence meter, and listen for the moment when separate motion begins to form a shared pulse.</div>
+<footer><span>Kuramoto-style phase coupling · simplified educational model</span><span>Audio starts only when you press Start listening</span></footer>
+</main>
+
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const phaseCanvas=$('phase'), pctx=phaseCanvas.getContext('2d');
+ const histCanvas=$('history'), hctx=histCanvas.getContext('2d');
+ const specCanvas=$('spectrum'), sctx=specCanvas.getContext('2d');
+ const TAU=Math.PI*2;
+ let N=24, phases=[], omegas=[], R=0, history=[], running=false, raf=0;
+ let lastTime=0, simAccumulator=0, audioCtx=null, processor=null, master=null, analyser=null;
+ let audioPhase=0, lastR=0, smoothSpectrum=null, sampleRate=44100;
+ const coupling=$('coupling'), spread=$('spread'), count=$('count'), pitch=$('pitch');
+
+ function normalRandom(){
+  let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);
+ }
+ function makePopulation(){
+  N=+count.value; phases=Array.from({length:N},()=>Math.random()*TAU);
+  const sigma=+spread.value/2.2;
+  omegas=Array.from({length:N},()=>normalRandom()*sigma*TAU);
+  history=[]; R=measureR(); lastR=R;
+ }
+ function measureR(){
+  let x=0,y=0; for(const p of phases){x+=Math.cos(p);y+=Math.sin(p);}
+  return Math.sqrt(x*x+y*y)/N;
+ }
+ function integrate(dt){
+  const K=+coupling.value;
+  const next=new Array(N);
+  for(let i=0;i<N;i++){
+   let sum=0;
+   for(let j=0;j<N;j++) if(i!==j) sum+=Math.sin(phases[j]-phases[i]);
+   next[i]=phases[i]+(omegas[i]+K*sum/N)*dt;
+  }
+  phases=next.map(p=>((p%TAU)+TAU)%TAU);
+  R=measureR();
+  history.push(R); if(history.length>300)history.shift();
+ }
+ function drawPhase(){
+  const w=phaseCanvas.width,h=phaseCanvas.height,cx=w/2,cy=h/2+4,r=205;
+  pctx.clearRect(0,0,w,h);
+  const grad=pctx.createRadialGradient(cx,cy,10,cx,cy,r+35);
+  grad.addColorStop(0,'rgba(139,212,196,.055)');grad.addColorStop(1,'rgba(139,212,196,0)');
+  pctx.fillStyle=grad;pctx.fillRect(0,0,w,h);
+  pctx.strokeStyle='rgba(164,185,184,.18)';pctx.lineWidth=1;
+  for(const rr of [r*.33,r*.66,r]){pctx.beginPath();pctx.arc(cx,cy,rr,0,TAU);pctx.stroke();}
+  pctx.beginPath();pctx.moveTo(cx-r-14,cy);pctx.lineTo(cx+r+14,cy);pctx.moveTo(cx,cy-r-14);pctx.lineTo(cx,cy+r+14);pctx.stroke();
+  pctx.fillStyle='#879697';pctx.font='13px system-ui';pctx.textAlign='center';
+  pctx.fillText('0°',cx+r+27,cy+4);pctx.fillText('90°',cx,cy-r-22);pctx.fillText('180°',cx-r-27,cy+4);pctx.fillText('270°',cx,cy+r+28);
+  // Mean phase vector
+  let mx=0,my=0;for(const p of phases){mx+=Math.cos(p);my+=Math.sin(p);}mx/=N;my/=N;
+  pctx.strokeStyle='rgba(229,189,130,.9)';pctx.lineWidth=3;pctx.beginPath();pctx.moveTo(cx,cy);pctx.lineTo(cx+mx*r,cy-my*r);pctx.stroke();
+  pctx.fillStyle='#e5bd82';pctx.beginPath();pctx.arc(cx+mx*r,cy-my*r,5,0,TAU);pctx.fill();
+  phases.forEach((p,i)=>{
+   const x=cx+Math.cos(p)*r,y=cy-Math.sin(p)*r;
+   const hue=160+i*4.2;
+   pctx.shadowBlur=10;pctx.shadowColor=`hsla(${hue},65%,65%,.45)`;
+   pctx.fillStyle=`hsl(${hue},55%,${65+(i%3)*5}%)`;
+   pctx.beginPath();pctx.arc(x,y,6.5,0,TAU);pctx.fill();pctx.shadowBlur=0;
+  });
+  pctx.fillStyle='rgba(220,232,228,.72)';pctx.font='12px system-ui';pctx.textAlign='center';
+  pctx.fillText(`${N} OSCILLATORS`,cx,cy+5);
+ }
+ function drawHistory(){
+  const w=histCanvas.width,h=histCanvas.height;hctx.clearRect(0,0,w,h);
+  hctx.strokeStyle='rgba(164,185,184,.16)';hctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=10+(h-25)*i/4;hctx.beginPath();hctx.moveTo(38,y);hctx.lineTo(w-8,y);hctx.stroke();}
+  hctx.fillStyle='#91a09f';hctx.font='11px system-ui';hctx.textAlign='right';
+  [1,.75,.5,.25,0].forEach((v,i)=>hctx.fillText(v.toFixed(2),31,14+(h-25)*i/4));
+  if(history.length>1){
+   const points=history;hctx.beginPath();
+   points.forEach((v,i)=>{const x=38+(w-48)*i/299,y=10+(h-25)*(1-v);if(i===0)hctx.moveTo(x,y);else hctx.lineTo(x,y);});
+   hctx.strokeStyle='#8bd4c4';hctx.lineWidth=2.5;hctx.shadowBlur=9;hctx.shadowColor='rgba(139,212,196,.35)';hctx.stroke();hctx.shadowBlur=0;
+  }
+ }
+ function drawSpectrum(){
+  const w=specCanvas.width,h=specCanvas.height;sctx.clearRect(0,0,w,h);
+  sctx.strokeStyle='rgba(164,185,184,.15)';
+  for(let i=1;i<5;i++){const y=i*h/5;sctx.beginPath();sctx.moveTo(0,y);sctx.lineTo(w,y);sctx.stroke();}
+  if(analyser && running){
+   const data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);
+   const bars=100, step=Math.max(1,Math.floor(data.length/bars)), bw=w/bars;
+   for(let i=0;i<bars;i++){
+    const val=data[i*step]/255, bh=val*(h-8);
+    sctx.fillStyle=`hsla(${155+i*.55},48%,${48+val*20}%,${.35+val*.55})`;
+    sctx.fillRect(i*bw+1,h-bh,bw-2,bh);
+   }
+  }else{
+   sctx.fillStyle='#7d8b8b';sctx.font='13px system-ui';sctx.textAlign='center';sctx.fillText('Start listening to see the live spectrum',w/2,h/2);
+  }
+ }
+ function updateReadout(){
+  $('rvalue').textContent=R.toFixed(2);
+  let label='DISPERSED';
+  if(R>.78)label='GATHERED';else if(R>.48)label='FORMING';else if(R>.22)label='STIRRING';
+  $('state').textContent=label;
+ }
+ function render(){
+  drawPhase();drawHistory();drawSpectrum();updateReadout();
+ }
+ function frame(t){
+  if(!running)return;
+  if(!lastTime)lastTime=t;
+  const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;
+  simAccumulator+=dt;
+  while(simAccumulator>=1/120){integrate(1/120);simAccumulator-=1/120;}
+  render();raf=requestAnimationFrame(frame);
+ }
+ function makeAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){$('status').textContent='Web Audio is not available in this browser';return false;}
+  audioCtx=new AC();sampleRate=audioCtx.sampleRate;
+  master=audioCtx.createGain();master.gain.value=.18;
+  analyser=audioCtx.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.78;
+  processor=audioCtx.createScriptProcessor(1024,0,1);
+  processor.onaudioprocess=e=>{
+   const out=e.outputBuffer.getChannelData(0);
+   const dt=out.length/sampleRate;
+   const K=+coupling.value;
+   // Update the Kuramoto phases once per audio block, then render a continuous
+   // carrier with those phase offsets. This keeps the demo lightweight.
+   const old=phases.slice(), next=new Array(N);
+   for(let i=0;i<N;i++){
+    let sum=0;for(let j=0;j<N;j++)if(i!==j)sum+=Math.sin(old[j]-old[i]);
+    next[i]=old[i]+(omegas[i]+K*sum/N)*dt;
+   }
+   phases=next.map(p=>((p%TAU)+TAU)%TAU);
+   R=measureR();history.push(R);if(history.length>300)history.shift();
+   const base=+pitch.value, norm=1/Math.sqrt(N);
+   for(let n=0;n<out.length;n++){
+    const carrier=TAU*base*(n/sampleRate);
+    let sum=0;
+    for(let i=0;i<N;i++)sum+=Math.sin(carrier+old[i]);
+    out[n]=.22*norm*sum;
+   }
+  };
+  processor.connect(master);master.connect(analyser);analyser.connect(audioCtx.destination);
+  return true;
+ }
+ async function start(){
+  if(!audioCtx&&!makeAudio())return;
+  await audioCtx.resume();
+  running=true;lastTime=0;$('start').disabled=true;$('pause').disabled=false;
+  $('status').textContent='Listening · oscillators are interacting';
+  raf=requestAnimationFrame(frame);
+ }
+ function pause(){
+  running=false;cancelAnimationFrame(raf);
+  if(audioCtx)audioCtx.suspend();
+  $('start').disabled=false;$('pause').disabled=true;$('status').textContent='Paused · the system is holding its state';
+  render();
+ }
+ function fresh(){
+  const was=running;
+  makePopulation();render();
+  if(was){lastTime=0;}
+ }
+ coupling.addEventListener('input',()=>{$('couplingOut').textContent=(+coupling.value).toFixed(1);});
+ spread.addEventListener('input',()=>{$('spreadOut').textContent=(+spread.value).toFixed(1)+' Hz';});
+ count.addEventListener('input',()=>{$('countOut').textContent=count.value;});
+ pitch.addEventListener('input',()=>{$('pitchOut').textContent=(+pitch.value).toFixed(1)+' Hz';});
+ $('start').addEventListener('click',start);
+ $('pause').addEventListener('click',pause);
+ $('reset').addEventListener('click',fresh);
+ $('reseed').addEventListener('click',()=>{phases=Array.from({length:N},()=>Math.random()*TAU);history=[];R=measureR();render();});
+ window.addEventListener('beforeunload',()=>{if(audioCtx)audioCtx.close();});
+ makePopulation();
+ $('couplingOut').textContent=(+coupling.value).toFixed(1);
+ $('spreadOut').textContent=(+spread.value).toFixed(1)+' Hz';
+ $('countOut').textContent=count.value;
+ $('pitchOut').textContent=(+pitch.value).toFixed(1)+' Hz';
+ render();
+})();
+</script>
+</body>
+</html>
