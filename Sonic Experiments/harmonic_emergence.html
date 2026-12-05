@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonic Emergence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:28px;background:#0b1119;color:#e8f0f7;font:15px system-ui;max-width:1100px;margin:auto}
+h1{font-size:clamp(30px,5vw,46px);margin:4px 0}.sub{color:#9aafc0;max-width:700px;line-height:1.55}.tag{color:#70d8dc;letter-spacing:2px;text-transform:uppercase;font-size:11px}
+main{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:22px}.panel{background:#131e2a;border:1px solid #2b3c4d;border-radius:15px;padding:18px;min-width:0}
+h2{font-size:15px;margin:0 0 14px}.panel canvas{width:100%;display:block}#spectrum{height:290px}#history{height:130px}
+.control{margin:15px 0}.control label{display:flex;justify-content:space-between;color:#d7e4ed}.control output{color:#70d8dc}input{width:100%;accent-color:#70d8dc}
+button{background:#203445;color:#eef7fa;border:1px solid #466075;padding:10px 14px;border-radius:8px;margin:5px 5px 0 0;cursor:pointer;font:inherit}button.primary{background:#b8e8e4;color:#102027;font-weight:700}
+.stats{display:flex;gap:9px;margin-top:12px}.stat{flex:1;background:#0c151f;padding:10px;border-radius:9px}.stat small{display:block;color:#91a5b5;font-size:10px;text-transform:uppercase}.stat b{font-size:21px}
+.note{font-size:12px;color:#91a5b5;line-height:1.5}.wide{grid-column:1/-1}
+@media(max-width:760px){main{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+<body><div class="tag">A generative listening experiment · 03</div><h1>Harmonic Emergence</h1>
+<p class="sub">Eight independent voices begin as slightly detuned tones. A gentle attraction draws them toward a shared harmonic family — while drift and disorder keep the system alive. The aim is to hear the pattern emerge, not simply switch it on.</p>
+<main>
+<section class="panel"><h2>The harmonic field</h2><canvas id="spectrum"></canvas><div class="stats">
+<div class="stat"><small>Harmonic order</small><b id="order">—</b></div><div class="stat"><small>Mean deviation</small><b id="deviation">—</b></div><div class="stat"><small>Active voices</small><b id="active">8 / 8</b></div></div>
+<p class="note">Gold lines mark integer multiples of the fundamental. Cyan markers show the moving voices.</p></section>
+<section class="panel"><h2>Shape the conditions</h2>
+<div class="control"><label>Harmonic attraction <output id="av">35%</output></label><input id="attraction" type="range" min="0" max="100" value="35"></div>
+<div class="control"><label>Frequency disorder <output id="dv">38%</output></label><input id="disorder" type="range" min="0" max="100" value="38"></div>
+<div class="control"><label>Slow wandering <output id="wv">18%</output></label><input id="wander" type="range" min="0" max="100" value="18"></div>
+<div class="control"><label>Fundamental pitch <output id="fv">110 Hz</output></label><input id="fundamental" type="range" min="65" max="180" value="110"></div>
+<div class="control"><label>Number of voices <output id="nv">8</output></label><input id="voices" type="range" min="2" max="8" value="8"></div>
+<div class="control"><label>Listening level <output id="vv">18%</output></label><input id="volume" type="range" min="0" max="50" value="18"></div>
+<button class="primary" id="start">Start listening</button><button id="pause">Pause</button><button id="reset">New gathering</button>
+<p class="note">Start at a comfortable low level. Headphones reveal the beating between nearby tones.</p></section>
+<section class="panel wide"><h2>Frequency paths over time</h2><canvas id="history"></canvas><p class="note">This is an intentionally simplified generative model. It explores harmonic attraction as a musical idea; it does not claim that natural systems universally organize this way.</p></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), colors=['#70d8dc','#f1c477','#d69bdc','#91d6a8','#f09d83','#8eaff0','#d4d98b','#e6a8bd'];
+let v=[],ctx=null,master=null,run=false,raf=0,last=0,hist=[];
+function fresh(){v=Array.from({length:8},(_,i)=>({f:+$('fundamental').value*(i+1)*(1+(Math.random()-.5)*1.15),amp:1/Math.pow(i+1,.7),osc:null,gain:null}));hist=[];draw()}
+function audio(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=+$('volume').value/100;master.connect(ctx.destination);v.forEach(x=>{x.osc=ctx.createOscillator();x.gain=ctx.createGain();x.osc.type='sine';x.osc.frequency.value=x.f;x.gain.gain.value=0;x.osc.connect(x.gain);x.gain.connect(master);x.osc.start()})}ctx.resume()}
+function stop(){run=false;$('start').textContent='Start listening';$('pause').textContent='Resume'}
+function tick(t){raf=0;if(!run)return;let dt=Math.min(.05,(t-last)/1000||.016);last=t;let f0=+$('fundamental').value,p=+$('attraction').value/100,d=+$('disorder').value/100,w=+$('wander').value/100,n=+$('voices').value;
+v.forEach((x,i)=>{let target=Math.max(1,Math.min(8,Math.round(x.f/f0)))*f0;x.f+=(target-x.f)*p*dt*2.3+(Math.random()-.5)*d*dt*30+Math.sin(t*.0002+i*1.6)*w*dt*7;x.f=Math.max(35,Math.min(1800,x.f));if(x.osc){x.osc.frequency.setTargetAtTime(x.f,ctx.currentTime,.04);x.gain.gain.setTargetAtTime(i<n?.07*x.amp:0,ctx.currentTime,.05)}});
+if(t%100<30){hist.push(v.map(x=>x.f));if(hist.length>180)hist.shift()}draw();raf=requestAnimationFrame(tick)}
+function canvas(c){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);let g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
+function draw(){let[g,w,h]=canvas($('spectrum'));g.clearRect(0,0,w,h);let l=40,r=w-12,t=18,b=h-28,min=50,max=1800,x=f=>l+Math.log(f/min)/Math.log(max/min)*(r-l);g.font='11px system-ui';g.fillStyle='#91a5b5';[50,100,200,400,800,1600].forEach(f=>{let xx=x(f);g.strokeStyle='#263748';g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();g.fillText(f>=1000?f/1000+'k':f,xx-9,b+17)});
+let f0=+$('fundamental').value;for(let k=1;k<=8;k++){let xx=x(k*f0);if(xx>r)continue;g.strokeStyle='#806b45';g.setLineDash([3,5]);g.beginPath();g.moveTo(xx,t);g.lineTo(xx,b);g.stroke();g.setLineDash([]);g.fillStyle='#f1c477';g.fillText(k,xx-3,t+11)}
+let dev=0,ord=0,n=+$('voices').value;v.forEach((q,i)=>{if(i>=n)return;let k=Math.max(1,Math.min(8,Math.round(q.f/f0))),target=k*f0,err=Math.abs(q.f-target)/target;dev+=err;ord+=Math.max(0,1-err/.08);let xx=x(q.f);g.strokeStyle=colors[i];g.fillStyle=colors[i];g.lineWidth=2;g.beginPath();g.moveTo(xx,b);g.lineTo(xx,b-17-i%3*5);g.stroke();g.beginPath();g.arc(xx,b-17-i%3*5,4,0,7);g.fill()});
+$('order').textContent=Math.round(ord/n*100)+'%';$('deviation').textContent=(dev/n*100).toFixed(1)+'%';$('active').textContent=n+' / 8';
+let[q,ww,hh]=canvas($('history'));q.clearRect(0,0,ww,hh);let top=7,bot=hh-10;[0,.5,1].forEach(z=>{let y=bot-z*(bot-top);q.strokeStyle='#263748';q.beginPath();q.moveTo(34,y);q.lineTo(ww-8,y);q.stroke()});v.forEach((a,i)=>{if(i>=n)return;q.strokeStyle=colors[i];q.lineWidth=1.5;q.beginPath();hist.forEach((row,j)=>{let xx=34+j/Math.max(1,hist.length-1)*(ww-42),yy=bot-Math.min(1800,row[i])/1800*(bot-top);j?q.lineTo(xx,yy):q.moveTo(xx,yy)});q.stroke()})}
+[['attraction','av','%'],['disorder','dv','%'],['wander','wv','%'],['fundamental','fv',' Hz'],['voices','nv',''],['volume','vv','%']].forEach(([id,out,s])=>$(id).addEventListener('input',()=>{$(out).textContent=$(id).value+s;if(id==='volume'&&master)master.gain.setTargetAtTime(+$('volume').value/100,ctx.currentTime,.08);draw()}));
+$('start').onclick=()=>{audio();run=true;$('start').textContent='Listening…';$('pause').textContent='Pause';if(!raf)raf=requestAnimationFrame(tick)};
+$('pause').onclick=()=>run?stop():$('start').click();
+$('reset').onclick=()=>{stop();if(ctx){ctx.close();ctx=null;master=null}fresh()};
+window.addEventListener('resize',draw);fresh();
+})();
+</script></body></html>
