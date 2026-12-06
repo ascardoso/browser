@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Music — Emergent Music 0.3</title>
+<style>
+:root {
+  --bg:#090b13; --panel:#111522; --line:#252b3b;
+  --text:#e9eaf2; --muted:#858ba2;
+  --pulse:#ffb45f; --harm:#70d9c0;
+  --wander:#c29aff; --air:#7caaff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+}
+header { padding:24px 28px 12px; max-width:1500px; margin:auto; }
+.eyebrow {
+  color:#9ba4c2; font-size:10px; letter-spacing:3px;
+  text-transform:uppercase; margin-bottom:8px;
+}
+h1 { font-size:clamp(26px,4vw,42px); font-weight:500; margin:0; letter-spacing:-1.5px; }
+.subtitle { color:var(--muted); margin-top:7px; font-size:13px; }
+main {
+  max-width:1500px; margin:auto; padding:12px 28px 32px;
+  display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px;
+}
+.panel {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden;
+}
+.visual { height:570px; position:relative; }
+canvas { display:block; width:100%; height:100%; }
+#world { position:absolute; inset:0; }
+#spectrum { width:100%; height:145px; }
+.visual-label {
+  position:absolute; top:16px; left:18px; z-index:2;
+  font-size:10px; letter-spacing:2px; color:#9ca3bc;
+  text-transform:uppercase; pointer-events:none;
+}
+.visual-foot {
+  position:absolute; bottom:14px; left:18px; right:18px;
+  display:flex; justify-content:space-between; gap:10px;
+  font-size:10px; color:#7f879e; pointer-events:none;
+}
+.sidebar { display:flex; flex-direction:column; gap:12px; }
+.section { padding:16px; }
+.section h2 {
+  font-size:11px; font-weight:600; letter-spacing:1.8px;
+  text-transform:uppercase; color:#aab1c8; margin:0 0 14px;
+}
+button {
+  background:#252d42; color:#f4f4fa; border:1px solid #3a4561;
+  border-radius:8px; padding:10px 14px; cursor:pointer;
+  font:inherit; font-size:12px; transition:.2s;
+}
+button:hover { background:#35405c; }
+button.primary { background:#d3c3ff; color:#171323; border-color:#d3c3ff; }
+button.primary:hover { background:#e3d9ff; }
+.buttons { display:flex; gap:8px; flex-wrap:wrap; }
+.control { margin:15px 0 18px; }
+.control-head { display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.control label { font-size:12px; color:#c7cbda; }
+.control output { color:#a6afd0; font-size:11px; }
+input[type=range] { width:100%; accent-color:#b7a0f2; cursor:pointer; }
+.groups { display:grid; gap:10px; }
+.group {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; font-size:12px; color:#d0d3df;
+}
+.group-left { display:flex; align-items:center; gap:9px; }
+.dot { width:9px; height:9px; border-radius:50%; box-shadow:0 0 10px currentColor; }
+.group button { padding:5px 9px; font-size:10px; }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.stat { background:#0c101b; padding:11px; border-radius:9px; }
+.stat strong { display:block; font-size:22px; font-weight:400; }
+.stat span { font-size:9px; letter-spacing:1px; color:#8d95ad; text-transform:uppercase; }
+.lower { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+.reading { color:#929ab0; font-size:11px; line-height:1.6; }
+.note { color:#7f879c; font-size:10px; line-height:1.6; margin-top:12px; }
+@media(max-width:850px) {
+  main { grid-template-columns:1fr; padding:10px 14px 24px; }
+  header { padding:20px 14px 10px; }
+  .visual { height:480px; }
+  .sidebar { display:grid; grid-template-columns:1fr 1fr; }
+}
+@media(max-width:560px) {
+  .sidebar,.lower { grid-template-columns:1fr; }
+  .visual { height:420px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Emergent Music · Experiment D · 0.3</div>
+  <h1>Living Music</h1>
+  <div class="subtitle">An ecosystem of independent rhythms, relationships, and emerging musical behavior.</div>
+</header>
+
+<main>
+  <div>
+    <section class="panel visual">
+      <div class="visual-label">The living system / 24 autonomous agents</div>
+      <canvas id="world"></canvas>
+      <div class="visual-foot">
+        <span>Agents move, interact and influence one another</span>
+        <span id="worldStatus">Waiting for the first gathering</span>
+      </div>
+    </section>
+    <div class="lower">
+      <section class="panel section">
+        <h2>Frequency landscape</h2>
+        <canvas id="spectrum"></canvas>
+        <div class="reading">Notes appear as events occur. The spectrum shows the sound currently emerging.</div>
+      </section>
+      <section class="panel section">
+        <h2>What is emerging?</h2>
+        <div class="stats">
+          <div class="stat"><strong id="events">0</strong><span>Events</span></div>
+          <div class="stat"><strong id="coherence">0.00</strong><span>Mean coherence</span></div>
+          <div class="stat"><strong id="active">0</strong><span>Active agents</span></div>
+          <div class="stat"><strong id="connections">0</strong><span>Connections</span></div>
+        </div>
+        <div class="reading" id="observation" style="margin-top:12px">
+          The communities are waiting to interact.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <section class="panel section">
+      <h2>Begin the ecosystem</h2>
+      <div class="buttons">
+        <button class="primary" id="start">Start listening</button>
+        <button id="reset">New life</button>
+      </div>
+      <div class="note">Audio begins after you press Start. Start at a low volume.</div>
+    </section>
+
+    <section class="panel section">
+      <h2>Relationships</h2>
+      <div class="control">
+        <div class="control-head"><label for="social">Social influence</label><output id="socialVal">42%</output></div>
+        <input id="social" type="range" min="0" max="100" value="42">
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="independence">Independence</label><output id="independenceVal">65%</output></div>
+        <input id="independence" type="range" min="0" max="100" value="65">
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="harmony">Harmonic attraction</label><output id="harmonyVal">60%</output></div>
+        <input id="harmony" type="range" min="0" max="100" value="60">
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="pace">Life pace</label><output id="paceVal">50%</output></div>
+        <input id="pace" type="range" min="0" max="100" value="50">
+      </div>
+      <div class="control" style="margin-bottom:0">
+        <div class="control-head"><label for="volume">Listening level</label><output id="volumeVal">25%</output></div>
+        <input id="volume" type="range" min="0" max="60" value="25">
+      </div>
+    </section>
+
+    <section class="panel section">
+      <h2>The communities</h2>
+      <div class="groups">
+        <div class="group"><div class="group-left"><i class="dot" style="color:var(--pulse);background:var(--pulse)"></i>The Pulse</div><button data-mute="0">Mute</button></div>
+        <div class="group"><div class="group-left"><i class="dot" style="color:var(--harm);background:var(--harm)"></i>The Harmonics</div><button data-mute="1">Mute</button></div>
+        <div class="group"><div class="group-left"><i class="dot" style="color:var(--wander);background:var(--wander)"></i>The Wanderers</div><button data-mute="2">Mute</button></div>
+        <div class="group"><div class="group-left"><i class="dot" style="color:var(--air);background:var(--air)"></i>The Atmosphere</div><button data-mute="3">Mute</button></div>
+      </div>
+      <div class="note">The colors describe musical families, not fixed territories.</div>
+    </section>
+  </aside>
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const TAU=Math.PI*2;
+const colors=["#ffb45f","#70d9c0","#c29aff","#7caaff"];
+const names=["The Pulse","The Harmonics","The Wanderers","The Atmosphere"];
+const N=24;
+const world=document.getElementById("world");
+const spectrum=document.getElementById("spectrum");
+const ctx=world.getContext("2d");
+const sctx=spectrum.getContext("2d");
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const setting=id=>Number($(id).value)/100;
+
+let W=0,H=0,DPR=1,agents=[];
+let running=false,audio=null,master=null,analyser=null,audioData=null;
+let lastTime=0,totalEvents=0,elapsed=0;
+let muted=[false,false,false,false];
+let groupCoherence=[0,0,0,0];
+let recentEvents=[];
+
+function makeAgents() {
+  agents=[];
+  for(let g=0;g<4;g++) for(let j=0;j<6;j++) {
+    const base=[.68,.92,.55,.20][g];
+    const rate=base*rand(.78,1.22);
+    agents.push({
+      id:agents.length,group:g,member:j,
+      phase:rand(0,TAU),rate,natural:rate,
+      x:0,y:0,vx:rand(-30,30),vy:rand(-30,30),
+      energy:0,pitch:0,lastNote:0,
+      wanderAngle:rand(0,TAU),size:rand(2.5,4.2)
+    });
+  }
+}
+
+function resize() {
+  const r=world.getBoundingClientRect();
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=r.width; H=r.height;
+  world.width=Math.round(W*DPR);
+  world.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const sr=spectrum.getBoundingClientRect();
+  spectrum.width=Math.round(sr.width*DPR);
+  spectrum.height=Math.round(sr.height*DPR);
+  sctx.setTransform(DPR,0,0,DPR,0,0);
+
+  agents.forEach(a=>{
+    a.x=clamp(a.x||rand(35,W-35),25,W-25);
+    a.y=clamp(a.y||rand(35,H-35),25,H-25);
+  });
+}
+window.addEventListener("resize",resize);
+new ResizeObserver(resize).observe(world);
+makeAgents();
+resize();
+
+function ensureAudio() {
+  if(!audio) {
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) { alert("Web Audio is not supported in this browser."); return false; }
+    audio=new AC();
+    master=audio.createGain();
+    master.gain.value=0;
+    analyser=audio.createAnalyser();
+    analyser.fftSize=2048;
+    analyser.smoothingTimeConstant=.82;
+    audioData=new Uint8Array(analyser.frequencyBinCount);
+    master.connect(analyser);
+    analyser.connect(audio.destination);
+  }
+  if(audio.state==="suspended") audio.resume();
+  return true;
+}
+
+function setMaster() {
+  if(!master||!audio) return;
+  master.gain.setTargetAtTime(Number($("volume").value)/100*.42,audio.currentTime,.15);
+}
+
+function playTone(freq,group,strength=1,duration=.5,pan=0) {
+  if(!audio||muted[group]||!running) return;
+  const now=audio.currentTime;
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+  const panner=audio.createStereoPanner();
+  const filter=audio.createBiquadFilter();
+  const f=clamp(freq,35,5000);
+
+  osc.frequency.setValueAtTime(f,now);
+  panner.pan.value=clamp(pan,-1,1);
+  filter.type="lowpass";
+  filter.frequency.value=[900,3200,4200,1100][group];
+
+  let peak,attack,decay,end;
+  if(group===0) {
+    osc.type="triangle"; peak=.22*strength;
+    attack=.012; decay=duration*.8; end=duration;
+    osc.frequency.setValueAtTime(f*1.35,now);
+    osc.frequency.exponentialRampToValueAtTime(f,now+.09);
+  } else if(group===1) {
+    osc.type="triangle"; peak=.15*strength;
+    attack=.006; decay=duration*.65; end=duration;
+  } else if(group===2) {
+    osc.type="sine"; peak=.12*strength;
+    attack=.004; decay=duration*.9; end=duration;
+  } else {
+    osc.type="sine"; peak=.045*strength;
+    attack=duration*.45; decay=duration*1.8; end=duration*2;
+  }
+
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.linearRampToValueAtTime(peak,now+attack);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+decay);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(panner);
+  panner.connect(master);
+  osc.start(now);
+  osc.stop(now+end+.05);
+  osc.onended=()=>{
+    osc.disconnect();filter.disconnect();gain.disconnect();panner.disconnect();
+  };
+}
+
+const scale=[0,2,4,7,9];
+function harmonicPitch(a) {
+  const root=55;
+  const options=[1,2,3,4,5,6,8,10];
+  const h=options[a.member%options.length];
+  const octave=[.5,1,2][Math.floor(a.member/2)%3];
+  const harmonic=root*h*octave;
+  const semitone=scale[Math.floor(rand(0,scale.length))];
+  const variation=Math.pow(2,semitone/12);
+  const strength=setting("harmony");
+  return harmonic*(1-strength*.22+strength*.22*variation)*rand(.995,1.005);
+}
+function wanderingPitch() {
+  const base=[110,146.83,196,220,293.66,392,440];
+  return base[Math.floor(rand(0,base.length))]*rand(.98,1.02);
+}
+
+function trigger(a,reinforcement=0) {
+  if(!running) return;
+  const g=a.group;
+  const strength=clamp(.55+reinforcement*.65,.35,1.25);
+  let freq,duration,velocity;
+
+  if(g===0) {
+    freq=[55,65.4,73.4,82.4,98,110][a.member];
+    duration=rand(.18,.34); velocity=rand(.65,1);
+  } else if(g===1) {
+    freq=harmonicPitch(a);
+    duration=rand(.24,.65); velocity=rand(.55,.95);
+  } else if(g===2) {
+    freq=wanderingPitch();
+    duration=rand(.35,.95); velocity=rand(.45,.9);
+    if(Math.random()<.12) return;
+  } else {
+    freq=[110,146.83,164.81,196,220,261.63][a.member];
+    duration=rand(1.5,3.2); velocity=.5;
+  }
+
+  playTone(freq,g,velocity*strength,duration,(a.x/W-.5)*1.5);
+  a.energy=1;
+  a.pitch=freq;
+  a.lastNote=elapsed;
+  totalEvents++;
+  recentEvents.push({x:a.x,y:a.y,t:elapsed,g});
+  if(recentEvents.length>55) recentEvents.shift();
+
+  // A musical event nudges nearby agents.
+  agents.forEach(b=>{
+    if(b===a) return;
+    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+    if(d>1&&d<125) {
+      const impulse=(1-d/125)*18*strength;
+      b.vx+=(dx/d)*impulse;
+      b.vy+=(dy/d)*impulse;
+      b.energy=Math.max(b.energy,.12*(1-d/125));
+    }
+  });
+}
+
+function moveAgents(dt) {
+  const social=setting("social");
+  const independence=setting("independence");
+  const range=165,separation=34;
+
+  const forces=agents.map(a=>{
+    let sx=0,sy=0,cx=0,cy=0,avx=0,avy=0,same=0;
+
+    agents.forEach(b=>{
+      if(a===b) return;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+      if(d>range||d<.01) return;
+
+      if(d<separation) {
+        sx-=dx/d*(separation-d);
+        sy-=dy/d*(separation-d);
+      }
+
+      if(a.group===b.group) {
+        cx+=b.x;cy+=b.y;
+        avx+=b.vx;avy+=b.vy;
+        same++;
+      }
+    });
+
+    let fx=0,fy=0;
+    if(same>0) {
+      // Cohesion is deliberately gentle.
+      fx+=(cx/same-a.x)*.00065*social;
+      fy+=(cy/same-a.y)*.00065*social;
+      fx+=(avx/same-a.vx)*.20*social;
+      fy+=(avy/same-a.vy)*.20*social;
+    }
+
+    fx+=sx*.035;
+    fy+=sy*.035;
+
+    // Individual wandering.
+    a.wanderAngle+=(Math.random()-.5)*dt*(.8+independence*3);
+    fx+=Math.cos(a.wanderAngle)*independence*32;
+    fy+=Math.sin(a.wanderAngle)*independence*32;
+
+    // Soft edges, not hard walls.
+    const m=65;
+    if(a.x<m) fx+=(m-a.x)*1.3;
+    if(a.x>W-m) fx-=(a.x-(W-m))*1.3;
+    if(a.y<m) fy+=(m-a.y)*1.3;
+    if(a.y>H-m) fy-=(a.y-(H-m))*1.3;
+    return {fx,fy};
+  });
+
+  agents.forEach((a,i)=>{
+    a.vx+=forces[i].fx*dt;
+    a.vy+=forces[i].fy*dt;
+    const drag=Math.exp(-.65*dt);
+    a.vx*=drag;a.vy*=drag;
+
+    const maxSpeed=45+independence*85;
+    const speed=Math.hypot(a.vx,a.vy);
+    if(speed>maxSpeed) {
+      a.vx=a.vx/speed*maxSpeed;
+      a.vy=a.vy/speed*maxSpeed;
+    }
+    a.x+=a.vx*dt;
+    a.y+=a.vy*dt;
+  });
+}
+
+function update(dt) {
+  const social=setting("social");
+  const independence=setting("independence");
+  const harmony=setting("harmony");
+  const pace=.55+setting("pace")*1.15;
+
+  // Measure each musical community's phase coherence.
+  for(let g=0;g<4;g++) {
+    const members=agents.filter(a=>a.group===g);
+    let sx=0,sy=0;
+    members.forEach(a=>{sx+=Math.cos(a.phase);sy+=Math.sin(a.phase);});
+    groupCoherence[g]=Math.hypot(sx,sy)/members.length;
+  }
+
+  agents.forEach(a=>{
+    let influence=0,count=0;
+    agents.forEach(b=>{
+      if(b===a||b.group!==a.group) return;
+      influence+=Math.sin(b.phase-a.phase);
+      count++;
+    });
+    influence/=Math.max(1,count);
+
+    const wandering=(Math.random()-.5)*independence*.85;
+    let velocity=a.natural*pace+social*.95*influence*.75+wandering;
+
+    if(a.group===1) {
+      const targets=[.5,.75,1,1.5,2];
+      velocity+=(targets[a.member%targets.length]-a.rate)*harmony*.13;
+    }
+
+    a.rate+=(velocity-a.rate)*Math.min(1,dt*.7);
+    const oldCycle=Math.floor(a.phase/TAU);
+    a.phase+=Math.max(.025,a.rate)*TAU*dt;
+    if(Math.floor(a.phase/TAU)!==oldCycle) {
+      trigger(a,groupCoherence[a.group]);
+    }
+    a.energy*=Math.exp(-dt*2.8);
+  });
+
+  moveAgents(dt);
+  elapsed+=dt;
+  recentEvents=recentEvents.filter(e=>elapsed-e.t<2.5);
+}
+
+function drawWorld() {
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  const radius=Math.min(W,H)*.48;
+  const grad=ctx.createRadialGradient(cx,cy,5,cx,cy,radius);
+  grad.addColorStop(0,"rgba(90,105,160,.09)");
+  grad.addColorStop(1,"rgba(10,12,22,0)");
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,W,H);
+
+  // Connections are based on proximity, not fixed group territories.
+  let links=0;
+  for(let i=0;i<agents.length;i++) {
+    const a=agents[i];
+    for(let j=i+1;j<agents.length;j++) {
+      const b=agents[j];
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<115) {
+        const same=a.group===b.group;
+        const alpha=(1-d/115)*(same?.22:.09);
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle=(same?colors[a.group]:"#9da8c9")+
+          Math.round(alpha*255).toString(16).padStart(2,"0");
+        ctx.lineWidth=same?1:.65;
+        ctx.stroke();
+        links++;
+      }
+    }
+  }
+
+  // Fading rings mark recent musical events.
+  recentEvents.forEach(e=>{
+    const age=elapsed-e.t;
+    const alpha=Math.max(0,1-age/2.5);
+    ctx.beginPath();
+    ctx.arc(e.x,e.y,5+age*23,0,TAU);
+    ctx.strokeStyle=colors[e.g]+Math.round(alpha*105).toString(16).padStart(2,"0");
+    ctx.lineWidth=1.2;
+    ctx.stroke();
+  });
+
+  agents.forEach(a=>{
+    const col=colors[a.group];
+    // A short tail gives movement a visible sense of direction.
+    ctx.beginPath();
+    ctx.moveTo(a.x,a.y);
+    ctx.lineTo(a.x-a.vx*.20,a.y-a.vy*.20);
+    ctx.strokeStyle=col+"66";
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+
+    if(a.energy>.04) {
+      const glow=ctx.createRadialGradient(a.x,a.y,1,a.x,a.y,18+a.energy*16);
+      glow.addColorStop(0,col+"aa");
+      glow.addColorStop(1,col+"00");
+      ctx.fillStyle=glow;
+      ctx.beginPath();
+      ctx.arc(a.x,a.y,18+a.energy*16,0,TAU);
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(a.x,a.y,a.size+a.energy*2,0,TAU);
+    ctx.fillStyle=col;
+    ctx.globalAlpha=.55+a.energy*.45;
+    ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.beginPath();
+    ctx.arc(a.x,a.y,a.size+5,0,TAU);
+    ctx.strokeStyle=col+"55";
+    ctx.lineWidth=1;
+    ctx.stroke();
+  });
+
+  $("connections").textContent=links;
+  $("active").textContent=agents.filter(a=>a.energy>.12).length;
+  $("coherence").textContent=(groupCoherence.reduce((a,b)=>a+b,0)/4).toFixed(2);
+}
+
+function drawSpectrum() {
+  const w=spectrum.clientWidth,h=spectrum.clientHeight;
+  sctx.clearRect(0,0,w,h);
+  sctx.fillStyle="#0c101b";
+  sctx.fillRect(0,0,w,h);
+
+  for(let i=1;i<4;i++) {
+    sctx.strokeStyle="#252b3b";
+    sctx.beginPath();
+    sctx.moveTo(0,h*i/4);
+    sctx.lineTo(w,h*i/4);
+    sctx.stroke();
+  }
+
+  if(analyser&&audioData) {
+    analyser.getByteFrequencyData(audioData);
+    const bins=audioData.length,bars=100;
+    for(let i=0;i<bars;i++) {
+      const index=Math.floor(Math.pow(i/bars,2.2)*bins);
+      const value=audioData[index]/255;
+      const barH=value*(h-15);
+      const x=i*w/bars;
+      const g=i<22?0:i<54?1:i<78?2:3;
+      sctx.fillStyle=colors[g];
+      sctx.globalAlpha=.35+value*.65;
+      sctx.fillRect(x,h-barH,w/bars-1,barH);
+    }
+    sctx.globalAlpha=1;
+  } else {
+    sctx.fillStyle="#626b83";
+    sctx.font="11px system-ui";
+    sctx.fillText("Start the ecosystem to see its frequency landscape",12,h/2);
+  }
+}
+
+function updateObservation() {
+  const avg=groupCoherence.reduce((a,b)=>a+b,0)/4;
+  let msg;
+  if(!running) msg="Paused. The agents retain their positions and relationships.";
+  else if(avg>.78) msg="The communities are becoming strongly coordinated.";
+  else if(avg>.48) msg="Shared rhythms are emerging amid independent movement.";
+  else msg="The population is exploring. Relationships remain fluid.";
+  $("observation").textContent=msg;
+  $("worldStatus").textContent=running?"Living system · listening":"Paused";
+}
+
+function frame(now) {
+  const dt=Math.min(.05,(now-lastTime)/1000||0);
+  lastTime=now;
+  if(running) update(dt);
+  drawWorld();
+  drawSpectrum();
+  $("events").textContent=totalEvents;
+  updateObservation();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+$("start").addEventListener("click",async()=>{
+  if(!running) {
+    if(!ensureAudio()) return;
+    await audio.resume();
+    running=true;
+    $("start").textContent="Pause";
+    $("start").classList.remove("primary");
+    setMaster();
+  } else {
+    running=false;
+    $("start").textContent="Resume";
+    $("start").classList.add("primary");
+  }
+});
+
+$("reset").addEventListener("click",()=>{
+  agents.forEach(a=>{
+    a.phase=rand(0,TAU);
+    a.rate=a.natural*rand(.8,1.2);
+    a.energy=0;
+    a.x=rand(35,W-35);
+    a.y=rand(35,H-35);
+    a.vx=rand(-45,45);
+    a.vy=rand(-45,45);
+    a.wanderAngle=rand(0,TAU);
+  });
+  totalEvents=0;
+  recentEvents=[];
+  elapsed=0;
+  groupCoherence=[0,0,0,0];
+});
+
+["social","independence","harmony","pace","volume"].forEach(id=>{
+  $(id).addEventListener("input",()=>{
+    $(id+"Val").textContent=$(id).value+"%";
+    if(id==="volume") setMaster();
+  });
+});
+
+document.querySelectorAll("[data-mute]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const g=Number(btn.dataset.mute);
+    muted[g]=!muted[g];
+    btn.textContent=muted[g]?"Unmute":"Mute";
+    btn.style.opacity=muted[g]?".55":"1";
+  });
+});
+})();
+</script>
+</body>
+</html>
