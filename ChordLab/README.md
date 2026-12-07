@@ -40,12 +40,24 @@ Chords are coloured by what they do in the key:
   - change how many beats it lasts (1–16)
   - duplicate or remove it
   - **swap it:** tap any pad and that chord replaces the selected one, keeping its length. This is a quick way to try substitutions.
-- **Undo**, **Clear** and **Copy as text**, which copies something like `C | G | Am | F`.
+- **Undo**, **Clear**, **Export MIDI** and **Copy as text**, which copies something like `C | G | Am | F`.
+
+### MIDI export
+**Export MIDI** saves the current progression as a standard MIDI file you can drag into a DAW (GarageBand, Logic, Ableton, FL Studio, Reaper and so on) or notation software.
+
+- It plays back the same way as in the app: the same voicings and playing style (block, strum or arpeggio) at your current tempo.
+- Chords are on **channel 1**, using the General MIDI instrument that matches your Sound setting (piano, electric piano, organ, steel guitar, strings or saw lead).
+- If Bass is on, the bass is on **channel 2** (fingered bass).
+- Each chord's name is added as a **marker**, so most DAWs show the chord names on the timeline.
+- The file includes the tempo and a 4/4 time signature, at 480 ticks per beat.
+
+**On claude.ai the `.mid` file comes inside a `.zip`**, because the artifact viewer only allows certain file types to be saved. Unzip it (double-click on most computers) to get the `.mid` file. If you open `index.html` locally, it saves a plain `.mid` file directly. Files are named after the key, for example `Chord Lab - C major.mid`.
 
 ### Playback
 - **Play / Stop.** If a chord is selected, playback starts from that chord.
 - **Tempo:** 50–180 bpm.
 - **Style:** Block (all notes together), Strum (notes slightly staggered) or Arpeggio (eighth notes going up and back down).
+- **Sound:** Piano (the default), Electric piano, Organ, Guitar, Strings or Synth. When you pick a sound, you hear the selected chord (or the key's home chord) played with it.
 - **Loop** and **Bass** (adds the root note an octave or two lower).
 - Chords are voiced so the notes move as little as possible from one chord to the next, so progressions sound smooth.
 - The keyboard lights up the notes of the chord that's playing. Next to it you'll see the chord name, Roman numeral, chord type, the notes, and the bass note.
@@ -101,9 +113,18 @@ Your settings, the current progression, custom chords and saved progressions are
 
 ## How it works
 
-- **Sound:** made with the Web Audio API. Chords use triangle-wave tones and the bass uses a sine wave. Everything goes through a low-pass filter and a compressor. No audio files are used.
+- **Sound:** made entirely with the Web Audio API. No audio files are used. Each instrument in `INST` builds a note from simple oscillators:
+  - **Piano:** triangle and sine overtones through a filter that gets darker as the note fades. Low notes ring longer.
+  - **Electric piano:** FM synthesis (one sine wave bending another), which gives the bell-like attack.
+  - **Organ:** stacked sine "drawbars" that hold at full volume.
+  - **Guitar:** a sawtooth pluck through a filter that closes quickly.
+  - **Strings:** two slightly detuned sawtooths with a slow fade-in.
+  - **Synth:** the original triangle-wave sound.
+
+  The bass is always a sine wave. Everything goes through a low-pass filter and a compressor.
 - **Timing:** a lookahead scheduler queues notes about 150 ms ahead, so playback keeps steady time even if the page is busy.
 - **How a chord is stored:** as `{ o, q, b }`, which means its distance in semitones from the key's root note, its chord type, and its length in beats. That's why changing key moves the whole progression into the new key.
+- **MIDI and zip:** both files are written byte by byte in the page itself (a single-track MIDI file and a zip with no compression), so no libraries are needed. On claude.ai the file is saved through the artifact's `downloads` capability.
 - **Voicing:** for each chord, the app tries different inversions and octaves within roughly D3–B4. It picks the one closest to the previous chord.
 
 ## Customizing
@@ -113,6 +134,7 @@ All the musical data is at the top of the script in `index.html`:
 - `Q`: chord types (intervals, symbol, display name)
 - `DIA`: the chords that belong to each mode
 - `COL`: borrowed and colour chords for each mode
+- `INST`: instrument sounds, written as `[display name, function that builds a note, how many seconds the note rings after it ends]`. Add an entry here and it shows up in the Sound menu.
 - `PRE`: the preset progressions, written as `[semitones from root, chord type, beats]`
 
 To add a preset, for example:
@@ -126,5 +148,4 @@ P('My loop','major',[[0,'maj'],[4,'m'],[5,'maj'],[7,'7']]),
 - Hints for which chord usually comes next
 - Randomizing a progression
 - Guitar chord diagrams
-- MIDI export
-- Choosing different sounds
+- A sampled piano made from real recordings
