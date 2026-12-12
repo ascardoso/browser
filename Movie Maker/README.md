@@ -142,8 +142,8 @@ in `project.json` and are there next time.
 
 ## Troubleshooting
 
-- **"Address already in use"** — Movie Maker is already running in another
-  Terminal window. Use its browser tab, or close that window first.
+- **"Address already in use"** — Movie Maker or some other process is already
+  running in another Terminal window. Use its browser tab, or close that window first.
 - **Page says it lost connection** — the Terminal window was closed; start it again.
 - **"ffmpeg not found" / "Could not read the length of …"** — ffmpeg or ffprobe
   isn't on the path; see *What you need* above.
