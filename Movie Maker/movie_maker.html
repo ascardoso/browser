@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movie Maker</title>
+<style>
+:root{--bg:#f6f2ea;--ink:#2b2622;--muted:#7a6f63;--line:#e0d6c6;--accent:#8a3b2e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:#fbf8f2ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:14px 20px}
+h1{font:normal 24px Georgia,serif;margin:0 0 10px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+textarea,input[type=text],input[type=number],select{font:15px Georgia,serif;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{width:260px;height:64px;resize:vertical}
+input[type=text]{width:220px} select{max-width:260px} input[type=number]{width:70px}
+.go{display:flex;flex-direction:column;gap:8px;margin-left:auto;min-width:260px}
+button{font:14px system-ui;border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;padding:9px 18px}
+button:disabled{opacity:.5;cursor:default}
+.bar{height:8px;background:#eadfcd;border-radius:4px;overflow:hidden}.bar>div{height:100%;width:0;background:var(--accent);transition:width .4s}
+#msg{font-size:13px;color:var(--muted);min-height:1.2em}
+.info{font-size:13px;color:var(--muted);margin-top:10px}
+.info b{color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;padding:18px 20px 60px}
+.card{position:relative;background:#fff;padding:7px 7px 3px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.12);cursor:grab;user-select:none}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in}
+.card .cap{font-size:11px;color:var(--muted);padding:5px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .n{position:absolute;left:12px;top:12px;background:#000a;color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;z-index:2}
+.card .x{position:absolute;right:11px;top:11px;width:26px;height:26px;padding:0;border-radius:50%;background:#fffd;font-size:15px;line-height:24px;z-index:2}
+.card.off img{opacity:.25;filter:grayscale(1)}
+.card.off .n{background:var(--accent)}
+.card.off .x{background:var(--accent);color:#fff}
+.card.dragging{opacity:.35}
+.slide{background:#2e201a;color:#f6ead6;font:italic 15px Georgia,serif;display:flex;align-items:center;justify-content:center;text-align:center;aspect-ratio:1;white-space:pre-line;padding:10px;border-radius:2px}
+.fixed{cursor:default}
+#lb{position:fixed;inset:0;background:#0f0c0af0;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:94vw;max-height:92vh;object-fit:contain}
+</style></head><body>
+<header>
+ <h1>Movie Maker · <span id="folder"></span></h1>
+ <div class="row">
+  <div><label>Opening slide (leave empty for none)</label><textarea id="title"></textarea></div>
+  <div><label>Closing slide (leave empty for none)</label><textarea id="ending"></textarea>
+   <div><label style="display:inline"><input type="checkbox" id="heart"> Heart under closing text</label></div></div>
+  <div><label>Music</label><select id="music"></select>
+   <div id="fitwrap" style="margin-top:8px;font-size:13px">
+    <label style="display:block;color:var(--ink);font-size:13px"><input type="radio" name="fit" value="song"> Song sets the length</label>
+    <label style="display:block;color:var(--ink);font-size:13px"><input type="radio" name="fit" value="photos"> Photos set the length</label></div>
+   <div id="secwrap" style="margin-top:6px"><label>Seconds per photo</label><input type="number" id="seconds" min="2" max="20" step="0.5"></div></div>
+  <div><label>Movie file name</label><input type="text" id="output">
+   <div style="margin-top:8px"><button id="sortname" title="Put photos back in file-name order (First first, Last last)">Sort by name</button>
+   <button id="restoreall">Include all</button></div></div>
+  <div class="go">
+   <button class="primary" id="render">Create movie</button>
+   <div class="bar"><div id="bar"></div></div>
+   <div id="msg"></div>
+   <div><button id="open" hidden>▶ Play movie</button> <button id="reveal" hidden>Show in Finder</button> <button id="cancel" hidden>Cancel</button></div>
+  </div>
+ </div>
+ <div class="info" id="info"></div>
+</header>
+<div id="grid"></div>
+<div id="lb"><img alt=""></div>
+<script>
+let P=null, DUR={}, dragEl=null, saveT=null;
+const $=id=>document.getElementById(id), grid=$('grid');
+const fmt=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  const r=await (await fetch('/api/project')).json(); P=r.project; DUR=r.durations;
+  $('folder').textContent=r.folder;
+  ['title','ending','output'].forEach(k=>$(k).value=P[k]); $('heart').checked=P.heart; $('seconds').value=P.seconds;
+  $('music').innerHTML='<option value="">— No music —</option>'+r.music_files.map(m=>`<option ${m===P.music?'selected':''} value="${esc(m)}">${esc(m.replace(/\.[^.]+$/,''))}${DUR[m]?' ('+fmt(DUR[m])+')':''}</option>`).join('');
+  document.querySelectorAll('input[name=fit]').forEach(r=>{ r.checked=(r.value===(P.fit||'song')); r.onchange=()=>{P.fit=r.value; save();}; });
+  draw(); info(); poll();
+}
+function draw(){
+  const ex=new Set(P.excluded); let n=0, html='';
+  if(P.title.trim()) html+=`<div class="card fixed"><div class="slide">${esc(P.title)}</div><div class="cap">Opening slide</div></div>`;
+  for(const f of P.order){ const off=ex.has(f); if(!off) n++;
+    html+=`<div class="card ${off?'off':''}" draggable="true" data-f="${esc(f)}"><span class="n">${off?'removed':n}</span>
+      <button class="x" title="${off?'Put back in movie':'Leave out of movie'}">${off?'↺':'✕'}</button>
+      <img draggable="false" loading="lazy" src="/thumb/${encodeURIComponent(f)}"><div class="cap">${esc(f.replace(/\.[^.]+$/,''))}</div></div>`; }
+  if(P.ending.trim()) html+=`<div class="card fixed"><div class="slide">${esc(P.ending)}${P.heart?'\n<span style="color:#d03040">❤</span>':''}</div><div class="cap">Closing slide</div></div>`;
+  grid.innerHTML=html;
+}
+function renumber(){ let n=0; grid.querySelectorAll('.card[data-f]').forEach(c=>{ c.querySelector('.n').textContent=c.classList.contains('off')?'removed':++n; }); }
+function info(){
+  const n=P.order.length-P.excluded.length, d=DUR[P.music];
+  const fixed=(P.title.trim()?5.5:0)+(P.ending.trim()?7:0);
+  const bySong=!!d && (P.fit||'song')==='song';
+  $('fitwrap').style.display=P.music?'':'none'; $('secwrap').style.display=bySong?'none':'';
+  let per, total, note='';
+  if(bySong){ per=(d-1.2-fixed)/Math.max(1,n); total=d;
+    const ideal=1.2+fixed+5*n; note=` · for about 5 s per photo, a song near <b>${fmt(ideal)}</b> fits best`; }
+  else { per=Math.max(1.5,+P.seconds||5); total=1.2+fixed+per*n;
+    if(d) note=d<total?` · the song (${fmt(d)}) will repeat, then fade out at the end`:` · the music fades out at the end (song is ${fmt(d)})`; }
+  $('info').innerHTML=`<b>${n}</b> photos in the movie${P.excluded.length?` · ${P.excluded.length} left out`:''} · about <b>${per.toFixed(1)} s</b> per photo · length <b>${fmt(total)}</b>`+note+
+    (per<3?' · <span style="color:#a33">photos will go by quickly — consider removing some</span>':'')+
+    ' · drag photos to reorder, ✕ to leave one out, click to enlarge';
+}
+function save(){ clearTimeout(saveT); saveT=setTimeout(()=>fetch('/api/project',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(P)}),300); info(); }
+['title','ending','output'].forEach(k=>$(k).addEventListener('input',()=>{P[k]=$(k).value; if(k!=='output') draw(); save();}));
+$('heart').onchange=()=>{P.heart=$('heart').checked; draw(); save();};
+$('music').onchange=()=>{P.music=$('music').value; save();};
+$('seconds').oninput=()=>{P.seconds=+$('seconds').value; save();};
+$('sortname').onclick=()=>{ const key=s=>s.toLowerCase().split(/(\d+)/).map(t=>/^\d+$/.test(t)?t.padStart(10,'0'):t).join('');
+  const st=f=>f.replace(/\.[^.]+$/,'').toLowerCase();
+  const a=P.order.filter(f=>st(f)==='first'), z=P.order.filter(f=>st(f)==='last');
+  P.order=a.concat(P.order.filter(f=>!a.includes(f)&&!z.includes(f)).sort((x,y)=>key(x)<key(y)?-1:1), z); draw(); save(); };
+$('restoreall').onclick=()=>{P.excluded=[]; draw(); save();};
+grid.addEventListener('click',e=>{
+  const c=e.target.closest('.card[data-f]'); if(!c) return;
+  const xb=e.target.closest('.x');
+  if(xb){ const f=c.dataset.f, i=P.excluded.indexOf(f);
+    if(i>=0) P.excluded.splice(i,1); else P.excluded.push(f);
+    c.classList.toggle('off'); xb.textContent=c.classList.contains('off')?'↺':'✕'; renumber(); save(); return; }
+  if(e.target.tagName==='IMG'){ $('lb').querySelector('img').src='/photo/'+encodeURIComponent(c.dataset.f); $('lb').classList.add('on'); }
+});
+$('lb').onclick=()=>$('lb').classList.remove('on');
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('lb').classList.remove('on'); });
+grid.addEventListener('dragstart',e=>{ const c=e.target.closest('.card[data-f]'); if(!c) return; dragEl=c; c.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',c.dataset.f); });
+grid.addEventListener('dragover',e=>{ if(!dragEl) return; e.preventDefault(); const c=e.target.closest('.card[data-f]'); if(!c||c===dragEl) return;
+  const r=c.getBoundingClientRect(); const after=(e.clientX-r.left)>r.width/2; grid.insertBefore(dragEl, after?c.nextSibling:c); });
+grid.addEventListener('drop',e=>e.preventDefault());
+grid.addEventListener('dragend',()=>{ if(!dragEl) return; dragEl.classList.remove('dragging'); dragEl=null;
+  P.order=[...grid.querySelectorAll('.card[data-f]')].map(c=>c.dataset.f); renumber(); save(); });
+$('render').onclick=async()=>{ clearTimeout(saveT);
+  const r=await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(P)});
+  if(!r.ok){ $('msg').textContent=(await r.json()).error; return; } poll(); };
+$('cancel').onclick=()=>fetch('/api/cancel',{method:'POST'});
+$('open').onclick=()=>fetch('/api/open',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+$('reveal').onclick=()=>fetch('/api/open',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"reveal":true}'});
+let pollT=null;
+async function poll(){ clearTimeout(pollT);
+  let s; try{ s=await (await fetch('/api/status')).json(); }catch(e){ $('msg').textContent='Lost connection to the Movie Maker server — is it still running?'; return; }
+  const busy=s.state==='rendering';
+  $('bar').style.width=(s.progress*100).toFixed(1)+'%';
+  $('msg').textContent=s.message+(busy&&s.progress>0?` ${Math.round(s.progress*100)}%`:'');
+  $('render').disabled=busy; $('cancel').hidden=!busy; $('open').hidden=$('reveal').hidden=s.state!=='done';
+  if(s.state==='error') $('msg').style.color='#a33'; else $('msg').style.color='';
+  if(busy) pollT=setTimeout(poll,800);
+}
+load();
+</script></body></html>
