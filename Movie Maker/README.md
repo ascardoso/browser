@@ -20,10 +20,13 @@ and music. Everything runs on your own Mac; nothing is uploaded anywhere.
 - **Python 3** — Apple's (comes with the Xcode Command Line Tools; macOS offers
   to install them the first time something needs `python3`) or one from python.org.
   Homebrew is not required.
-- **ffmpeg** (and its companion `ffprobe`) — must be findable on your Terminal
-  path, or in `/opt/homebrew/bin` or `/usr/local/bin`. If the launcher says
-  "ffmpeg not found", it is installed somewhere else; add that folder to the
-  `PATH` line in `Start Movie Maker.command`.
+- **ffmpeg** — must be findable on your Terminal
+  path. The launcher reads your zsh settings to use the same path as Terminal,
+  and also checks `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/bin`,
+  `~/bin` and `~/.local/bin`. When it starts it prints which ffmpeg and ffprobe
+  it is using. If it still says "can't find ffmpeg", run `which ffmpeg` in
+  Terminal and add that folder to the `PATH` line in `Start Movie Maker.command`.
+  ffprobe is optional; Movie Maker uses it if present, otherwise ffmpeg alone.
 
 ### First launch
 
@@ -142,10 +145,10 @@ in `project.json` and are there next time.
 
 ## Troubleshooting
 
-- **"Address already in use"** — Movie Maker or some other process is already
-  running in another Terminal window. Use its browser tab, or close that window first.
+- **"Address already in use"** — Movie Maker is already running in another
+  Terminal window. Use its browser tab, or close that window first.
 - **Page says it lost connection** — the Terminal window was closed; start it again.
-- **"ffmpeg not found" / "Could not read the length of …"** — ffmpeg or ffprobe
+- **"can't find ffmpeg" / "Could not read the length of …"** — ffmpeg
   isn't on the path; see *What you need* above.
 - **Changes to the program don't show up** — after updating `movie_maker.py`,
   close the Terminal window and start again. After updating only

@@ -23,7 +23,7 @@ FONTS = ['/System/Library/Fonts/Supplemental/Georgia Italic.ttf', '/Library/Font
          '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf']
 
 def tool(name):
-    for p in (shutil.which(name), f'/opt/homebrew/bin/{name}', f'/usr/local/bin/{name}'):
+    for p in (os.environ.get('MM_' + name.upper()), shutil.which(name), f'/opt/homebrew/bin/{name}', f'/usr/local/bin/{name}'):
         if p and os.path.exists(p): return p
     return name
 
@@ -38,10 +38,15 @@ def default_order(files):
     return first + sorted([f for f in files if f not in first + last], key=natkey) + last
 
 def duration(path):
-    try:
+    try:  # ffprobe if present
         out = subprocess.run([tool('ffprobe'), '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
                              capture_output=True, text=True).stdout.strip()
         return float(out)
+    except Exception: pass
+    try:  # otherwise ffmpeg alone: it prints "Duration: 00:06:59.33" for the input
+        err = subprocess.run([tool('ffmpeg'), '-hide_banner', '-i', path], capture_output=True, text=True).stderr
+        h, m, sec = re.search(r'Duration:\s*(\d+):(\d+):([\d.]+)', err).groups()
+        return int(h) * 3600 + int(m) * 60 + float(sec)
     except Exception: return None
 
 def load_project():
@@ -79,7 +84,7 @@ def make_plan(p):
     fixed = sum(TITLE_STEP if k == 'title' else END_STEP if k == 'end' else 0 for k, *_ in items)
     music = os.path.join(FOLDER, p['music']) if p.get('music') else None
     song = duration(music) if music else None
-    if music and not song: raise ValueError(f'Could not read the length of {p["music"]} (is ffprobe installed?)')
+    if music and not song: raise ValueError(f'Could not read the length of {p["music"]} (is ffmpeg installed?)')
     fit_song = bool(song) and p.get('fit', 'song') == 'song'
     if fit_song: T = song; pstep = (T - XFADE - fixed) / max(1, nphoto)
     else: pstep = max(1.5, float(p.get('seconds') or 5)); T = XFADE + fixed + pstep * nphoto
