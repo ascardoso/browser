@@ -54,6 +54,7 @@ button:disabled{opacity:.5;cursor:default}
    <div class="bar"><div id="bar"></div></div>
    <div id="msg"></div>
    <div><button id="open" hidden>▶ Play movie</button> <button id="reveal" hidden>Show in Finder</button> <button id="cancel" hidden>Cancel</button></div>
+   <div><button id="slides" title="Printable list of every slide with its start time (save as PDF), plus a spreadsheet">🖨 Slide list</button></div>
   </div>
  </div>
  <div class="info" id="info"></div>
@@ -128,6 +129,9 @@ $('render').onclick=async()=>{ clearTimeout(saveT);
   const r=await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(P)});
   if(!r.ok){ $('msg').textContent=(await r.json()).error; return; } poll(); };
 $('cancel').onclick=()=>fetch('/api/cancel',{method:'POST'});
+$('slides').onclick=async()=>{ clearTimeout(saveT); const w=window.open('about:blank','_blank');
+  await fetch('/api/project',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(P)});
+  if(w) w.location='/slides'; else location.href='/slides'; };
 $('open').onclick=()=>fetch('/api/open',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
 $('reveal').onclick=()=>fetch('/api/open',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"reveal":true}'});
 let pollT=null;

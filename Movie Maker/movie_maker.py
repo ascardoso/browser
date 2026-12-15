@@ -246,6 +246,60 @@ def run_render(p):
         CANCEL.clear()
         if tmpdir: shutil.rmtree(tmpdir, ignore_errors=True)
 
+# ---------------------------------------------------------------- slide list
+def mmss(t):
+    t = int(round(t)); return f'{t // 60}:{t % 60:02d}'
+
+def slide_rows(p):
+    """One row per slide, timed exactly as the renderer will place it."""
+    plan = make_plan(p); rows = []; n = 0
+    for i, (kind, val) in enumerate(plan['items']):
+        st = plan['start'][i]
+        if i + 1 < len(plan['items']): on = plan['start'][i + 1] - st
+        else: on = plan['T'] - st
+        if kind == 'photo': n += 1; name, typ, f = stem(val), f'Photo {n}', val
+        else:
+            first = val.strip().split('\n')[0]
+            name, typ, f = first + (' …' if '\n' in val.strip() else ''), 'Opening slide' if kind == 'title' else 'Closing slide', ''
+        rows.append(dict(order=i + 1, name=name, type=typ, file=f, start=st, seconds=on))
+    return plan, rows
+
+def slides_csv(p):
+    import csv, io
+    plan, rows = slide_rows(p); buf = io.StringIO(); w = csv.writer(buf)
+    w.writerow(['Order', 'Slide', 'Type', 'Starts at (m:ss)', 'Starts at (seconds)', 'On screen (seconds)', 'File'])
+    for r in rows: w.writerow([r['order'], r['name'], r['type'], mmss(r['start']), f"{r['start']:.1f}", f"{r['seconds']:.1f}", r['file']])
+    return '\ufeff' + buf.getvalue()
+
+def slides_html(p):
+    from html import escape as E
+    from urllib.parse import quote
+    plan, rows = slide_rows(p)
+    title = stem(os.path.basename(p.get('output') or 'Movie'))
+    music = stem(p['music']) if p.get('music') else 'No music'
+    trs = ''.join(
+        f"<tr><td class=n>{r['order']}</td><td class=t>"
+        + (f"<img src='/thumb/{quote(r['file'])}'>" if r['file'] else "<div class=card>Aa</div>")
+        + f"</td><td><b>{E(r['name'])}</b><div class=ty>{E(r['type'])}</div></td>"
+          f"<td class=tm>{mmss(r['start'])}</td><td class=tm>{r['seconds']:.1f} s</td></tr>" for r in rows)
+    return f"""<!DOCTYPE html><html><head><meta charset=utf-8><title>{E(title)} – slide list</title><style>
+body{{font:13px -apple-system,system-ui,sans-serif;color:#222;margin:28px}}
+h1{{font:normal 24px Georgia,serif;margin:0}} .sub{{color:#666;margin:4px 0 16px}}
+table{{border-collapse:collapse;width:100%}} th{{text-align:left;font-size:11px;color:#666;border-bottom:1.5px solid #444;padding:4px 6px}}
+td{{border-bottom:1px solid #ddd;padding:4px 6px;vertical-align:middle}} tr{{page-break-inside:avoid}}
+.n{{width:34px;color:#666}} .t{{width:64px}} .t img,.card{{width:56px;height:56px;object-fit:cover;display:block;border-radius:2px}}
+.card{{background:#2e201a;color:#f6ead6;font:italic 18px Georgia,serif;display:flex;align-items:center;justify-content:center}}
+.ty{{color:#888;font-size:11px}} .tm{{width:90px;font-variant-numeric:tabular-nums}}
+.bar{{margin-bottom:14px}} .bar button,.bar a{{font:13px system-ui;padding:6px 12px;border:1px solid #ccc;border-radius:16px;background:#fff;color:#222;text-decoration:none;margin-right:6px;cursor:pointer}}
+@media print{{.bar{{display:none}} body{{margin:0}}}}
+</style></head><body>
+<div class=bar><button onclick="print()">Print / Save as PDF</button><a href="/slides.csv">Download spreadsheet (CSV)</a></div>
+<h1>{E(title)}</h1>
+<div class=sub>{len(rows)} slides · length {mmss(plan['T'])} · music: {E(music)} · {time.strftime('%B %-d, %Y')}</div>
+<table><thead><tr><th>#</th><th></th><th>Slide</th><th>Starts at</th><th>On screen</th></tr></thead><tbody>{trs}</tbody></table>
+<script>window.addEventListener('load',()=>setTimeout(()=>print(),300));</script>
+</body></html>"""
+
 # ---------------------------------------------------------------- web server
 def thumb_path(name):
     os.makedirs(os.path.join(FOLDER, 'thumbs'), exist_ok=True)
@@ -279,6 +333,15 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {'project': p, 'folder': os.path.basename(FOLDER), 'music_files': music,
                                        'durations': {m: duration(os.path.join(FOLDER, m)) for m in music}})
             if u == '/api/status': return self.send(200, STATUS)
+            if u in ('/slides', '/slides.csv'):
+                try: p = load_project(); body = slides_csv(p) if u.endswith('.csv') else slides_html(p)
+                except ValueError as e: return self.send(200, f'<p style="font:15px system-ui;margin:30px">{e}</p>', 'text/html; charset=utf-8')
+                if u.endswith('.csv'):
+                    b = body.encode(); fn = stem(os.path.basename(p.get('output') or 'Movie')) + ' - slide list.csv'
+                    self.send_response(200); self.send_header('Content-Type', 'text/csv; charset=utf-8')
+                    self.send_header('Content-Disposition', "attachment; filename*=UTF-8''" + __import__('urllib.parse').parse.quote(fn))
+                    self.send_header('Content-Length', str(len(b))); self.end_headers(); return self.wfile.write(b)
+                return self.send(200, body, 'text/html; charset=utf-8')
             if u.startswith('/thumb/'): return self.file(thumb_path(self.safe(u[7:])), 'image/jpeg')
             if u.startswith('/photo/'):
                 n = self.safe(u[7:]); return self.file(os.path.join(FOLDER, n), 'image/jpeg')
