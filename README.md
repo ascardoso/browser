@@ -1,3 +1,86 @@
-Thanks to Claude (and ChatGpt for getting started) here are ideas for music exploration. 
-The math behind, and some Cymatics exploring next.
-Enjoy this Golden Age while it last!
+# Browser music lab
+
+A collection of small, hands-on experiments for exploring sound and music in the browser: synthesis, harmony, rhythm, the math behind them, and some cymatics. Built with Claude (and ChatGPT for getting started).
+
+Most of the projects are a single HTML file with no build step, no install and no dependencies. Download the file, open it in a browser, and play.
+
+> Enjoy this Golden Age while it lasts!
+
+---
+
+## Quick start
+
+1. Clone or download the repo:
+   ```sh
+   git clone https://github.com/ascardoso/browser.git
+   ```
+2. Open any `.html` file below in a modern browser (Chrome, Edge, Firefox or Safari).
+3. Click or press a key once on the page. Browsers only allow sound after you interact with a page.
+4. Start at a low volume. Some experiments produce pure tones or loud resonances.
+
+**MIDI:** pages with MIDI in or out need a browser that supports Web MIDI, such as **Chrome** or **Edge** on a computer. Safari and phone browsers don't support it, but the on-screen keys still work.
+
+**Microphone:** pages that listen to the microphone need a secure context. Serve the folder locally instead of opening the file directly:
+```sh
+python3 -m http.server 8000
+# then visit http://localhost:8000
+```
+
+---
+
+## The experiments
+
+Each folder has its own README with details.
+
+### Synthesis and sound design
+
+| Project | What it does | Open |
+|---|---|---|
+| [FM Lab](FMLab/) | A visual playground for frequency modulation (FM) synthesis. Several versions, from the basic lab to 4 operators with algorithms and presets, a patch library, MIDI input and a DX7-style piano. Includes notes on the math. | [`FM_Lab.html`](FMLab/FM_Lab.html), [`FM_Math.md`](FMLab/FM_Math.md) |
+| [Virtual Analog Lab](VirtualAnalogLab/) | A sawtooth and ladder-filter synth voice that lets you hear naive versus anti-aliased oscillators and linear versus saturating filters, with a live spectrum and scope. | [`Virtual Analog Lab.html`](VirtualAnalogLab/Virtual%20Analog%20Lab.html) |
+| [Harmonic Evolution Studio](HarmonicSynthesis/) | An additive synth with 16 harmonics. Draw an amplitude curve for each one and hear how the tone evolves. | [`index.html`](HarmonicSynthesis/index.html) |
+| [Spectral Evolution Lab](SpectralEvolution/) | A flute-like tone (harmonics, breath noise and vibrato) shown live as a waveform, spectrum and spectrogram. | [`spectral-evolution-lab-v2.html`](SpectralEvolution/spectral-evolution-lab-v2.html) |
+| [Wavetable Flute](WavetableFlute/) | A wavetable synth in the spirit of the Fairlight CMI and PPG Wave, with a 3D waterfall of 32 single-cycle waves. | [`Wavetableflute.html`](WavetableFlute/Wavetableflute.html) |
+| [Vocoder](Vocoder/) | The wavetable synth used as a carrier for a vocoder, so your voice makes it "talk". Wavetable and channel vocoder versions. | [`Wavetable_vocoder.html`](Vocoder/Wavetable_vocoder.html), [`Channel_vocoder.html`](Vocoder/Channel_vocoder.html) |
+| [Tone Generator](FrequencyGenerator/) | A continuous tone from 20 Hz to 20 kHz on a logarithmic slider, with an oscilloscope. | [`ToneGenerator.html`](FrequencyGenerator/ToneGenerator.html) |
+
+### Harmony, chords and practice
+
+| Project | What it does | Open |
+|---|---|---|
+| [Chord Lab](ChordLab/) | A chord progression builder: pick a key, tap chords onto a strip, rearrange and hear them. Versions with voicings and MIDI export. | [`Chord Lab.html`](ChordLab/Chord%20Lab.html) |
+| [MIDI Chord Keyboard](VisualKeyboard/) | Names the chord you are playing in real time, from a MIDI keyboard, the on-screen piano or the computer keyboard. A full 88-key version too. | [`MIDI Chord Keyboard.html`](VisualKeyboard/MIDI%20Chord%20Keyboard.html), [`MIDI_Chord_Keyboard_88.html`](VisualKeyboard/MIDI_Chord_Keyboard_88.html) |
+| [Changes Coach](ChangesCoach/) | A patient piano practice page for jazz chord changes. Type a tune's chords, play them, and get hints only after you've had time to think. | [`Changes coach.html`](ChangesCoach/Changes%20coach.html) |
+| [Walking Bass](WalkingBass/) | A rule-based jazz walking bass generator with swing and humanization, plus piano comping and ride cymbal. A live browser page and a Python script that writes MIDI files. | [`Walking bass, live chord comp.html`](WalkingBass/Walking%20bass,%20live%20chord%20comp.html), [`walking_bass.py`](WalkingBass/walking_bass.py) |
+
+### Emergence, visuals and science
+
+| Project | What it does | Open |
+|---|---|---|
+| [Sonic Experiments](Sonic%20Experiments/) | "Emergent Music": small systems of musical agents with simple rules, where rhythm and harmony arise from interaction rather than composition. | [`harmonic_emergence.html`](Sonic%20Experiments/harmonic_emergence.html), [`rhythmic_communities.html`](Sonic%20Experiments/rhythmic_communities.html), [`the_gathering.html`](Sonic%20Experiments/the_gathering.html), [`living_music_v3.html`](Sonic%20Experiments/living_music_v3.html) |
+| [Lissajous Playground](Lissajous/) | Two oscillators on an XY oscilloscope, with ratio presets and a phase slider, heard and seen at once. | [`lissajous-playground.html`](Lissajous/lissajous-playground.html) |
+| [Cymatics](Cymatics/) | Simulations of standing-wave patterns and a 2D fluid surface, which can be driven by the microphone. | [`CymaticsSimulation.html`](Cymatics/CymaticsSimulation.html), [`FluidCymatics.html`](Cymatics/FluidCymatics.html) |
+| [Brainwave Simulator](Brainwave%20Simulator/) | Five sliders stand in for EEG bands and are turned into instruments and notes, with MIDI out. Simulated data, for designing a mapping before real electrodes. | [`Brainwave Sonification Simulator.html`](Brainwave%20Simulator/Brainwave%20Sonification%20Simulator.html) |
+
+### Tools
+
+| Project | What it does | How to run |
+|---|---|---|
+| [Movie Maker](Movie%20Maker/) | Turns a folder of photos into a slideshow movie with pan-and-zoom, cross-fades, title slides and music. Runs locally on a Mac. | Double-click `Start Movie Maker.command`. Needs Python 3 and ffmpeg. |
+| [WAV Share](WavPlayer/) | A small Node.js server and page for listening to WAV files, with token-protected uploads. | `npm install`, then `UPLOAD_TOKEN='a-long-secret' npm start`. Needs Node.js 18+. |
+
+---
+
+## How it's built
+
+- Plain HTML, CSS and JavaScript.
+- Sound is generated live with the **Web Audio API**. There are no audio samples to load.
+- MIDI uses the **Web MIDI API** where available.
+- Drawings and scopes use **Canvas**.
+- Nothing is uploaded. Audio and microphone input stay in your browser.
+
+Older versions are kept next to newer ones on purpose, so you can compare how an idea developed.
+
+## License
+
+[MIT](LICENSE) © 2026 asc
