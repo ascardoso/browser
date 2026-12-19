@@ -10,17 +10,22 @@ Most of the projects are a single HTML file with no build step, no install and n
 
 ## Quick start
 
-1. Clone or download the repo:
-   ```sh
-   git clone https://github.com/ascardoso/browser.git
-   ```
-2. Open any `.html` file below in a modern browser (Chrome, Edge, Firefox or Safari).
-3. Click or press a key once on the page. Browsers only allow sound after you interact with a page.
-4. Start at a low volume. Some experiments produce pure tones or loud resonances.
+**Play online, with nothing to download: [ascardoso.github.io/browser](https://ascardoso.github.io/browser/)**
+
+1. Open any `.html` link below from that page in a modern browser (Chrome, Edge, Firefox or Safari).
+2. Click or press a key once on the page. Browsers only allow sound after you interact with a page.
+3. Start at a low volume. Some experiments produce pure tones or loud resonances.
+
+The two projects under [Tools](#tools) don't run online; they need to be started on your own computer.
+
+To keep your own copy, clone or download the repo and open the `.html` files from there:
+```sh
+git clone https://github.com/ascardoso/browser.git
+```
 
 **MIDI:** pages with MIDI in or out need a browser that supports Web MIDI, such as **Chrome** or **Edge** on a computer. Safari and phone browsers don't support it, but the on-screen keys still work.
 
-**Microphone:** pages that listen to the microphone need a secure context. Serve the folder locally instead of opening the file directly:
+**Microphone:** pages that listen to the microphone need a secure context. The online version is one. With your own copy, serve the folder locally instead of opening the file directly:
 ```sh
 python3 -m http.server 8000
 # then visit http://localhost:8000
