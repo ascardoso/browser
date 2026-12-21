@@ -109,12 +109,12 @@ input[type=file]{font-size:14px;max-width:100%}
     </div>
     <div class="sl">
       <label for="drone">Drone level</label><output id="droneO"></output>
-      <input type="range" id="drone" min="0" max="100" value="30">
+      <input type="range" id="drone" min="0" max="100" value="35">
       <span class="small">A soft chord that swells and fades with each breath. Turn it to 0 to hear only the heartbeat and plucked notes.</span>
     </div>
     <div class="sl">
       <label for="pitch">Drone pitch</label><output id="pitchO"></output>
-      <input type="range" id="pitch" min="-29" max="7" step="1" value="0">
+      <input type="range" id="pitch" min="-29" max="7" step="1" value="-19">
       <span class="small">The chord's lowest note. The plucked notes change key with it. Very low notes need headphones.</span>
     </div>
     <div id="sliders"></div>
@@ -173,7 +173,7 @@ const NOTES=['A','A♯','B','C','C♯','D','D♯','E','F','F♯','G','G♯'];
 const droneRoot=()=>ROOT*Math.pow(2,pitch/12);
 const pluckRoot=()=>ROOT*Math.pow(2,(((pitch+6)%12+12)%12-6)/12);
 function tuneDrone(){if(!ac)return;const n=ac.currentTime,f=droneRoot();pad.forEach(p=>p.o.frequency.setTargetAtTime(f*p.r,n,.08));saw.frequency.setTargetAtTime(f*2,n,.08);ten.frequency.setTargetAtTime(f*2*16/15,n,.08)}
-const mix={x:0,y:0};let bypass=false,floor=.15,limit=.6,drone=.3,pitch=0;
+const mix={x:0,y:0};let bypass=false,floor=.15,limit=.6,drone=.35,pitch=-19;
 let ac,master,insideBus,insideSend,emergBus,emergSend,outsideBus,outLP,outGain,outSend,anOut,padF,padAmp,padPan,droneG,pad=[],saw,sawG,ten,tenG,src=null,fileBuf=null;
 const bufs={};
 function nb(type){if(bufs[type])return bufs[type];const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0;
