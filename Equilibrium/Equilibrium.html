@@ -112,6 +112,11 @@ input[type=file]{font-size:14px;max-width:100%}
       <input type="range" id="drone" min="0" max="100" value="30">
       <span class="small">A soft chord that swells and fades with each breath. Turn it to 0 to hear only the heartbeat and plucked notes.</span>
     </div>
+    <div class="sl">
+      <label for="pitch">Drone pitch</label><output id="pitchO"></output>
+      <input type="range" id="pitch" min="-29" max="7" step="1" value="0">
+      <span class="small">The chord's lowest note. The plucked notes change key with it. Very low notes need headphones.</span>
+    </div>
     <div id="sliders"></div>
   </div>
   <div class="card" id="outside">
@@ -163,7 +168,12 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(k==='mic'){tryMic();return}
  cur=k;chips();setOutside(k)});
 
-const mix={x:0,y:0};let bypass=false,floor=.15,limit=.6,drone=.3;
+// pitch: semitones from A3 (220 Hz), the chord's lowest note. The plucks take the same key, but stay in their own octave.
+const NOTES=['A','A♯','B','C','C♯','D','D♯','E','F','F♯','G','G♯'];
+const droneRoot=()=>ROOT*Math.pow(2,pitch/12);
+const pluckRoot=()=>ROOT*Math.pow(2,(((pitch+6)%12+12)%12-6)/12);
+function tuneDrone(){if(!ac)return;const n=ac.currentTime,f=droneRoot();pad.forEach(p=>p.o.frequency.setTargetAtTime(f*p.r,n,.08));saw.frequency.setTargetAtTime(f*2,n,.08);ten.frequency.setTargetAtTime(f*2*16/15,n,.08)}
+const mix={x:0,y:0};let bypass=false,floor=.15,limit=.6,drone=.3,pitch=0;
 let ac,master,insideBus,insideSend,emergBus,emergSend,outsideBus,outLP,outGain,outSend,anOut,padF,padAmp,padPan,droneG,pad=[],saw,sawG,ten,tenG,src=null,fileBuf=null;
 const bufs={};
 function nb(type){if(bufs[type])return bufs[type];const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0;
@@ -189,9 +199,9 @@ function init(){
  padF=ac.createBiquadFilter();padF.type='lowpass';padF.frequency.value=1200;padF.Q.value=.5;
  padAmp=G(.5);padPan=ac.createStereoPanner();padF.connect(padAmp);padAmp.connect(padPan);droneG=G(drone);padPan.connect(droneG);droneG.connect(insideBus);
  // No low fundamental: a steady 110 Hz with fixed overtones sounds like mains hum.
- pad=[2,3,4,5,6,8,9,12].map((r,i)=>{const o=ac.createOscillator(),g=G(0);o.frequency.value=ROOT*r;o.connect(g);g.connect(padF);o.start();return{o,g,r,i,ph:Math.random()*6,rate:.04+Math.random()*.1,sw:.25+Math.random()*.4}});
- saw=ac.createOscillator();saw.type='sawtooth';saw.frequency.value=ROOT*2;sawG=G(0);saw.connect(sawG);sawG.connect(padF);saw.start();
- ten=ac.createOscillator();ten.frequency.value=ROOT*2*16/15;tenG=G(0);ten.connect(tenG);tenG.connect(padF);ten.start();
+ pad=[2,3,4,5,6,8,9,12].map((r,i)=>{const o=ac.createOscillator(),g=G(0);o.frequency.value=droneRoot()*r;o.connect(g);g.connect(padF);o.start();return{o,g,r,i,ph:Math.random()*6,rate:.04+Math.random()*.1,sw:.25+Math.random()*.4}});
+ saw=ac.createOscillator();saw.type='sawtooth';saw.frequency.value=droneRoot()*2;sawG=G(0);saw.connect(sawG);sawG.connect(padF);saw.start();
+ ten=ac.createOscillator();ten.frequency.value=droneRoot()*2*16/15;tenG=G(0);ten.connect(tenG);tenG.connect(padF);ten.start();
  nextBeat=ac.currentTime+.3;nextStep=ac.currentTime+.5;nextBird=ac.currentTime+1;nextCar=ac.currentTime+2;
  setOutside(cur);applyMix();
 }
@@ -276,7 +286,7 @@ function audioTick(T){
  while(nextBeat<n+la){const iv=60/E.hr*(1+(Math.random()-.5)*E.hrv*.12);thump(nextBeat,.32);thump(nextBeat+Math.min(.18,iv*.3),.16);nextBeat+=iv}
  while(nextStep<n+la){const sub=1+Math.round(E.beta*3),step=60/E.hr/sub,prob=Math.min(.85,.1+outRms*4+w.imm*.15);
   if(Math.random()<prob){const off=Math.round(Math.min(1,outCent/5000)*4),idx=Math.min(SCALE.length-1,off+(Math.random()*6|0));
-   pluck(nextStep,ROOT*2*SCALE[idx],(Math.random()*2-1)*(.2+E.move*.8),.05+Math.random()*.07)}
+   pluck(nextStep,pluckRoot()*2*SCALE[idx],(Math.random()*2-1)*(.2+E.move*.8),.05+Math.random()*.07)}
   nextStep+=step*(1+(Math.random()-.5)*E.beta*.2)}
  if(src){
   if(src.k==='park'){src.wind.wg.gain.setTargetAtTime(.2+.35*(.5+.5*Math.sin(T/7000)*Math.sin(T/3100+1)),n,.5);src.wind.bp.frequency.setTargetAtTime(450+300*Math.sin(T/5300),n,.5);
@@ -310,9 +320,11 @@ padEl.addEventListener('keydown',e=>{const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0
  mix.x=Math.max(-1,Math.min(1,mix.x+m[0]));mix.y=Math.max(-1,Math.min(1,mix.y+m[1]));applyMix()});
 $('#centerBtn').addEventListener('click',()=>{const sx=mix.x,sy=mix.y,t0=performance.now();(function g(){const f=Math.min(1,(performance.now()-t0)/1200),e=f*f*(3-2*f);mix.x=sx*(1-e);mix.y=sy*(1-e);applyMix();if(f<1)requestAnimationFrame(g)})()});
 $('#bypassBtn').addEventListener('click',()=>{bypass=!bypass;$('#bypassBtn').classList.toggle('on',bypass);$('#bypassBtn').setAttribute('aria-pressed',bypass);applyMix()});
-function showLv(){$('#floorO').textContent=Math.round(floor*100)+'%';$('#volO').textContent=Math.round(limit*100)+'%';$('#droneO').textContent=Math.round(drone*100)+'%'}
+function showLv(){$('#floorO').textContent=Math.round(floor*100)+'%';$('#volO').textContent=Math.round(limit*100)+'%';$('#droneO').textContent=Math.round(drone*100)+'%';
+ const nm=NOTES[(pitch%12+12)%12]+Math.floor((pitch+45)/12);$('#pitchO').textContent=Math.round(droneRoot()*2)+' Hz · '+nm;$('#pitch').setAttribute('aria-valuetext',Math.round(droneRoot()*2)+' hertz, '+nm)}
 $('#floor').addEventListener('input',e=>{floor=e.target.value/100;showLv();applyMix()});
 $('#drone').addEventListener('input',e=>{drone=e.target.value/100;showLv();if(droneG)droneG.gain.setTargetAtTime(drone,ac.currentTime,.05)});
+$('#pitch').addEventListener('input',e=>{pitch=+e.target.value;showLv();tuneDrone()});
 $('#vol').addEventListener('input',e=>{limit=e.target.value/100;showLv();if(master)master.gain.setTargetAtTime(limit,ac.currentTime,.05)});
 showLv();applyMix();
 
