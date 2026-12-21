@@ -110,7 +110,7 @@ input[type=file]{font-size:14px;max-width:100%}
     <div class="sl">
       <label for="drone">Drone level</label><output id="droneO"></output>
       <input type="range" id="drone" min="0" max="100" value="30">
-      <span class="small">The low, steady hum that swells with each breath. Turn it to 0 to hear only the heartbeat and plucked notes.</span>
+      <span class="small">A soft chord that swells and fades with each breath. Turn it to 0 to hear only the heartbeat and plucked notes.</span>
     </div>
     <div id="sliders"></div>
   </div>
@@ -188,7 +188,8 @@ function init(){
  outGain=G(0);outLP.connect(outGain);outGain.connect(master);outSend=G(0);outLP.connect(outSend);outSend.connect(rev);
  padF=ac.createBiquadFilter();padF.type='lowpass';padF.frequency.value=1200;padF.Q.value=.5;
  padAmp=G(.5);padPan=ac.createStereoPanner();padF.connect(padAmp);padAmp.connect(padPan);droneG=G(drone);padPan.connect(droneG);droneG.connect(insideBus);
- pad=[1,1.5,2,3,4,5,6,8].map((r,i)=>{const o=ac.createOscillator(),g=G(0);o.type=i?'sine':'triangle';o.frequency.value=ROOT*r;o.connect(g);g.connect(padF);o.start();return{o,g,r,i,ph:Math.random()*6,rate:.04+Math.random()*.1}});
+ // No low fundamental: a steady 110 Hz with fixed overtones sounds like mains hum.
+ pad=[2,3,4,5,6,8,9,12].map((r,i)=>{const o=ac.createOscillator(),g=G(0);o.frequency.value=ROOT*r;o.connect(g);g.connect(padF);o.start();return{o,g,r,i,ph:Math.random()*6,rate:.04+Math.random()*.1,sw:.25+Math.random()*.4}});
  saw=ac.createOscillator();saw.type='sawtooth';saw.frequency.value=ROOT*2;sawG=G(0);saw.connect(sawG);sawG.connect(padF);saw.start();
  ten=ac.createOscillator();ten.frequency.value=ROOT*2*16/15;tenG=G(0);ten.connect(tenG);tenG.connect(padF);ten.start();
  nextBeat=ac.currentTime+.3;nextStep=ac.currentTime+.5;nextBird=ac.currentTime+1;nextCar=ac.currentTime+2;
@@ -265,9 +266,10 @@ function audioTick(T){
  const fd=new Uint8Array(anOut.frequencyBinCount);anOut.getByteFrequencyData(fd);let num=0,den=0;fd.forEach((v,i)=>{num+=v*i;den+=v});
  if(den>0)outCent+=(num/den*ac.sampleRate/anOut.fftSize-outCent)*.05;
  const bp=(T/1000*E.br/60)%1,env=.5-.5*Math.cos(bp*Math.PI*2);
- padAmp.gain.setTargetAtTime(.3+.7*env,n,.06);
+ padAmp.gain.setTargetAtTime(.03+.97*env,n,.06);
  padF.frequency.setTargetAtTime(300+E.alpha*2600+env*300,n,.1);
- pad.forEach(p=>{p.g.gain.setTargetAtTime(.07/(1+p.i*(1.9-E.alpha*1.5)),n,.2);p.o.detune.setTargetAtTime(Math.sin(T/1000*p.rate*6+p.ph)*E.hrv*14,n,.2)});
+ pad.forEach(p=>{const swell=.15+.85*(.5+.5*Math.sin(T/1000*p.sw+p.ph)); // each note comes and goes on its own
+  p.g.gain.setTargetAtTime(.1*swell/(1+p.i*(1.9-E.alpha*1.5)),n,.2);p.o.detune.setTargetAtTime(Math.sin(T/1000*p.rate*6+p.ph)*E.hrv*14,n,.2)});
  sawG.gain.setTargetAtTime(Math.max(0,(E.temp-18)/22)*.035,n,.3);
  tenG.gain.setTargetAtTime(E.move>.4?(E.move-.4)*.05:0,n,.3);
  padPan.pan.setTargetAtTime(Math.sin(T/1000*(.2+E.move*1.5))*E.move*.8,n,.1);
