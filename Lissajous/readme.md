@@ -1,7 +1,3 @@
-I love this direction. And I've made a first working version of the **Lissajous Playground**. 😁
-
-[Graph of Lissajous curve in cyber space with grid](https://images.openai.com/static-rsc-4/I6tr2EwMUHsn9aVPebtjVQLV50vk2aPV0Lv5we7jKUIqxX40bS0-QP2flZMgcQk_mXyunozmA1yTZXltKcecK7JUvPWdthlI8Lwzh3TNULcWmuFCDJ2OW3j-Ur1qfdrWto1Zkztanvx8OXopUWwINRevyZMKPRNijKWIh4rKqsH84OZU_TXhlh8g-A5ogF5O?purpose=inline)
-
 ## **Lissajous Playground**
 
 First prototype ready
