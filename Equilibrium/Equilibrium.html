@@ -107,6 +107,11 @@ input[type=file]{font-size:14px;max-width:100%}
       <button id="scenBtn" aria-pressed="false">Play scenario: walk, then sit</button>
       <button id="driftBtn" aria-pressed="true" class="on">Natural drift</button>
     </div>
+    <div class="sl">
+      <label for="drone">Drone level</label><output id="droneO"></output>
+      <input type="range" id="drone" min="0" max="100" value="30">
+      <span class="small">The low, steady hum that swells with each breath. Turn it to 0 to hear only the heartbeat and plucked notes.</span>
+    </div>
     <div id="sliders"></div>
   </div>
   <div class="card" id="outside">
@@ -158,8 +163,8 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(k==='mic'){tryMic();return}
  cur=k;chips();setOutside(k)});
 
-const mix={x:0,y:0};let bypass=false,floor=.15,limit=.6;
-let ac,master,insideBus,insideSend,emergBus,emergSend,outsideBus,outLP,outGain,outSend,anOut,padF,padAmp,padPan,pad=[],saw,sawG,ten,tenG,src=null,fileBuf=null;
+const mix={x:0,y:0};let bypass=false,floor=.15,limit=.6,drone=.3;
+let ac,master,insideBus,insideSend,emergBus,emergSend,outsideBus,outLP,outGain,outSend,anOut,padF,padAmp,padPan,droneG,pad=[],saw,sawG,ten,tenG,src=null,fileBuf=null;
 const bufs={};
 function nb(type){if(bufs[type])return bufs[type];const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0;
  for(let i=0;i<n;i++){const w=Math.random()*2-1;
@@ -182,7 +187,7 @@ function init(){
  outLP=ac.createBiquadFilter();outLP.type='lowpass';outLP.frequency.value=18000;outsideBus.connect(outLP);
  outGain=G(0);outLP.connect(outGain);outGain.connect(master);outSend=G(0);outLP.connect(outSend);outSend.connect(rev);
  padF=ac.createBiquadFilter();padF.type='lowpass';padF.frequency.value=1200;padF.Q.value=.5;
- padAmp=G(.5);padPan=ac.createStereoPanner();padF.connect(padAmp);padAmp.connect(padPan);padPan.connect(insideBus);
+ padAmp=G(.5);padPan=ac.createStereoPanner();padF.connect(padAmp);padAmp.connect(padPan);droneG=G(drone);padPan.connect(droneG);droneG.connect(insideBus);
  pad=[1,1.5,2,3,4,5,6,8].map((r,i)=>{const o=ac.createOscillator(),g=G(0);o.type=i?'sine':'triangle';o.frequency.value=ROOT*r;o.connect(g);g.connect(padF);o.start();return{o,g,r,i,ph:Math.random()*6,rate:.04+Math.random()*.1}});
  saw=ac.createOscillator();saw.type='sawtooth';saw.frequency.value=ROOT*2;sawG=G(0);saw.connect(sawG);sawG.connect(padF);saw.start();
  ten=ac.createOscillator();ten.frequency.value=ROOT*2*16/15;tenG=G(0);ten.connect(tenG);tenG.connect(padF);ten.start();
@@ -303,8 +308,9 @@ padEl.addEventListener('keydown',e=>{const m={ArrowLeft:[-.1,0],ArrowRight:[.1,0
  mix.x=Math.max(-1,Math.min(1,mix.x+m[0]));mix.y=Math.max(-1,Math.min(1,mix.y+m[1]));applyMix()});
 $('#centerBtn').addEventListener('click',()=>{const sx=mix.x,sy=mix.y,t0=performance.now();(function g(){const f=Math.min(1,(performance.now()-t0)/1200),e=f*f*(3-2*f);mix.x=sx*(1-e);mix.y=sy*(1-e);applyMix();if(f<1)requestAnimationFrame(g)})()});
 $('#bypassBtn').addEventListener('click',()=>{bypass=!bypass;$('#bypassBtn').classList.toggle('on',bypass);$('#bypassBtn').setAttribute('aria-pressed',bypass);applyMix()});
-function showLv(){$('#floorO').textContent=Math.round(floor*100)+'%';$('#volO').textContent=Math.round(limit*100)+'%'}
+function showLv(){$('#floorO').textContent=Math.round(floor*100)+'%';$('#volO').textContent=Math.round(limit*100)+'%';$('#droneO').textContent=Math.round(drone*100)+'%'}
 $('#floor').addEventListener('input',e=>{floor=e.target.value/100;showLv();applyMix()});
+$('#drone').addEventListener('input',e=>{drone=e.target.value/100;showLv();if(droneG)droneG.gain.setTargetAtTime(drone,ac.currentTime,.05)});
 $('#vol').addEventListener('input',e=>{limit=e.target.value/100;showLv();if(master)master.gain.setTargetAtTime(limit,ac.currentTime,.05)});
 showLv();applyMix();
 
