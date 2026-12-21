@@ -4,9 +4,14 @@ A listening instrument that blends what's going on inside you with the world aro
 
 **[Open it online](https://ascardoso.github.io/browser/Equilibrium/Equilibrium.html)**
 
-- **Inside:** a drone, a heartbeat and plucked notes, driven by body signals such as heart rate, breathing and movement. The signals are simulated: you set them with sliders, or play a scenario of someone walking and then sitting down. **Drone level** sets how loud the chord that follows the breathing is. **Drone pitch** moves its lowest note between 41 and 330 Hz.
+- **Inside:** a drone, a heartbeat and plucked notes, driven by body signals such as heart rate, breathing and movement. Most of the signals are simulated: you set them with sliders, or play a scenario of someone walking and then sitting down. **Drone level** sets how loud the chord that follows the breathing is. **Drone pitch** moves its lowest note between 41 and 330 Hz.
 - **Outside:** the microphone, a recording you load, or a synthesized park, rain or city street. Its loudness and brightness change the plucked notes.
 - **The mix pad:** left and right balance inside and outside. Up and down go from subtle to immersive.
+
+## Real movement and weather
+
+- **Use phone movement** sets the movement slider from the phone's motion sensors. Keep the page open and the phone unlocked. The readings stay on the phone.
+- **Use local weather** sets the temperature slider to the current outdoor temperature. It asks for your location, rounds it to about 10 km, and sends that to [Open-Meteo](https://open-meteo.com/), which supplies the weather data. Nothing is sent unless you tap the button.
 
 ## Using the microphone
 

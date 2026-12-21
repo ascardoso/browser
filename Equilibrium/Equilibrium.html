@@ -102,11 +102,14 @@ input[type=file]{font-size:14px;max-width:100%}
 <section class="wrap lower">
   <div class="card" id="inside">
     <h2 class="in">Inside: body signals</h2>
-    <div class="small">Simulated for now. Each one is wired to a sound parameter you can hear change.</div>
+    <div class="small">Simulated, but movement and temperature can be real. Each one is wired to a sound parameter you can hear change.</div>
     <div class="row" style="margin-top:12px">
       <button id="scenBtn" aria-pressed="false">Play scenario: walk, then sit</button>
       <button id="driftBtn" aria-pressed="true" class="on">Natural drift</button>
+      <button id="motionBtn" aria-pressed="false">Use phone movement</button>
+      <button id="weatherBtn">Use local weather</button>
     </div>
+    <p class="note" id="inMsg" role="status">Local weather sends your rough location (to about 10 km) to <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a>, which supplies the temperature. Movement stays on your phone.</p>
     <div class="sl">
       <label for="drone">Drone level</label><output id="droneO"></output>
       <input type="range" id="drone" min="0" max="100" value="35">
@@ -149,14 +152,14 @@ const SIG=[
  {k:'alpha',l:'EEG alpha (simulated)',min:0,max:1,st:.01,u:'',v:.55,m:'Harmonic brightness: how many partials open up'},
  {k:'beta',l:'EEG beta (simulated)',min:0,max:1,st:.01,u:'',v:.25,m:'Rhythmic complexity of the plucked notes'},
  {k:'move',l:'Head movement',min:0,max:1,st:.01,u:'',v:.05,m:'Spatial motion, plus a touch of tension in the harmony'},
- {k:'temp',l:'Temperature',min:0,max:40,st:1,u:' °C',v:21,m:'Timbre: warmer air adds a reedier edge'}
+ {k:'temp',l:'Temperature',min:0,max:40,st:1,u:' °C',v:21,m:'Timbre: cold air adds a glassy shimmer, warm air a reedier edge'}
 ];
 const S={},E={},D={};
 SIG.forEach(s=>{S[s.k]=s.v;E[s.k]=s.v;D[s.k]=0});
 $('#sliders').innerHTML=SIG.map(s=>`<div class="sl"><label for="s_${s.k}">${s.l}</label><output id="o_${s.k}"></output><input type="range" id="s_${s.k}" min="${s.min}" max="${s.max}" step="${s.st}" value="${s.v}"><span class="small">${s.m}</span></div>`).join('');
 const fmt=(s,v)=>s.st<1?v.toFixed(2):Math.round(v)+s.u;
 function showSig(){SIG.forEach(s=>{$('#o_'+s.k).textContent=fmt(s,S[s.k])})}
-SIG.forEach(s=>{$('#s_'+s.k).addEventListener('input',e=>{S[s.k]=+e.target.value;showSig();if(scen)stopScen()})});
+SIG.forEach(s=>{$('#s_'+s.k).addEventListener('input',e=>{S[s.k]=+e.target.value;showSig();if(s.k==='move')stopMotion();if(scen)stopScen()})});
 showSig();
 
 const SRC=[{k:'park',l:'Park'},{k:'rain',l:'Rain'},{k:'city',l:'City street'},{k:'file',l:'Your recording'},{k:'mic',l:'Live mic'}];
@@ -172,9 +175,9 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 const NOTES=['A','A♯','B','C','C♯','D','D♯','E','F','F♯','G','G♯'];
 const droneRoot=()=>ROOT*Math.pow(2,pitch/12);
 const pluckRoot=()=>ROOT*Math.pow(2,(((pitch+6)%12+12)%12-6)/12);
-function tuneDrone(){if(!ac)return;const n=ac.currentTime,f=droneRoot();pad.forEach(p=>p.o.frequency.setTargetAtTime(f*p.r,n,.08));saw.frequency.setTargetAtTime(f*2,n,.08);ten.frequency.setTargetAtTime(f*2*16/15,n,.08)}
+function tuneDrone(){if(!ac)return;const n=ac.currentTime,f=droneRoot();pad.forEach(p=>p.o.frequency.setTargetAtTime(f*p.r,n,.08));saw.frequency.setTargetAtTime(f*2,n,.08);ten.frequency.setTargetAtTime(f*2*16/15,n,.08);ice.forEach(p=>p.o.frequency.setTargetAtTime(pluckRoot()*p.r,n,.08))}
 const mix={x:0,y:0};let bypass=false,floor=.15,limit=.6,drone=.35,pitch=-19;
-let ac,master,insideBus,insideSend,emergBus,emergSend,outsideBus,outLP,outGain,outSend,anOut,padF,padAmp,padPan,droneG,pad=[],saw,sawG,ten,tenG,src=null,fileBuf=null;
+let ac,master,insideBus,insideSend,emergBus,emergSend,outsideBus,outLP,outGain,outSend,anOut,padF,padAmp,padPan,droneG,pad=[],saw,sawG,ten,tenG,ice=[],iceG,src=null,fileBuf=null;
 const bufs={};
 function nb(type){if(bufs[type])return bufs[type];const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0;
  for(let i=0;i<n;i++){const w=Math.random()*2-1;
@@ -202,6 +205,7 @@ function init(){
  pad=[2,3,4,5,6,8,9,12].map((r,i)=>{const o=ac.createOscillator(),g=G(0);o.frequency.value=droneRoot()*r;o.connect(g);g.connect(padF);o.start();return{o,g,r,i,ph:Math.random()*6,rate:.04+Math.random()*.1,sw:.25+Math.random()*.4}});
  saw=ac.createOscillator();saw.type='sawtooth';saw.frequency.value=droneRoot()*2;sawG=G(0);saw.connect(sawG);sawG.connect(padF);saw.start();
  ten=ac.createOscillator();ten.frequency.value=droneRoot()*2*16/15;tenG=G(0);ten.connect(tenG);tenG.connect(padF);ten.start();
+ iceG=G(0);iceG.connect(padAmp);ice=[8,12].map((r,i)=>{const o=ac.createOscillator(),g=G(0);o.frequency.value=pluckRoot()*r;o.connect(g);g.connect(iceG);o.start();return{o,g,r,i}});
  nextBeat=ac.currentTime+.3;nextStep=ac.currentTime+.5;nextBird=ac.currentTime+1;nextCar=ac.currentTime+2;
  setOutside(cur);applyMix();
 }
@@ -281,6 +285,8 @@ function audioTick(T){
  pad.forEach(p=>{const swell=.15+.85*(.5+.5*Math.sin(T/1000*p.sw+p.ph)); // each note comes and goes on its own
   p.g.gain.setTargetAtTime(.1*swell/(1+p.i*(1.9-E.alpha*1.5)),n,.2);p.o.detune.setTargetAtTime(Math.sin(T/1000*p.rate*6+p.ph)*E.hrv*14,n,.2)});
  sawG.gain.setTargetAtTime(Math.max(0,(E.temp-18)/22)*.035,n,.3);
+ iceG.gain.setTargetAtTime(Math.max(0,(18-E.temp)/18),n,.3);
+ ice.forEach(p=>p.g.gain.setTargetAtTime(.03*(.5+.5*Math.sin(T/1000*(1.1+p.i*.7))),n,.1));
  tenG.gain.setTargetAtTime(E.move>.4?(E.move-.4)*.05:0,n,.3);
  padPan.pan.setTargetAtTime(Math.sin(T/1000*(.2+E.move*1.5))*E.move*.8,n,.1);
  while(nextBeat<n+la){const iv=60/E.hr*(1+(Math.random()-.5)*E.hrv*.12);thump(nextBeat,.32);thump(nextBeat+Math.min(.18,iv*.3),.16);nextBeat+=iv}
@@ -305,8 +311,51 @@ $('#scenBtn').addEventListener('click',()=>{if(scen){stopScen();return}scen=perf
 function scenTick(T){const t=(T-scen)/1000;if(t>KEYS[KEYS.length-1][0]+10){stopScen();return}
  let a=KEYS[0],b=KEYS[0];for(let i=0;i<KEYS.length-1;i++)if(t>=KEYS[i][0]){a=KEYS[i];b=KEYS[i+1]}if(t>=KEYS[KEYS.length-1][0])a=b=KEYS[KEYS.length-1];
  const f=a===b?1:Math.min(1,(t-a[0])/(b[0]-a[0])),e=f*f*(3-2*f);
- for(const k in a[1]){S[k]=a[1][k]+(b[1][k]-a[1][k])*e;$('#s_'+k).value=S[k]}showSig();
+ for(const k in a[1]){if(k==='move'&&motion)continue;S[k]=a[1][k]+(b[1][k]-a[1][k])*e;$('#s_'+k).value=S[k]}showSig();
  $('#phase').textContent='Scenario · '+(f>.5?b[2]:a[2])+' · '+Math.floor(t)+'s'}
+const inMsg=t=>{$('#inMsg').textContent=t};
+const setSig=(k,v)=>{const s=SIG.find(s=>s.k===k);S[k]=Math.max(s.min,Math.min(s.max,v));$('#s_'+k).value=S[k];$('#o_'+k).textContent=fmt(s,S[k])};
+
+// Local weather. The location is rounded to 0.1 degree, about 10 km, before it leaves the phone.
+$('#weatherBtn').addEventListener('click',async()=>{const b=$('#weatherBtn');b.disabled=true;
+ try{
+  if(!navigator.geolocation)throw{code:2};
+  inMsg('Finding your rough location…');
+  const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:15000,maximumAge:600000}));
+  inMsg('Looking up the temperature…');
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),10000);
+  try{const q=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude.toFixed(1)+'&longitude='+p.coords.longitude.toFixed(1)+'&current=temperature_2m',{signal:stop.signal});
+   if(!q.ok)throw new Error(q.status);
+   const c=(await q.json()).current.temperature_2m;if(typeof c!=='number')throw new Error('no temperature');
+   setSig('temp',c);inMsg('It\'s '+Math.round(c)+' °C outside, and the sound follows. Weather data by Open-Meteo.com.')}
+  finally{clearTimeout(timer)}}
+ catch(e){inMsg(e.code===1?'Your location was not allowed. Allow it for this site in your browser\'s settings and try again, or set Temperature by hand.':
+  e.code===2||e.code===3?'Your location couldn\'t be found. Try again, or set Temperature by hand.':'The weather service didn\'t answer. Try again in a moment, or set Temperature by hand.')}
+ finally{b.disabled=false}});
+
+// Phone movement: shaking and turning, smoothed into 0 to 1. Walking comes to about 0.6.
+let motion=null,awake=null;
+function onMotion(e){if(!motion)return;const a=e.acceleration,g=e.accelerationIncludingGravity,w=e.rotationRate,now=performance.now();let x;
+ if(a&&a.x!=null)x=Math.hypot(a.x,a.y,a.z);
+ else if(g&&g.x!=null){const m=Math.hypot(g.x,g.y,g.z);motion.rest+=(m-motion.rest)*.02;x=Math.abs(m-motion.rest)}
+ else return;
+ if(w&&w.alpha!=null)x+=Math.hypot(w.alpha,w.beta,w.gamma)/60;
+ const dt=Math.min(.2,(now-motion.t)/1000);motion.t=now;
+ if(!motion.seen){motion.seen=true;inMsg('Following your phone\'s movement. Keep the page open and the phone unlocked.')}
+ motion.v+=(x-motion.v)*(1-Math.exp(-dt/(x>motion.v?.25:1.5)));
+ if(now-motion.shown>100){motion.shown=now;setSig('move',1-Math.exp(-Math.max(0,motion.v-.05)/3))}}
+async function keepAwake(){try{if(motion&&navigator.wakeLock&&!document.hidden){const l=await navigator.wakeLock.request('screen');if(motion)awake=l;else l.release()}}catch(e){}}
+document.addEventListener('visibilitychange',keepAwake);
+function stopMotion(note){if(!motion)return;clearTimeout(motion.wait);motion=null;removeEventListener('devicemotion',onMotion);if(awake){awake.release().catch(()=>{});awake=null}
+ $('#motionBtn').classList.remove('on');$('#motionBtn').setAttribute('aria-pressed','false');inMsg(note||'Phone movement is off. Set Head movement by hand.')}
+$('#motionBtn').addEventListener('click',async()=>{if(motion){stopMotion();return}
+ const none='No motion sensor answered. This works on phones and some tablets.';
+ if(!window.DeviceMotionEvent){inMsg(none);return}
+ try{if(DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted'){inMsg('Motion was not allowed. Close this tab, open the page again and tap Allow when Safari asks.');return}}
+ catch(e){inMsg('Motion couldn\'t start. Tap the button again.');return}
+ if(motion)return;
+ motion={v:0,rest:9.8,t:performance.now(),shown:0,seen:false};motion.wait=setTimeout(()=>{if(motion&&!motion.seen)stopMotion(none)},2000);
+ $('#motionBtn').classList.add('on');$('#motionBtn').setAttribute('aria-pressed','true');addEventListener('devicemotion',onMotion);keepAwake()});
 let drift=true;
 $('#driftBtn').addEventListener('click',()=>{drift=!drift;$('#driftBtn').classList.toggle('on',drift);$('#driftBtn').setAttribute('aria-pressed',drift)});
 

@@ -83,7 +83,7 @@ Each folder has its own README with details.
 - Sound is generated live with the **Web Audio API**. There are no audio samples to load.
 - MIDI uses the **Web MIDI API** where available.
 - Drawings and scopes use **Canvas**.
-- Nothing is uploaded. Audio and microphone input stay in your browser.
+- Nothing is uploaded. Audio and microphone input stay in your browser. (Equilibrium's optional weather button sends a rounded location to a weather service.)
 
 Older versions are kept next to newer ones on purpose, so you can compare how an idea developed.
 
