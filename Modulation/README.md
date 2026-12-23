@@ -4,7 +4,7 @@ Hear music move from one key to another, see the chords both keys share, and tes
 
 **[Open it online](https://ascardoso.github.io/browser/Modulation/Modulation.html)**
 
-It follows on from the [Circle of Fifths](../CircleOfFifths/), about the chords inside one key, and [Chromatic Mediants](../ChromaticMediants/), about chords from outside it.
+It follows on from the [Circle of Fifths](../CircleOfFifths/), about the chords inside one key, and [Chromatic Mediants](../ChromaticMediants/), about chords from outside it. [Voice Leading](../VoiceLeading/) shows how each note gets from one chord to the next.
 
 ## Two keys on one wheel
 

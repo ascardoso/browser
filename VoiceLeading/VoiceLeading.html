@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice leading</title>
+<meta name="description" content="See chords as singers' lines. Drag the notes, hear each voice alone, and find out why small moves sound connected.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+/* one colour per singer: v3 is the highest voice, v0 the lowest */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe48f,#2a2310);--panel:light-dark(#fffdf5,#16130a);--ink:light-dark(#1d1808,#fbf3da);--soft:light-dark(#5b5029,#cdbf92);
+--grid:light-dark(#1d18081f,#fbf3da1f);--btn:light-dark(#ffffffc4,#ffffff1f);--bad:light-dark(#c01818,#ff7b6b);
+--v3:light-dark(#c3204a,#ff7f9c);--v2:light-dark(#7a35c4,#c39bff);--v1:light-dark(#00747f,#4fd0d8);--v0:light-dark(#1f3f9e,#8fb0ff);--on:light-dark(#fff,#16130a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,Futura,"Century Gothic","Lucida Grande","Arial Unicode MS",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.panel{background:var(--panel)}.panel button,.panel select{background:light-dark(#f2e9c9,#2f2813)}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:600}
+p{margin:0;max-width:66ch}a{color:inherit}.small{font-size:15px;color:var(--soft)}
+button,select{font:inherit;color:inherit;border:0;background:var(--btn);min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
+option{background:var(--panel);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true],#play{background:var(--ink)!important;color:var(--panel)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.seg{display:flex;flex-wrap:wrap;gap:3px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px clamp(20px,4vw,60px);align-items:end}
+#score{display:block;width:100%;margin-top:18px;background:var(--panel);border-radius:8px;user-select:none;-webkit-user-select:none}
+#score text{text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:600;fill:var(--ink)}
+#score .n{cursor:grab;touch-action:none}#score .n text{fill:var(--on)}#score .n:focus{outline:none}#score .n:focus circle{stroke:var(--ink);stroke-width:4}
+#score .l{fill:none;stroke-linecap:round;stroke-linejoin:round}#score .mute{opacity:.18}
+#score .col{fill:light-dark(#ffe48f8c,#fbf3da14)}#score .hit{fill:transparent;cursor:pointer}
+#score .par{fill:var(--bad);opacity:.22}#score .pl{fill:var(--bad);font-size:14px}
+#warn{min-height:1.5em;margin-top:10px;font-weight:600}#warn.bad{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px clamp(20px,4vw,60px)}
+#moves div{display:grid;grid-template-columns:7.2em 4.6em minmax(0,1fr);gap:10px;align-items:center;min-height:46px;font-size:18px}
+#moves b{padding:5px 12px;border-radius:6px;color:var(--on);font-weight:600}
+#bars div{display:grid;grid-template-columns:6.8em minmax(0,1fr);gap:10px;align-items:center;min-height:44px}
+#bars i{display:block;height:28px;background:var(--soft);border-radius:0 5px 5px 0;min-width:3px}#bars .now i{background:var(--ink)}#bars .now{font-weight:600}
+#bars span{display:grid;grid-template-columns:minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+#rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(20px,3vw,44px);margin-top:18px}
+#rules strong{display:block;font-size:26px;line-height:1.15;margin-bottom:4px}#rules .bad strong{color:var(--bad)}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=range]{width:120px;height:44px}input{accent-color:var(--ink)}
+#play{min-width:110px;font-weight:600}
+@media(max-width:1000px){#rules{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#rules{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.head,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#moves div{grid-template-columns:5.6em 4.2em minmax(0,1fr);font-size:16px}#bars div{grid-template-columns:5.8em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band">
+  <div class="head">
+    <div><h1>Voice leading</h1>
+      <p>A chord is also a meeting point of melodies. Each line here is one singer. Drag any note up or down, or select it and use the arrow keys, and listen to what changes.</p></div>
+    <div class="seg" id="ways" role="group" aria-label="How the voices move"></div>
+  </div>
+  <svg id="score" role="group" aria-label="The singers' lines through the chords"></svg>
+  <p id="warn" aria-live="polite"></p>
+  <div class="row" style="margin-top:10px;gap:10px 18px"><button id="play">Play</button><div class="seg" id="solo" role="group" aria-label="Which voice to hear"></div></div>
+</section>
+
+<section class="band panel"><div class="two">
+  <div><h2 id="mt"></h2><p class="small">Click a chord name above to choose another change.</p><div id="moves" style="margin-top:12px"></div></div>
+  <div><h2>Total distance sung</h2><p class="small">Every voice's half steps added up, for the same chords.</p><div id="bars" style="margin-top:12px"></div></div>
+</div></section>
+
+<section class="band">
+  <h2>Choose the chords</h2>
+  <div class="row" id="ex" style="margin-top:12px"></div>
+  <p class="small" id="note" style="margin-top:10px"></p>
+  <div class="row" style="margin-top:12px;gap:8px 18px">
+    <label>Key <select id="key"></select></label><div class="seg" id="count" role="group" aria-label="Number of voices"></div>
+    <select id="sound" aria-label="Sound"><option value="choir">Choir</option><option value="strings">Strings</option><option value="piano">Piano</option></select>
+    <label>Volume <input type="range" id="vol" min="0" max="100"></label>
+    <label>Each chord lasts <input type="range" id="len" min="1" max="4" step="0.2"> <span id="lenv"></span></label></div>
+  <div class="row" style="margin-top:8px"><select id="ar" aria-label="Root of the chord to add"></select><select id="aq" aria-label="Kind of chord to add"><option value="M">major</option><option value="m">minor</option><option value="7">7th</option><option value="m7">minor 7th</option></select><button id="add">Add chord</button><button id="undo">Remove last</button></div>
+  <p class="small" style="margin-top:12px">Keyboard: P plays or stops, 1 to 4 pick a voice from the lowest up, 0 brings everyone back.</p>
+</section>
+
+<section class="band panel">
+  <h2>Four principles, checked as you drag</h2>
+  <div id="rules"></div>
+  <div class="two" style="margin-top:32px">
+    <div><h3>Why parallel fifths and octaves?</h3><p>Two voices that move together at a fifth or an octave blend so well that they stop sounding like two people. You lose a singer. It's a rule of this style, not of all music: rock power chords and Debussy slide in parallel on purpose, because one thick line is the point.</p></div>
+    <div><h3>What Tchaikovsky says</h3><p>His <a href="https://imslp.org/wiki/Guide_to_the_Practical_Study_of_Harmony_(Tchaikovsky,_Pyotr)">Guide to the Practical Study of Harmony</a> puts this near the very start. Keep a shared note in the same voice (§11). Avoid parallel fifths and octaves, because he is writing for four separate voices, not a piano or an orchestra. When neighbouring chords share nothing, let the bass take its step and move the others the opposite way (§13). He also likens the top and bottom voices to waves, while the inner ones prefer to stay put (§33).</p></div>
+  </div>
+  <p class="small" style="margin-top:28px">Where these chords come from: <a href="../CircleOfFifths/CircleOfFifths.html">Circle of Fifths</a>, <a href="../ChromaticMediants/ChromaticMediants.html">Chromatic mediants</a> and <a href="../Modulation/Modulation.html">Modulation</a>.</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), mod=(a,n)=>((a%n)+n)%n;
+/* ---------- theory ---------- */
+const LET='CDEFGAB', PC=[0,2,4,5,7,9,11], HOME=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'], MI=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const pcOf=n=>mod(PC[LET.indexOf(n[0])]+[...n.slice(1)].reduce((s,c)=>s+(c==='♯'?1:-1),0),12);
+const spell=(root,l,s)=>{const i=(LET.indexOf(root[0])+l)%7,a=mod(pcOf(root)+s-PC[i]+6,12)-6;return LET[i]+(a<0?'♭':'♯').repeat(Math.abs(a))};
+const IV={M:[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10]}, LETS=[0,1,1,2,2,3,3,4,5,5,6,6];
+const make=(root,q)=>({root,q,pc:pcOf(root),name:root+(q==='M'?'':q),notes:IV[q].map((v,i)=>spell(root,2*i,v))});
+function at([o,q]){const c=make(spell(HOME[S.key],LETS[o],o),q);return c.notes.some(n=>n.length>2)||/^(F♭|C♭|E♯|B♯)$/.test(c.root)?make((q[0]==='m'?MI:HOME)[mod(S.key+o,12)],q):c}
+const nameOf=(c,m)=>c.notes.find(n=>pcOf(n)===mod(m,12));
+
+/* ---------- state ---------- */
+const EX=[
+ ['C to F, three voices',3,[[0,'M'],[5,'M']],'One voice stays, one moves a half step, one a whole step.'],
+ ['C to E, three voices',3,[[0,'M'],[4,'M']],'A surprising chord, but two voices move a half step and one stays. That is the secret of chromatic mediants.'],
+ ['Home and back',4,[[0,'M'],[5,'M'],[7,'M'],[0,'M']],'The middle change is the classic trap. The two chords share no notes, so everything wants to slide up together.'],
+ ['Four-chord pop',4,[[0,'M'],[7,'M'],[9,'m'],[5,'M'],[0,'M']],'Familiar chords. Hear the top voice alone: it is a tune of its own.'],
+ ['Jazz ii–V–I',4,[[2,'m7'],[7,'7'],[0,'M']],'Each 7th falls by step into the next chord. That small slide is most of the sound.'],
+ ['Change of key',4,[[0,'M'],[0,'m'],[10,'7'],[3,'M']],'The journey from the Modulation page. One note bends, then another, and home has moved.'],
+ ['Round the triangle',4,[[0,'M'],[4,'M'],[8,'M'],[0,'M']],'Three distant keys, joined by voices that hardly move.']];
+const S={key:0,n:4,seq:EX[2][2],way:'smooth',v:null,sel:2,solo:-1,sound:'choir',vol:70,len:2};
+try{const o=JSON.parse(localStorage.getItem('voiceleading')||'{}');for(const k in S)if(k==='v'?Array.isArray(o.v):typeof o[k]===typeof S[k])S[k]=o[k]}catch{}
+S.key=mod(S.key|0,12);if(S.n!==3)S.n=4;if(!Array.isArray(S.seq)||!S.seq.length||S.seq.length>8||!S.seq.every(x=>IV[x?.[1]]&&x[0]>=0&&x[0]<12))S.seq=EX[2][2];
+if(!['smooth','block','jumpy','mine'].includes(S.way))S.way='smooth';
+const save=()=>{try{localStorage.setItem('voiceleading',JSON.stringify(S))}catch{}};
+const VN=()=>S.n===3?['Voice 1','Voice 2','Voice 3']:['Bass','Tenor','Alto','Soprano'];
+const COL=i=>`var(--v${S.n===3?i+1:i})`;
+const LIM=()=>S.n===3?[[52,76],[55,80],[59,86]]:[[38,62],[47,72],[53,79],[58,86]]; // how far each note can be dragged
+const chords=()=>S.seq.map(at);
+
+/* ---------- three ways to arrange the same chords ---------- */
+function block(cs){return cs.map(c=>{const i=IV[c.q];
+  if(S.n===3){const r=55+mod(c.pc-55,12);return i.length>3?[r,r+i[1],r+i[3]]:i.map(v=>r+v)}
+  const b=40+mod(c.pc-40,12);return i.length>3?[b,b+i[2],b+i[3],b+12+i[1]]:[b,b+12,b+12+i[1],b+12+i[2]]})}
+const jumpy=cs=>{const v=block(cs);for(let k=1;k<v.length;k++){ // whichever octave is further away
+  const up=v[k].map((m,i)=>m+(S.n===4&&!i&&m>45?0:12)),far=x=>x.reduce((t,m,i)=>t+Math.abs(m-v[k-1][i]),0);if(far(up)>far(v[k]))v[k]=up}return v};
+function options(c){
+  const has=m=>IV[c.q].indexOf(mod(m-c.pc,12)),out=[],up=(a,b)=>{const r=[];for(let m=a;m<=b;m++)if(has(m)>=0)r.push(m);return r};
+  if(S.n===3){for(const a of up(55,72))for(const b of up(a+1,a+9))for(const d of up(b+1,b+9)){const k=[a,b,d].map(has);if(d>82||new Set(k).size<3||!k.includes(1)||(c.q.includes('7')&&!k.includes(3)))continue;out.push([a,b,d])}return out}
+  const bs=up(40,57).filter(m=>has(m)===0);
+  for(const t of up(48,67))for(const a of up(Math.max(55,t+1),t+12))for(const s of up(Math.max(60,a+1),Math.min(79,a+12))){
+    const k=[t,a,s].map(has);const sev=c.q.includes('7'); // a 7th chord may drop its 5th to double the root
+    if(k.filter(x=>x===1).length!==1||(sev?k.filter(x=>x===3).length!==1:!k.includes(2)))continue;
+    for(const b of bs)if(b<t)out.push([b,t,a,s])}
+  return out;
+}
+const same5=(a,b,c,d)=>{const i=mod(Math.abs(b-a),12),j=mod(Math.abs(d-c),12);return i===j&&(i===0||i===7)&&a!==c&&(c-a)*(d-b)>0?i===7?'5ths':'octaves':''};
+function smooth(cs){ // cheapest path through every possible arrangement
+  const opt=cs.map(options),st=S.n===3?[60,64,67].map(m=>m+(S.key>6?S.key-12:S.key)):null;let cost=opt[0].map(v=>st?v.reduce((t,m,i)=>t+Math.abs(m-st[i]),0):Math.abs(v[3]-72)*.3+Math.abs(v[0]-48)*.1),back=[];
+  for(let k=1;k<cs.length;k++){const p=cs[k-1],c=cs[k],res=p.q.includes('7')&&mod(c.pc-p.pc,12)===5,nb=[];
+    cost=opt[k].map((v,y)=>{let best=1e9,bi=0;const thin=S.n===4&&c.q.includes('7')&&!v.some(m=>mod(m-c.pc,12)===7)?1:0;opt[k-1].forEach((u,x)=>{if(cost[x]>=best)return;let t=cost[x]+thin;
+      for(let i=0;i<v.length;i++){const d=Math.abs(v[i]-u[i]),bass=S.n===4&&!i;t+=bass?d*.3+(d>7?2:0):d+(d>4?(d-4)*2:0);
+        if(res&&mod(u[i]-p.pc,12)===10&&!(v[i]-u[i]<=0&&v[i]-u[i]>=-2))t+=15;
+        if(p.q==='7'&&res&&mod(u[i]-p.pc,12)===4&&v[i]-u[i]!==1&&v[i]!==u[i]-1)t+=i===v.length-1?10:4;
+        for(let j=i+1;j<v.length;j++)if(same5(u[i],u[j],v[i],v[j]))t+=40}
+      if(t<best){best=t;bi=x}});nb[y]=bi;return best});back[k]=nb}
+  let y=cost.indexOf(Math.min(...cost));const r=[];for(let k=cs.length-1;k>=0;k--){r[k]=opt[k][y];if(k)y=back[k][y]}
+  return r;
+}
+const arrange=w=>({smooth,block,jumpy})[w](chords());
+let ref={};
+function fresh(){ref={smooth:arrange('smooth'),block:arrange('block'),jumpy:arrange('jumpy')};
+  const cs=chords(),ok=S.v&&S.v.length===cs.length&&S.v.every((v,k)=>Array.isArray(v)&&v.length===S.n&&v.every((m,i)=>nameOf(cs[k],m)&&m>=36&&m<=90));
+  if(S.way!=='mine'||!ok){if(S.way==='mine')S.way='smooth';S.v=ref[S.way].map(v=>[...v])}
+  S.sel=Math.max(0,Math.min(S.sel,cs.length-1))||Math.min(1,cs.length-1)}
+
+/* ---------- checking ---------- */
+const total=v=>v.slice(1).reduce((t,b,k)=>t+b.reduce((s,m,i)=>s+Math.abs(m-v[k][i]),0),0);
+function check(){
+  const cs=chords(),V=S.v,r={par:[],cross:[],third:[],kept:0,could:0,big:0,leaps:[],seventh:[]},nm=VN();
+  V.forEach((v,k)=>{if(!v.some(m=>mod(m-cs[k].pc,12)===IV[cs[k].q][1]))r.third.push(k);for(let i=1;i<v.length;i++)if(v[i]<v[i-1])r.cross.push([k,i-1,i]);
+    if(!k)return;const u=V[k-1];
+    cs[k].notes.forEach(n=>{const p=pcOf(n);if(!cs[k-1].notes.some(x=>pcOf(x)===p))return;r.could++;if(v.some((m,i)=>m===u[i]&&mod(m,12)===p))r.kept++});
+    for(let i=0;i<v.length;i++){const d=Math.abs(v[i]-u[i]),bass=S.n===4&&!i;if(!bass)r.big=Math.max(r.big,d);if(d>(bass?12:7))r.leaps.push([k,i]);
+      if(cs[k-1].q.includes('7')&&mod(cs[k].pc-cs[k-1].pc,12)===5&&mod(u[i]-cs[k-1].pc,12)===10&&!(v[i]<=u[i]&&v[i]>=u[i]-2))r.seventh.push([k,i]);
+      for(let j=i+1;j<v.length;j++){const t=same5(u[i],u[j],v[i],v[j]);if(t)r.par.push([k,i,j,t])}}});
+  const w=(a)=>`from ${cs[a-1].name} to ${cs[a].name}`,low=(s)=>s.toLowerCase();
+  r.msg=r.par.length?`Parallel ${r.par[0][3]} between ${low(nm[r.par[0][1]])} and ${low(nm[r.par[0][2]])}, ${w(r.par[0][0])}${r.par.length>1?`, and ${r.par.length-1} more`:''}.`
+   :r.cross.length?`${nm[r.cross[0][1]]} and ${low(nm[r.cross[0][2]])} have crossed on ${cs[r.cross[0][0]].name}.`
+   :r.third.length?`${cs[r.third[0]].name} has lost its 3rd (${cs[r.third[0]].notes[1]}), the note that makes it ${cs[r.third[0]].q[0]==='m'?'minor':'major'}.`
+   :r.leaps.length?`${nm[r.leaps[0][1]]} has a big leap ${w(r.leaps[0][0])}.`
+   :r.seventh.length?`${nm[r.seventh[0][1]]} holds the 7th of ${cs[r.seventh[0][0]-1].name}. It wants to fall by step.`:'';
+  return r;
+}
+
+/* ---------- sound: one player per voice, so held notes keep ringing ---------- */
+let ac,out,L=[],live=[];
+const hz=m=>440*2**((m-69)/12), setVol=()=>{if(out)out.gain.value=((S.vol/100)**2)*.9};
+function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();
+    const comp=ac.createDynamicsCompressor(),rev=ac.createConvolver(),wet=ac.createGain(),n=ac.sampleRate*2.4|0,buf=ac.createBuffer(2,n,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*((1-i/n)**3)}
+    rev.buffer=buf;wet.gain.value=.24;out.connect(comp);out.connect(rev);rev.connect(wet);wet.connect(comp);comp.connect(ac.destination);setVol()}
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const cut=(p,t)=>{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t)};
+const LEVEL=()=>S.sound==='choir'?.2:.17;
+function sing(m,t){
+  const g=ac.createGain(),f=hz(m),os=[],choir=S.sound==='choir';g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(LEVEL(),t,choir?.07:.09);g.connect(out);
+  const osc=(type,r,l,to)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*r,t);e.gain.value=l;o.connect(e).connect(to);o.start(t);os.push({o,r})};
+  if(choir){ // two sawtooths through the resonances of an "ah"
+    const mix=ac.createGain();[[650,5,.9],[1080,8,.5],[2650,10,.22],[3300,10,.12]].forEach(([q,w,l])=>{const b=ac.createBiquadFilter(),e=ac.createGain();b.type='bandpass';b.frequency.value=q;b.Q.value=w;e.gain.value=l;mix.connect(b).connect(e).connect(g)});
+    osc('sawtooth',.9975,.5,mix);osc('sawtooth',1.0025,.5,mix);osc('sine',1,.42,g);
+    const vib=ac.createOscillator(),d=ac.createGain();vib.frequency.value=4.7+Math.random()*.8;d.gain.setValueAtTime(0,t);d.gain.linearRampToValueAtTime(9,t+.7);vib.connect(d);os.forEach(x=>d.connect(x.o.detune));vib.start(t);os.push({o:vib,r:0});
+  }else[[.997,.3],[1.003,.3],[2.002,.17],[3,.1],[4.005,.05]].forEach(([r,l])=>osc('sine',r,l,g));
+  return{m,g,os};
+}
+function letGo(v,t,tc=.18){v.g.gain.setTargetAtTime(0,t,tc);v.os.forEach(({o})=>{try{o.stop(t+tc*8)}catch{}});v.end=t}
+function strike(m,t,len){
+  const g=ac.createGain(),f=hz(m);g.connect(out);
+  const os=[[1,.6,3.2],[2.001,.32,2],[3.004,.16,1.3],[4.01,.09,.8],[5.02,.05,.5]].map(([r,l,d])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*r;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(l*.2,t+.004);e.gain.setTargetAtTime(0,t+.004,d*(60/m)/2.2);o.connect(e).connect(g);o.start(t);o.stop(t+len+.6);return{o}});
+  g.gain.setValueAtTime(1,t+len);g.gain.setTargetAtTime(0,t+len,.12);live.push({g,os,end:t+len+.6});
+}
+function hush(t){[...L.filter(Boolean),...live.filter(v=>v.end>ac.currentTime)].forEach(v=>{cut(v.g.gain,t);letGo(v,t,.06)});L=[];live=[]}
+function sound(ms,t,len){ // ms holds one note per voice, or null for a silent one
+  audio();t=t||ac.currentTime+.02;
+  if(S.sound==='piano'){hush(t);ms.forEach(m=>m&&strike(m,t,len));return}
+  ms.forEach((m,i)=>{let v=L[i];if(v&&v.end<t)v=null;
+    if(!m){if(v){cut(v.g.gain,t);letGo(v,t,.06)}L[i]=null;return}
+    if(!v)v=L[i]=sing(m,t);else{cut(v.g.gain,t);v.g.gain.setTargetAtTime(LEVEL(),t,.06);
+      if(v.m!==m){const tc=Math.abs(m-v.m)>4?.012:.035;v.os.forEach(({o,r})=>{if(r)o.frequency.setTargetAtTime(hz(m)*r,t,tc)});v.m=m}}
+    letGo(v,t+len+.1)});
+}
+const heard=k=>S.v[k].map((m,i)=>S.solo<0||S.solo===i?m:null);
+let timer=0,job=null,now=-1;
+function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);job=null;now=-1;$('play').textContent='Play';draw()}
+function start(){stop();audio();hush(ac.currentTime);job={i:-1,due:ac.currentTime+.1};$('play').textContent='Stop';tick()}
+function tick(){const j=job;if(!j)return;if(j.i+1>=S.v.length)return stop(true);
+  now=++j.i;j.due=Math.max(j.due,ac.currentTime+.02);const last=now===S.v.length-1;sound(heard(now),j.due,S.len*(last?1.5:1));j.due+=S.len*(last?1.5:1);
+  if(now)S.sel=now;draw();moves();timer=setTimeout(tick,Math.max(0,(j.due-ac.currentTime-.06)*1000))}
+function hear(k){if(!job)sound(heard(k),0,1.6)}
+
+/* ---------- the score ---------- */
+let drag=null,geo={};
+function range(){let lo=Math.min(...S.v.flat())-3,hi=Math.max(...S.v.flat())+3;while(hi-lo<24){lo--;hi++}return[lo,hi]}
+function draw(){
+  const svg=$('score'),W=svg.clientWidth||900,top=52,cs=chords(),n=cs.length,[lo,hi]=drag?geo.r:range(),H=Math.round(Math.max(330,Math.min(W<600?460:500,(hi-lo)*13))),pad=W<600?34:64;
+  const x=k=>n<2?W/2:pad+(W-2*pad)*(k+.5)/n,y=m=>top+(H-top-14)*(1-(m-lo)/(hi-lo)),cw=(W-2*pad)/n,R=Math.min(18,cw*.3);geo={r:[lo,hi],y,H,top};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const c=check();let s='';
+  for(let k=0;k<n;k++)if(k===now||(now<0&&(k===S.sel||k===S.sel-1)))s+=`<rect class="col" x="${x(k)-cw/2}" y="0" width="${cw}" height="${H}"/>`;
+  for(let m=lo;m<=hi;m++)if([0,2,4,5,7,9,11].includes(mod(m,12)))s+=`<line x1="0" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="var(--grid)" stroke-width="${mod(m,12)?1:2.5}"/>`+(mod(m,12)?'':`<text x="${W<600?13:22}" y="${y(m)}" style="font-size:13px;fill:var(--soft)">C${m/12-1}</text>`);
+  const hold=Math.min(cw*.3,60);
+  c.par.forEach(([k,i,j,t],q)=>{const a=x(k-1)+hold,b=x(k)-hold,u=S.v[k-1],v=S.v[k];s+=`<path class="par" d="M${a} ${y(u[i])}L${b} ${y(v[i])}L${b} ${y(v[j])}L${a} ${y(u[j])}Z"/>`});
+  for(let i=0;i<S.n;i++){let d='';S.v.forEach((v,k)=>{const X=x(k),Y=y(v[i]);if(!k)d+=`M${X-hold} ${Y}`;else{const pX=x(k-1)+hold,pY=y(S.v[k-1][i]),mx=(pX+X-hold)/2;d+=`C${mx} ${pY} ${mx} ${Y} ${X-hold} ${Y}`}d+=`L${X+hold} ${Y}`});
+    s+=`<path class="l${S.solo>=0&&S.solo!==i?' mute':''}" d="${d}" stroke="${COL(i)}" stroke-width="6"/>`;
+    for(let k=1;k<n;k++)if(S.v[k][i]===S.v[k-1][i])s+=`<path class="l${S.solo>=0&&S.solo!==i?' mute':''}" d="M${x(k-1)} ${y(S.v[k][i])}H${x(k)}" stroke="${COL(i)}" stroke-width="13"/>`}
+  const seen={};c.par.forEach(([k,i,j,t])=>{(seen[k]??=new Set).add(t)});
+  for(const k in seen)s+=`<text class="pl" x="${(x(k-1)+x(+k))/2}" y="${H-12}">${cw<110?'∥ '+[...seen[k]].map(t=>t==='5ths'?'5':'8').join(' '):'parallel '+[...seen[k]].join(', ')}</text>`;
+  for(let k=0;k<n;k++)s+=`<text x="${x(k)}" y="26" style="font-size:${cw<70?17:26}px;font-weight:700">${cs[k].name}</text><rect class="hit" data-k="${k}" x="${x(k)-cw/2}" y="0" width="${cw}" height="${top-4}"/>`;
+  S.v.forEach((v,k)=>v.forEach((m,i)=>{ // neighbours closer than a dot's width step aside
+    let dx=0;if(v.some((o,j)=>j<i&&Math.abs(y(o)-y(m))<R*1.7))dx=R*.95;else if(v.some((o,j)=>j>i&&Math.abs(y(o)-y(m))<R*1.7))dx=-R*.95;
+    const nm=nameOf(cs[k],m);s+=`<g class="n${S.solo>=0&&S.solo!==i?' mute':''}" tabindex="0" role="slider" aria-label="${VN()[i]}, ${cs[k].name}" aria-valuenow="${m}" aria-valuemin="${LIM()[i][0]}" aria-valuemax="${LIM()[i][1]}" aria-valuetext="${nm}${Math.floor(m/12)-1}" data-k="${k}" data-i="${i}"><circle cx="${x(k)+dx}" cy="${y(m)}" r="${R+9}" fill="transparent" stroke="none" style="stroke:none"/><circle cx="${x(k)+dx}" cy="${y(m)}" r="${R}" fill="${COL(i)}"/><text x="${x(k)+dx}" y="${y(m)}" style="font-size:${R<15?13:17}px">${nm}</text></g>`}));
+  const f=document.activeElement?.closest?.('#score .n')?.dataset;svg.innerHTML=s;if(f)svg.querySelector(`.n[data-k="${f.k}"][data-i="${f.i}"]`)?.focus({preventScroll:true});
+  $('warn').textContent=c.msg||'No warnings. Every voice has a line you could sing.';$('warn').className=c.msg?'bad':'';
+}
+const allowed=(k,i)=>{const c=chords()[k],[a,b]=LIM()[i],r=[];for(let m=a;m<=b;m++)if(nameOf(c,m))r.push(m);return r};
+function put(k,i,m){if(S.v[k][i]===m)return;S.v[k][i]=m;S.way='mine';S.sel=k||Math.min(1,S.v.length-1);save();draw();moves();ways();bars();rules();hear(k)}
+$('score').onpointerdown=e=>{const g=e.target.closest('.n');if(g){e.preventDefault();stop();drag={k:+g.dataset.k,i:+g.dataset.i};$('score').setPointerCapture(e.pointerId);
+    $('score').querySelector(`.n[data-k="${drag.k}"][data-i="${drag.i}"]`)?.focus({preventScroll:true});hear(drag.k)}
+  else{const h=e.target.closest('.hit');if(h){stop();S.sel=+h.dataset.k||Math.min(1,S.v.length-1);draw();moves();hear(+h.dataset.k)}}};
+$('score').onpointermove=e=>{if(!drag)return;const b=$('score').getBoundingClientRect(),Y=(e.clientY-b.y)*(geo.H/b.height),{k,i}=drag;put(k,i,allowed(k,i).reduce((p,m)=>Math.abs(geo.y(m)-Y)<Math.abs(geo.y(p)-Y)?m:p))};
+$('score').onpointerup=$('score').onpointercancel=()=>{if(drag){drag=null;draw()}};
+$('score').onkeydown=e=>{const g=e.target.closest('.n');if(!g||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const k=+g.dataset.k,i=+g.dataset.i,a=allowed(k,i),m=S.v[k][i],n=e.key==='ArrowUp'?a.find(x=>x>m):a.filter(x=>x<m).pop();if(n){stop();put(k,i,n)}};
+
+/* ---------- the rest of the page ---------- */
+const STEP=['','a half step','a whole step','a minor third','a major third','a fourth','a tritone','a fifth','a minor sixth','a major sixth','a minor seventh','a major seventh','an octave'];
+const say=d=>d?`${d>0?'up':'down'} ${STEP[Math.abs(d)]||`${Math.abs(d)} half steps`}`:'stays';
+function moves(){const k=S.sel,cs=chords();if(cs.length<2){$('mt').textContent=cs[0].name;$('moves').innerHTML='<p>Add another chord to see the voices move.</p>';return}
+  $('mt').textContent=`${cs[k-1].name} to ${cs[k].name}`;
+  $('moves').innerHTML=[...VN().keys()].reverse().map(i=>{const a=S.v[k-1][i],b=S.v[k][i];return`<div><b style="background:${COL(i)}">${VN()[i]}</b><span>${nameOf(cs[k-1],a)} → ${nameOf(cs[k],b)}</span><span>${say(b-a)}</span></div>`}).join('')}
+const WAYS=[['smooth','Smooth'],['block','Sliding block'],['jumpy','Jumping'],['mine','Yours']];
+const seg=(id,cur,o,dis)=>$(id).innerHTML=o.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===cur}"${v===dis?' disabled':''}>${l}</button>`).join('');
+const ways=()=>seg('ways',S.way,WAYS,S.way==='mine'?'':'mine');
+function bars(){const T=WAYS.filter(([w])=>w!=='mine'||S.way==='mine').map(([w,l])=>[w,l,total(w==='mine'?S.v:ref[w])]),mx=Math.max(1,...T.map(t=>t[2]));
+  $('bars').innerHTML=T.map(([w,l,t])=>`<div${w===S.way?' class="now"':''}>${l}<span><i style="width:${t/mx*100}%"></i>${t}</span></div>`).join('')}
+function rules(){const r=check(),far=r.big;
+  $('rules').innerHTML=[
+   [r.could?`${r.kept} of ${r.could} kept`:'None to keep',r.kept<r.could,'Keep common tones','If two chords share a note, let the same voice hold it. It is the thread that ties them together.'],
+   [far?`Largest: ${STEP[far]?.replace(/^an? /,'')||far+' half steps'}`:'Nothing moves',far>4,'Prefer small moves',S.n===4?'Steps are easy to sing and easy to follow. The bass is the exception, so it is left out of this count: it can leap.':'Steps are easy to sing and easy to follow.'],
+   [r.par.length?`${r.par.length} found`:'None',r.par.length>0,'Avoid parallel fifths and octaves','Two voices locked together at these intervals fuse into one. Marked in red on the score.'],
+   [r.cross.length||r.leaps.length?`${r.cross.length+r.leaps.length} to fix`:'All singable',r.cross.length+r.leaps.length>0,'Give each voice its own line','No crossing over a neighbour, no wild leaps. Pick one voice above the score and check that it works as a tune.']]
+   .map(([v,bad,h,p])=>`<div class="${bad?'bad':''}"><h3>${h}</h3><strong>${v}</strong><p>${p}</p></div>`).join('')}
+function render(){
+  fresh();ways();bars();moves();rules();draw();
+  seg('solo',S.solo,[[-1,'Everyone'],...VN().map((l,i)=>[i,l+' alone'])]);seg('count',S.n,[[3,'Three voices'],[4,'Four voices']]);
+  const e=EX.findIndex(x=>x[1]===S.n&&JSON.stringify(x[2])===JSON.stringify(S.seq)),E2=EX.findIndex(x=>JSON.stringify(x[2])===JSON.stringify(S.seq));
+  $('ex').innerHTML=EX.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===e}">${i<2?`${at(x[2][0]).name} to ${at(x[2][1]).name}, three voices`:x[0]}</button>`).join('');
+  $('note').textContent=EX[E2]?.[3]||'Your own chords. Smooth finds the easiest path through them.';
+  $('key').innerHTML=HOME.map((k,i)=>`<option value="${i}">${k} major</option>`).join('');$('key').value=S.key;const ar=$('ar').value||'5';
+  $('ar').innerHTML=HOME.map((_,o)=>`<option value="${o}">${at([o,'M']).name}</option>`).join('');$('ar').value=ar;$('add').disabled=S.seq.length>=8;$('undo').disabled=S.seq.length<2;
+  $('sound').value=S.sound;$('vol').value=S.vol;$('len').value=S.len;$('lenv').textContent=(+S.len).toFixed(1)+' s';
+}
+/* ---------- events ---------- */
+const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset)};
+const redo=(keep)=>{if(!keep){S.way=S.way==='mine'?'smooth':S.way;S.v=null}save();render()};
+on('ways',b=>{if(b.v==='mine')return;stop();S.way=b.v;redo();$('ways').querySelector(`[data-v="${b.v}"]`).focus();start()});
+on('solo',b=>{S.solo=+b.v;save();const was=!!job;render();$('solo').querySelector(`[data-v="${b.v}"]`).focus();if(!was)start()});
+on('count',b=>{stop();S.n=+b.v;S.solo=-1;redo()});
+on('ex',b=>{const x=EX[+b.i];stop();S.way='smooth';S.n=x[1];S.seq=x[2];S.solo=-1;S.sel=x[2].length===4&&+b.i===2?2:1;redo();$('ex').children[+b.i].focus();start()});
+$('play').onclick=()=>job?stop():start();
+$('key').onchange=e=>{stop();S.key=+e.target.value;redo()};
+$('add').onclick=()=>{stop();S.seq=[...S.seq,[+$('ar').value,$('aq').value]];S.sel=S.seq.length-1;redo();hear(S.seq.length-1)};
+$('undo').onclick=()=>{stop();S.seq=S.seq.slice(0,-1);S.sel=S.seq.length-1;redo()};
+$('sound').onchange=e=>{S.sound=e.target.value;save();if(ac)hush(ac.currentTime);hear(S.sel)};
+$('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save()};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key.toLowerCase()==='p')job?stop():start();else if(/^[0-4]$/.test(e.key)&&+e.key<=S.n){S.solo=e.key-1;save();render();if(!job)start()}});
+new ResizeObserver(()=>{if(!drag&&$('score').clientWidth!==geo.w){geo.w=$('score').clientWidth;const w=geo.w;draw();geo.w=w}}).observe($('score'));
+render();
+}
+</script>
+</body>
+</html>
