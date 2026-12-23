@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chromatic mediants</title>
+<meta name="description" content="Hear chords a third apart that belong to different keys, and see which note stays while the others move.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+/* --h is the hue of the chord being played: each key has its own colour, a twelfth of the way round */
+:root{color-scheme:light dark;--h:90;
+--ink:light-dark(#17131f,#f6f2fa);--soft:light-dark(#4b4557,#c3bccd);--panel:light-dark(#fff,#17131f);
+--bg:light-dark(oklch(.91 .065 var(--h)),oklch(.29 .06 var(--h)));--btn:light-dark(#ffffffb8,#ffffff1f)}
+:root.dim{--bg:light-dark(oklch(.84 .06 var(--h)),oklch(.23 .05 var(--h)))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,Futura,"Century Gothic","Lucida Grande","Arial Unicode MS",sans-serif;overflow-x:clip;transition:background-color .7s}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.panel{background:var(--panel)}.panel button,.panel select{background:light-dark(#ece8f1,#322b3d)}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:19px;line-height:1.25;margin:0 0 8px;font-weight:600}
+p{margin:0;max-width:66ch}a{color:inherit}
+.small{font-size:15px;color:var(--soft)}
+button,select{font:inherit;color:inherit;border:0;background:var(--btn);min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
+option{background:var(--panel);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true],#play{background:var(--ink)!important;color:light-dark(#fff,#17131f)}
+button:disabled{opacity:.5;cursor:default}
+.c.c{background:oklch(.81 .125 var(--k));color:#17131f}.c.mi{background:oklch(.46 .11 var(--k));color:#fff}
+.on{box-shadow:0 0 0 4px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:3px}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,52px);align-items:center}
+#wheel{display:block;width:100%;max-width:600px;margin:auto;user-select:none;-webkit-user-select:none}
+#wheel path{stroke:var(--bg);stroke-width:2.5;cursor:pointer;transition:stroke .7s}
+#wheel path:hover{filter:brightness(1.07)}
+#wheel text{text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:600}
+#shape{fill:light-dark(#ffffff8c,#ffffff1c);stroke:var(--ink);stroke-width:3;stroke-linejoin:round;pointer-events:none}
+#trace{stroke:var(--ink);stroke-width:10;stroke-linecap:round;pointer-events:none}
+#hot{fill:none!important;stroke:var(--ink)!important;stroke-width:8!important;pointer-events:none}
+#hub{font-size:46px;font-weight:700!important;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:10px;stroke-linejoin:round}
+#rel{display:grid;gap:14px;margin-top:16px}
+#rel .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+#rel button{text-align:left;line-height:1.2;padding:10px 14px}#rel b{display:block;font-size:24px;font-weight:600}#rel small{font-size:14px}
+#move{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px clamp(20px,4vw,60px);align-items:center}
+#title{font-size:clamp(34px,5vw,56px);font-weight:700;line-height:1.05}
+#voices div{display:grid;grid-template-columns:2.4em minmax(40px,1fr) 2.4em minmax(0,1.5fr);align-items:center;gap:10px;font-size:22px;font-weight:600;min-height:52px}
+#voices span:nth-of-type(1),#voices span:nth-of-type(2){text-align:center}
+#voices em{font-style:normal;font-size:16px;font-weight:400;line-height:1.25}
+#voices svg{width:100%;height:44px;display:block;overflow:visible}#voices line{stroke:var(--soft);stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:3 7;stroke-linecap:round}
+#voices .stay{background:var(--ink);color:light-dark(#fff,#17131f);border-radius:6px}#voices .stay line{stroke:currentColor;stroke-dasharray:none;stroke-width:6}
+#keys{position:relative;height:clamp(110px,14vw,165px);margin-top:22px;background:#17131f;border-radius:0 0 6px 6px;overflow:hidden;touch-action:manipulation}
+#keys i{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:clamp(13px,1.5vw,17px);font-weight:600;padding-bottom:6px;cursor:pointer;white-space:nowrap}
+#keys .w{height:100%;background:#fffdf8;border-right:1px solid #17131f}#keys .b{height:62%;background:#17131f;z-index:1;border-radius:0 0 3px 3px}
+#keys .lit{background:oklch(.81 .125 var(--h));color:#17131f;box-shadow:inset 0 0 0 1px #17131f}
+#keys .held{background:#6d5f86;color:#fff;box-shadow:inset 0 0 0 1px #17131f}
+#seq{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;min-height:60px}#seq button{min-width:80px;font-size:23px;font-weight:600}
+#presets{margin-top:14px}
+#play{min-width:110px;font-weight:600}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=range]{width:120px;height:44px}input[type=checkbox]{width:22px;height:22px}input{accent-color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px clamp(20px,4vw,60px)}
+.three .row{margin:12px 0 0}.three p+p{margin-top:8px}
+@media(max-width:860px){.top,#move{grid-template-columns:minmax(0,1fr)}#wheel{max-width:520px}}
+@media(prefers-reduced-motion:reduce){body,#wheel path{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="top">
+  <div>
+    <svg id="wheel" viewBox="-250 -250 500 500" role="img" aria-label="Circle of fifths with the home chord at the top. A triangle or square joins the chords a third apart."></svg>
+    <div class="row" style="justify-content:center;margin-top:14px"><div class="seg" id="shp" role="group" aria-label="Size of the thirds"></div><button id="round">Play the shape</button></div>
+    <p class="small" id="shapew" style="text-align:center;margin:8px auto 0"></p>
+  </div>
+  <div>
+    <h1>Chromatic mediants</h1>
+    <p>Chords a third apart that belong to different keys. One note stays, the rest shift under it, and the light changes. Click a chord below to hear home move to it.</p>
+    <div class="row" style="margin-top:14px"><label for="home">Home</label><select id="home"></select><button id="make"></button></div>
+    <div id="rel"></div>
+    <div class="row" style="margin-top:14px"><button id="ladder">Play all, nearest to strangest</button></div>
+  </div>
+</div></section>
+
+<section class="band panel">
+  <div id="move">
+    <div><p class="small">What stays, what moves</p><div id="title" aria-live="polite"></div><p id="sum" style="margin-top:6px"></p></div>
+    <div id="voices"></div>
+  </div>
+  <div id="keys" aria-hidden="true"></div>
+  <div class="row" style="margin-top:14px;gap:8px 20px">
+    <select id="sound" aria-label="Sound"><option value="strings">Strings, sliding</option><option value="piano">Piano</option><option value="ep">Electric piano</option></select>
+    <label>Volume <input type="range" id="vol" min="0" max="100"></label>
+    <label>Each chord lasts <input type="range" id="len" min="1" max="6" step="0.2"> <span id="lenv"></span></label>
+  </div>
+  <p class="small" style="margin-top:8px">With strings, the note that stays keeps ringing while the others slide to their new places.</p>
+</section>
+
+<section class="band">
+  <h2>Try them slowly</h2>
+  <p>Each one starts from your home chord. The page takes the colour of the chord you hear: keys that are close on the wheel have close colours, and mediants jump.</p>
+  <div class="row" id="presets"></div>
+  <p class="small" id="note" style="margin-top:12px"></p>
+  <div id="seq"></div>
+  <div class="row" style="gap:8px 16px"><button id="play">Play</button><label><input type="checkbox" id="loop"> Loop</label><button id="add"></button><button id="undo">Remove last</button><button id="clear">Clear</button></div>
+  <p class="small" style="margin-top:12px">Keyboard: 1 to 8 play the chords next to the wheel, left and right arrows move home by a fifth, P plays or stops.</p>
+</section>
+
+<section class="band panel"><div class="three">
+  <div><h2>With or without V</h2>
+    <p>A dominant announces where you're going. A mediant just arrives.</p>
+    <div class="row"><button id="direct"></button><button id="viaV"></button></div></div>
+  <div><h2>Why it comes full circle</h2>
+    <p>An octave has 12 half steps. Three major thirds of 4 fill it exactly, and so do four minor thirds of 3. Keep moving by the same third and you always get home.</p>
+    <p>Because the steps are equal, no chord on the shape is built in as the centre. That is why it seems to float.</p></div>
+  <div><h2>Where to listen</h2>
+    <p>Wagner's Tarnhelm music and Williams's Imperial March both lean on two minor chords a major third apart. Pink Floyd is good for slow changes that let an unexpected colour sink in.</p>
+    <div class="row"><button id="dark"></button></div></div>
+</div>
+<p class="small" style="margin-top:32px">For chords that do belong together, see the <a href="../CircleOfFifths/CircleOfFifths.html">Circle of Fifths</a>.</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), mod=(a,n)=>((a%n)+n)%n;
+/* ---------- theory ---------- */
+const LET='CDEFGAB', PC=[0,2,4,5,7,9,11];
+const MAJ=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'], MI=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const pcOf=n=>mod(PC[LET.indexOf(n[0])]+[...n.slice(1)].reduce((s,c)=>s+(c==='♯'?1:-1),0),12);
+const spell=(root,l,s)=>{const i=(LET.indexOf(root[0])+l)%7,a=mod(pcOf(root)+s-PC[i]+6,12)-6;return LET[i]+(a<0?'♭':'♯').repeat(Math.abs(a))};
+const IV={M:[0,4,7],m:[0,3,7],7:[0,4,7,10]};
+const build=(root,q)=>({root,q,pc:pcOf(root),name:root+(q==='M'?'':q),notes:IV[q].map((v,i)=>spell(root,2*i,v))});
+// letter names between home and a chord `o` half steps above it
+const LETS=[0,1,1,2,2,3,4,4,5,5,6,6];
+function at(o,q){ // spelled from home when that stays readable, else by its everyday name
+  const h=(S.q==='m'?MI:MAJ)[S.home], r=spell(h,LETS[o],o), c=build(r,q);
+  return /^(F♭|C♭|E♯|B♯)$/.test(r)||c.notes.some(n=>n.length>2)?build((q==='m'?MI:MAJ)[mod(S.home+o,12)],q):c;
+}
+const column=c=>mod((c.q==='m'?c.pc+3:c.pc)*7,12), hue=c=>mod(90+column(c)*30,360);
+const shared=(a,b)=>b.notes.filter(n=>a.notes.some(x=>pcOf(x)===pcOf(n)));
+
+/* ---------- state ---------- */
+const S={home:0,q:'M',shape:4,sound:'strings',vol:70,len:2.6,loop:false,seq:[[0,'M'],[4,'M'],[8,'M'],[0,'M']]};
+try{const o=JSON.parse(localStorage.getItem('mediants')||'{}');for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k]}catch{}
+S.home=mod(S.home|0,12);if(S.q!=='m')S.q='M';if(S.shape!==3)S.shape=4;
+if(!Array.isArray(S.seq)||!S.seq.every(x=>IV[x?.[1]]))S.seq=[[0,'M']];
+const save=()=>{try{localStorage.setItem('mediants',JSON.stringify(S))}catch{}};
+const opp=()=>S.q==='M'?'m':'M';
+
+/* ---------- voices: three upper notes that each move as little as possible, over a bass root ---------- */
+const PERM=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+let cur=null, from=null, vs=null;
+function lead(c,old){
+  const ns=c.q==='7'?c.notes.slice(1):c.notes, base=old||[67,72,76].map(m=>({m})); let best,cost=1e9;
+  for(const p of PERM){let t=0;const v=base.map((b,i)=>{const n=ns[p[i]],d=mod(pcOf(n)-b.m+6,12)-6,m=b.m+d;t+=Math.abs(d)+(m<62||m>83?20:0);return{m,n}});if(t<cost){cost=t;best=v}}
+  return best;
+}
+
+/* ---------- sound ---------- */
+let ac,out,live=[],pad=null;
+const setVol=()=>{if(out)out.gain.value=((S.vol/100)**2)*.9};
+function audio(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)(); out=ac.createGain();
+    const comp=ac.createDynamicsCompressor(),rev=ac.createConvolver(),wet=ac.createGain(),n=ac.sampleRate*2.2|0,buf=ac.createBuffer(2,n,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*((1-i/n)**3)}
+    rev.buffer=buf;wet.gain.value=.2;out.connect(comp);out.connect(rev);rev.connect(wet);wet.connect(comp);comp.connect(ac.destination);setVol();
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const hz=m=>440*2**((m-69)/12);
+const HIT={piano:[[1,.6,3.2],[2.001,.32,2],[3.004,.16,1.3],[4.01,.09,.8],[5.02,.05,.5]],ep:[[1,.75,3],[2,.12,1.6],[4,.06,.7],[14,.035,.18]]};
+function strike(m,t,len,lv){
+  const g=ac.createGain(),f=hz(m);g.connect(out);
+  const os=(HIT[S.sound]||HIT.piano).filter(p=>f*p[0]<14000).map(([r,l,d])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*r;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(l*lv,t+.004);e.gain.setTargetAtTime(0,t+.004,d*(60/m)/2.2);o.connect(e).connect(g);o.start(t);o.stop(t+len+.6);return o});
+  g.gain.setValueAtTime(1,t+len);g.gain.setTargetAtTime(0,t+len,.12);live.push({g,os,end:t+len+.6});
+}
+const BOW=[[.997,.3],[1.003,.3],[2.002,.17],[3,.1],[4.005,.05]];
+function bow(m,t){
+  const g=ac.createGain(),f=hz(m);g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(.17,t,.09);g.connect(out);
+  return{m,g,os:BOW.map(([r,l])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(f*r,t);e.gain.value=l;o.connect(e).connect(g);o.start(t);return o})};
+}
+const letGo=(v,t,tc=.22)=>{v.g.gain.setTargetAtTime(0,t,tc);v.os.forEach(o=>{try{o.stop(t+tc*8)}catch{}})};
+const cut=(p,t)=>{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t)};
+function hush(t){
+  live.filter(v=>v.end>ac.currentTime).forEach(v=>{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.06);v.os.forEach(o=>{try{o.stop(t+.5)}catch{}})});live=[];
+  if(pad){[pad.bass,...pad.v].forEach(v=>{cut(v.g.gain,t);letGo(v,t,.08)});pad=null}
+}
+function sound(ms,t,len){
+  audio();t=t||ac.currentTime+.02;
+  if(S.sound!=='strings'){hush(t);ms.forEach(m=>strike(m,t,len,.17));return}
+  if(live.length)hush(t);
+  if(pad&&pad.end<t)pad=null;
+  const [b,...up]=ms;
+  if(!pad)pad={bass:bow(b,t),v:up.map(m=>bow(m,t))};
+  else{
+    pad.v.forEach((v,i)=>{cut(v.g.gain,t);v.g.gain.setTargetAtTime(.17,t,.08);if(v.m!==up[i])v.os.forEach((o,j)=>o.frequency.setTargetAtTime(hz(up[i])*BOW[j][0],t,.06));v.m=up[i]});
+    cut(pad.bass.g.gain,t);
+    if(pad.bass.m===b)pad.bass.g.gain.setTargetAtTime(.17,t,.08);else{letGo(pad.bass,t,.12);pad.bass=bow(b,t)}
+  }
+  pad.end=t+len+.12;[pad.bass,...pad.v].forEach(v=>letGo(v,pad.end));
+}
+function play(c,t,len=5,fresh){
+  if(fresh){from=null;vs=null}
+  else if(cur&&cur.name!==c.name)from={c:cur,vs};
+  vs=lead(c,vs);cur=c;sound([48+c.pc,...vs.map(v=>v.m)],t,len);show();
+}
+
+/* ---------- running a list of chords ---------- */
+let timer=0,job=null;
+function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);job=null;$('play').textContent='Play';mark()}
+function run(list,own){
+  if(!list.length)return;stop();audio();job={list,own,i:-1,due:ac.currentTime+.06};if(own)$('play').textContent='Stop';tick();
+}
+function tick(){
+  const j=job;if(!j)return;
+  if(j.i+1>=j.list.length){if(j.own&&S.loop)j.i=-1;else return stop(true)}
+  const first=j.i<0&&!j.began;j.i++;j.began=true;j.due=Math.max(j.due,ac.currentTime+.02);
+  const last=j.i===j.list.length-1&&!(j.own&&S.loop);
+  play(j.list[j.i],j.due,last?S.len*1.4:S.len,first);j.due+=S.len;
+  timer=setTimeout(tick,Math.max(0,(j.due-ac.currentTime-.06)*1000));
+}
+const mark=()=>document.querySelectorAll('#seq button').forEach((b,i)=>b.classList.toggle('on',!!job?.own&&i===job.i));
+
+/* ---------- wheel ---------- */
+const R=[[190,122],[246,194]], TR=[157,220], pol=(r,a)=>{a=(a-90)*Math.PI/180;return[r*Math.cos(a),r*Math.sin(a)].map(x=>x.toFixed(2))};
+const wedge=([o,i],a)=>`M${pol(o,a-15)}A${o} ${o} 0 0 1 ${pol(o,a+15)}L${pol(i,a+15)}A${i} ${i} 0 0 0 ${pol(i,a-15)}Z`;
+$('wheel').innerHTML='<g id="rot">'+R.map((r,q)=>MAJ.map((_,i)=>`<path id="p${q}-${i}" data-q="${q}" data-i="${i}" d="${wedge(r,i*30)}"/>`).join('')).join('')+'<polygon id="shape"/><line id="trace"/><path id="hot"/></g>'
+ +R.map((_,q)=>MAJ.map((_,i)=>`<text id="t${q}-${i}" font-size="${q?18:27}"></text>`).join('')).join('')+'<text id="hub"></text>';
+// the inner ring always holds chords of the home quality, so the shape's corners touch them
+const ringQ=q=>q?opp():S.q, off=(q,i)=>{const pc=mod(i*7-(ringQ(q)==='m'?3:0),12);return mod(pc-S.home,12)};
+const homeCol=()=>column({q:S.q,pc:S.home});
+let ang=-30*homeCol(),goal=ang,raf=0;
+function place(){$('rot').setAttribute('transform',`rotate(${ang})`);R.forEach((_,q)=>MAJ.forEach((_,i)=>{const[x,y]=pol(TR[q],i*30+ang);$(`t${q}-${i}`).setAttribute('transform',`translate(${x} ${y})`)}))}
+function spin(){ang+=(goal-ang)*.16;if(Math.abs(goal-ang)<.1){ang=goal;raf=0}else raf=requestAnimationFrame(spin);place()}
+function paint(){
+  R.forEach((_,q)=>MAJ.forEach((_,i)=>{const o=off(q,i),c=at(o,ringQ(q)),h=hue(c),on=!q&&o%S.shape===0,p=$(`p${q}-${i}`),t=$(`t${q}-${i}`),mi=c.q==='m';
+    p.style.fill=on?mi?`oklch(.46 .11 ${h})`:`oklch(.81 .125 ${h})`:`light-dark(oklch(.95 .035 ${h}),oklch(.38 .045 ${h}))`;
+    t.style.fill=on?mi?'#fff':'#17131f':'var(--soft)';t.textContent=c.name}));
+  $('shape').setAttribute('points',[...Array(12/S.shape)].map((_,j)=>pol(120,(homeCol()+j*S.shape)*30)).join(' '));
+}
+$('wheel').onclick=e=>{const p=e.target.closest('path[data-q]');if(p){stop(true);play(at(off(+p.dataset.q,+p.dataset.i),ringQ(+p.dataset.q)))}};
+
+/* ---------- page ---------- */
+const W=[0,2,4,5,7,9,11];
+$('keys').innerHTML=[...Array(36)].map((_,j)=>{const w=W.indexOf(j%12),o=Math.floor(j/12)*7,u=100/21;return w>=0?`<i class="w" data-m="${48+j}" style="left:${(o+w)*u}%;width:${u}%"></i>`:`<i class="b" data-m="${48+j}" style="left:${(o+W.filter(x=>x<j%12).length)*u-u*.31}%;width:${u*.62}%"></i>`}).join('');
+$('keys').onpointerdown=e=>{const m=+e.target.dataset?.m;if(m){audio();strike(m,ac.currentTime+.01,1.4,.25)}};
+const DIST=['','half step','whole step','minor third','major third','fourth','tritone'];
+const said=d=>d?`${d>0?'rises':'falls'} a ${DIST[Math.abs(d)]}`:'stays';
+function show(){
+  const c=cur,h=hue(c),f=from;
+  document.documentElement.style.setProperty('--h',h);document.documentElement.classList.toggle('dim',c.q==='m');
+  $('title').textContent=f?`${f.c.name} → ${c.name}`:c.name;
+  const rows=vs.map((v,i)=>({b:v,a:f?.vs[i]})).sort((x,y)=>y.b.m-x.b.m), n=rows.filter(r=>r.a&&r.a.m===r.b.m).length;
+  $('sum').textContent=f?`${n===0?'No upper note stays':n===1?'One note stays':n===3?'All three notes stay':'Two notes stay'}${n===3?'':n===2?', one moves':n?', two move':', all three move'}. ${c.name} is ${c.notes.join(' ')}.`:`${c.notes.join(' ')}. Play another chord to see what moves.`;
+  $('voices').innerHTML=rows.map(({a,b})=>{if(!a)return`<div><span></span><i></i><span>${b.n}</span></div>`;const d=b.m-a.m,y=Math.sign(d)*(7+Math.abs(d)*2);
+    return`<div class="${d?'':'stay'}"><span>${a.n}</span><svg viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="${22+y}" x2="100" y2="${22-y}"/></svg><span>${b.n}</span><em>${said(d)}${!d&&a.n!==b.n?', now written '+b.n:''}</em></div>`}).join('');
+  const lit={[48+c.pc]:[c.root,0]};vs.forEach((v,i)=>lit[v.m]=[v.n,f&&f.vs[i].m===v.m]);
+  document.querySelectorAll('#keys i').forEach(k=>{const l=lit[k.dataset.m];k.className=k.className[0]+(l?l[1]?' held':' lit':'');k.textContent=l?l[0]:''});
+  const q=c.q==='m'?(S.q==='m'?0:1):(S.q==='m'?1:0),col=column(c);
+  $('hot').setAttribute('d',wedge(R[q],col*30));$('hub').textContent=c.name;
+  const t=$('trace');if(f){const[a,b]=[pol(108,column(f.c)*30),pol(108,col*30)];t.setAttribute('x1',a[0]);t.setAttribute('y1',a[1]);t.setAttribute('x2',b[0]);t.setAttribute('y2',b[1]);t.style.display=''}else t.style.display='none';
+  const ho=at(0,S.q).name===c.name;$('make').textContent=ho?'This is home':`Make ${c.q==='7'?c.root:c.name} home`;$('make').disabled=ho;$('add').textContent='Add '+c.name;
+  document.querySelectorAll('#rel button').forEach(b=>b.classList.toggle('on',at(+b.dataset.o,b.dataset.q).name===c.name));
+  mark();
+}
+// nearest first: the two relatives in the key, the four chromatic mediants, the two that share nothing
+const REL=()=>{const s=S.q,o=opp();return s==='M'?[[9,o],[4,o],[4,s],[8,s],[3,s],[9,s],[3,o],[8,o]]:[[3,o],[8,o],[4,s],[8,s],[3,s],[9,s],[4,o],[9,o]]};
+const WAY={3:'Up a minor third',4:'Up a major third',8:'Down a major third',9:'Down a minor third'};
+const PRE=()=>{const s=S.q,o=opp(),m=x=>x.map(v=>Array.isArray(v)?v:[v,s]);return[
+ ['Round the triangle',m([0,4,8,0]),'Major thirds all the way. Every move keeps one note.'],
+ ['A third, then a fourth',m([0,3,8,0]),'One mediant, then a plain step along the circle of fifths, then a mediant home.'],
+ s==='M'?['Two bright thirds',m([0,9,5,0]),'Major chords throughout, so the first two moves are both chromatic mediants.']:['Two dark thirds',m([0,9,5,0]),'Minor chords throughout, so the first two moves are both chromatic mediants.'],
+ s==='M'?['The same, in the key',m([0,[9,o],5,0]),'One chord turns minor and everything belongs to the key again. Compare it with the one before.']:['A version in the key',m([0,[3,o],5,0]),'The relative major belongs to the key, so nothing sounds foreign.'],
+ ['Round the square',m([0,3,6,9,0]),'Minor thirds all the way, through the most distant key.'],
+ ['Nothing in common',m([0,[s==='M'?8:4,o],0]),'These two chords share no notes at all, yet each note only moves a little.']]};
+function render(){
+  const h=at(0,S.q),nm=x=>at(x[0],x[1]),sty=c=>`class="c${c.q==='m'?' mi':''}" style="--k:${hue(c)}"`;paint();
+  $('home').innerHTML=['M','m'].map(q=>MAJ.map((_,i)=>`<option value="${i}${q}">${(q==='m'?MI:MAJ)[i]} ${q==='m'?'minor':'major'}</option>`).join('')).join('');$('home').value=S.home+S.q;
+  $('shp').innerHTML=[[4,'Major thirds'],[3,'Minor thirds']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.shape===v}">${l}</button>`).join('');
+  $('shapew').textContent=[...Array(12/S.shape+1)].map((_,j)=>at(mod(j*S.shape,12),S.q).name).join(' → ')+`: ${S.shape===4?'three':'four'} equal steps make a ${S.shape===4?'triangle':'square'}.`;
+  const G=[['Relatives, in the key: two notes shared',0,2],['Chromatic mediants: one note shared',2,6],['Far away: nothing shared',6,8]];
+  $('rel').innerHTML=G.map(([t,a,b])=>`<div><h3>${t}</h3><div class="g">${REL().slice(a,b).map(([o,q])=>{const c=at(o,q),k=shared(h,c);return`<button ${sty(c)} data-o="${o}" data-q="${q}"><b>${c.name}</b><small>${WAY[o]}${k.length?`<br>keeps ${k.join(', ')}`:''}</small></button>`}).join('')}</div></div>`).join('');
+  const key=JSON.stringify(S.seq),P=PRE();
+  $('presets').innerHTML=P.map((p,i)=>`<button data-p="${i}" aria-pressed="${JSON.stringify(p[1])===key}">${p[0]}</button>`).join('');
+  $('note').textContent=P.find(p=>JSON.stringify(p[1])===key)?.[2]||'Your own sequence. It moves with home when you change it.';
+  $('seq').innerHTML=S.seq.map((x,i)=>{const c=nm(x);return`<button ${sty(c)} data-i="${i}">${c.name}</button>`}).join('')||'<p class="small">Empty. Play a chord, then press Add.</p>';
+  $('direct').textContent=`${h.name} → ${at(8,S.q).name}`;$('viaV').textContent=`${h.name} → ${at(3,'7').name} → ${at(8,S.q).name}`;
+  $('dark').textContent=`Hear it: ${dark().map(c=>c.name).join(' → ')}`;
+  $('sound').value=S.sound;$('vol').value=S.vol;$('len').value=S.len;$('lenv').textContent=(+S.len).toFixed(1)+' s';$('loop').checked=S.loop;
+  show();
+}
+const dark=()=>{const a=build(MI[S.home],'m'),r=spell(a.root,5,8),c=build(r,'m');return[a,c.notes.some(n=>n.length>2)||/^[FC]♭$/.test(r)?build(MI[mod(S.home+8,12)],'m'):c]};
+function setHome(i,q){
+  // keep sequences in step when home changes between major and minor
+  if(q!==S.q){const P=PRE(),k=JSON.stringify(S.seq),n=P.findIndex(p=>JSON.stringify(p[1])===k);S.q=q;S.seq=n>=0?PRE()[n][1]:S.seq.map(([o,x])=>[o,x==='7'?x:x==='m'?'M':'m'])}
+  S.home=mod(i,12);let d=mod(-30*homeCol()-goal,360);if(d>180)d-=360;goal+=d;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ang=goal;place()}else if(!raf)raf=requestAnimationFrame(spin);
+  save();stop(true);play(at(0,S.q),0,5);render();
+}
+/* ---------- events ---------- */
+const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset)};
+const pair=(o,q)=>run([at(0,S.q),at(o,q)]);
+on('rel',b=>pair(+b.o,b.q));
+on('shp',b=>{S.shape=+b.v;save();render();$('shp').querySelector(`[data-v="${b.v}"]`).focus()});
+$('round').onclick=()=>run([...Array(12/S.shape+1)].map((_,j)=>at(mod(j*S.shape,12),S.q)));
+$('ladder').onclick=()=>run(REL().flatMap(x=>[at(0,S.q),at(...x)]).concat(at(0,S.q)));
+$('direct').onclick=()=>run([at(0,S.q),at(8,S.q)]);$('viaV').onclick=()=>run([at(0,S.q),at(3,'7'),at(8,S.q)]);$('dark').onclick=()=>{const[a,b]=dark();run([a,b,a,b])};
+$('home').onchange=e=>setHome(parseInt(e.target.value),e.target.value.slice(-1));
+$('make').onclick=()=>setHome(cur.pc,cur.q==='m'?'m':'M');
+const seqList=()=>S.seq.map(x=>at(...x));
+const toggle=()=>job?.own?stop():run(seqList(),true);$('play').onclick=toggle;
+on('presets',b=>{S.seq=PRE()[+b.p][1];save();stop();render();$('presets').children[+b.p].focus();run(seqList(),true)});
+on('seq',b=>{stop(true);play(at(...S.seq[+b.i]))});
+$('add').onclick=()=>{if(S.seq.length<32){stop();S.seq=[...S.seq,[mod(cur.pc-S.home,12),cur.q]];save();render()}};
+$('undo').onclick=()=>{stop();S.seq=S.seq.slice(0,-1);save();render()};$('clear').onclick=()=>{stop();S.seq=[];save();render()};
+$('sound').onchange=e=>{S.sound=e.target.value;save();if(ac)hush(ac.currentTime);if(!job)play(cur)};
+$('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};
+$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save()};
+$('loop').onchange=e=>{S.loop=e.target.checked;save()};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key>='1'&&e.key<='8')pair(...REL()[e.key-1]);
+  else if(e.key==='ArrowRight'){e.preventDefault();setHome(S.home+7,S.q)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();setHome(S.home-7,S.q)}
+  else if(e.key.toLowerCase()==='p')toggle();
+});
+// open on the first move of the lesson: home to the chord a major third up
+{const a=at(0,S.q),b=at(4,S.q),v=lead(a);from={c:a,vs:v};vs=lead(b,v);cur=b}
+place();render();
+}
+</script>
+</body>
+</html>
