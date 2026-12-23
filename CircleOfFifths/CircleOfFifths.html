@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Circle of fifths chords</title>
-<meta name="claude:search" content="An interactive circle of fifths, or fourths, that plays the chords of every major and minor key. Turn the wheel to a key, click its chords to hear them, extend them to 7ths, 9ths, 11ths and 13ths, compare natural and harmonic minor, run common progressions, and hear why chords resolve. Bold red, blue and yellow wheel with a piano keyboard. Music theory explainer, chord player, harmony trainer.">
+<meta name="claude:search" content="An interactive circle of fifths, or fourths, that plays the chords of every major and minor key. Turn the wheel to a key, click its chords to hear them, extend them to 7ths, 9ths, 11ths and 13ths, run common progressions, hear why chords resolve, and play paths drawn on the wheel: key changes, one-note voice leading, chromatic mediants and tritone swaps, with altered dominants. Bold red, blue and yellow wheel with a piano keyboard. Music theory explainer, chord player, harmony trainer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
 <style>
@@ -27,8 +27,8 @@ button,select{font:inherit;color:inherit;border:0;background:var(--seg);min-heig
 svg{display:block;width:100%;max-width:620px;margin:auto;user-select:none;-webkit-user-select:none}
 svg path{cursor:pointer;stroke:var(--bg);stroke-width:2.5}
 svg path:hover{filter:brightness(1.08)}
-svg text{text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink);font-weight:500}
-svg .out{opacity:.62}
+svg text{text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink);font-weight:500;paint-order:stroke;stroke-width:6px;stroke-linejoin:round}
+svg .out{fill:color-mix(in srgb,var(--ink) 66%,var(--seg))}
 [hidden]{display:none!important}
 .home{--f:var(--home);--t:#fff}.away{--f:var(--away);--t:#22101a}.pull{--f:var(--pull);--t:#fff}
 #hot{fill:none;stroke:var(--ink);stroke-width:7;pointer-events:none;stroke-linejoin:round}
@@ -51,32 +51,43 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
 #ladder .in{background:var(--ink);color:var(--panel);font-weight:600;border-radius:4px}
 #ladder .drop{outline:2px dashed var(--soft);outline-offset:-2px;border-radius:4px}
 #ladder small{display:block;font-size:13px;font-weight:400}
-#keys{position:relative;height:clamp(110px,15vw,170px);margin-top:22px;background:#22101a;border-top:7px solid var(--pull);border-radius:0 0 6px 6px;overflow:hidden;touch-action:manipulation}
+#keys{position:relative;height:clamp(110px,15vw,170px);background:#22101a;border-top:7px solid var(--pull);border-radius:0 0 6px 6px;overflow:hidden;touch-action:manipulation}
 #keys i{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:clamp(13px,1.5vw,17px);font-weight:600;padding-bottom:6px;cursor:pointer;white-space:nowrap}
 #keys .w{height:100%;background:#fffaf3;border-right:1px solid #22101a;color:#fff}
 #keys .b{height:62%;background:#22101a;z-index:1;border-radius:0 0 3px 3px;color:#fff}
 #keys .lit{background:var(--f);color:var(--t);box-shadow:inset 0 0 0 1px #22101a}
+#keys .was{outline:2px dashed #c2405a;outline-offset:-5px}
+#moved{margin-top:18px;min-height:1.5em;max-width:none}
+#moves{width:100%;max-width:none;height:46px}
+#moves path{fill:none;stroke:var(--ink);stroke-width:3;cursor:auto;stroke-linecap:round;stroke-linejoin:round}#moves circle{fill:var(--ink)}
+#rot .way{fill:none;pointer-events:none;stroke-linejoin:round;stroke-linecap:round}
+#way0{stroke:var(--panel);stroke-width:8;opacity:.75}#way1{stroke:var(--ink);stroke-width:3;stroke-dasharray:1 7}#way2{stroke:var(--ink);stroke-width:6}
+#dots circle{fill:var(--ink);stroke:var(--panel);stroke-width:2;pointer-events:none}
+#tour{background:var(--ink);color:var(--bg);font-weight:600}
+#about{min-height:3em}
 #seq{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;min-height:76px}
 #seq button{background:var(--f);color:var(--t);padding:8px 16px;min-width:84px;line-height:1.2}
 #seq b{display:block;font-size:22px;font-weight:600}#seq .on{box-shadow:0 0 0 4px var(--ink)}
 #presets{margin-top:14px}
 #play{background:var(--ink);color:var(--bg);font-weight:600;min-width:110px}
-#pulls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px clamp(20px,3vw,48px);margin-top:22px}
-#pulls h3{margin:0 0 4px;font-size:21px;line-height:1.2}
-#pulls .pair{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
-#pulls .pair button{min-height:78px;background:var(--f);color:var(--t);font-size:24px;font-weight:600;border-radius:0;line-height:1.15}
-#pulls .pair small{display:block;font-size:15px;font-weight:400}
+.pulls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px clamp(20px,3vw,48px);margin-top:22px}
+.pulls h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.pulls .pair{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
+.pulls .pair button{min-height:78px;background:var(--f);color:var(--t);font-size:24px;font-weight:600;border-radius:0;line-height:1.15}
+.pulls h3+.small{margin-bottom:8px}
+.pulls .pair small{display:block;font-size:15px;font-weight:400}
 .panel #seq button,.panel #play{background:var(--f,var(--ink))}
 @media(max-width:860px){.top,#now{grid-template-columns:minmax(0,1fr)}svg{max-width:540px}}
-@media(max-width:480px){#pads button{padding:6px 10px;grid-template-columns:2.2em minmax(0,1.2fr) minmax(0,1.2fr) auto;font-size:15px}.seg button{padding:8px 9px}}
+@media(max-width:480px){#pads button{padding:6px 10px;grid-template-columns:2.2em minmax(0,1.2fr) minmax(0,1.2fr) auto;font-size:15px}.seg button{padding:8px 9px}#paths button{padding:8px 7px;font-size:16px}}
 </style>
 </head>
 <body>
 <section class="band">
 <div class="top">
   <div><svg id="wheel" viewBox="-250 -250 500 500" role="img" aria-label="Circle of fifths. The chosen key sits at the top with its chords coloured."></svg>
-    <div class="row" style="justify-content:center;margin-top:14px"><div class="seg" id="dir" role="group" aria-label="Direction of the wheel"></div><button id="tour">Play around the wheel</button></div>
-    <p class="small" id="dirw" style="text-align:center;margin:6px auto 0"></p></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><div class="seg" id="paths" role="group" aria-label="Path to play"></div><button id="tour">Play around the wheel</button></div>
+    <p class="small" id="dirw" style="text-align:center;margin:8px auto;min-height:3em"></p>
+    <div class="row" style="justify-content:center;gap:4px 16px"><div class="seg" id="dir" role="group" aria-label="Direction of the wheel"></div><label id="prepl"><input type="checkbox" id="prep"> Prepare each key change</label></div></div>
   <div>
     <h1>Hear the chords in every key</h1>
     <p>Click any chord to play it. Click the outer rim to turn the wheel: the coloured shape stays put, because every key of the same kind has the same pattern.</p>
@@ -100,6 +111,8 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
     <div class="row" id="next" style="margin-top:10px"></div></div>
   <div><p class="small" id="how"></p><div id="ladder"></div></div>
 </div>
+<p class="small" id="moved"></p>
+<svg id="moves" aria-hidden="true"></svg>
 <div id="keys" aria-hidden="true"></div>
 <div class="row" style="margin-top:14px;gap:8px 20px">
   <div class="seg" id="voice" role="group" aria-label="Voicing"></div>
@@ -113,6 +126,7 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
 <h2>Put them in a row</h2>
 <p>Numerals describe the move, not the notes, so a progression survives a change of key. Turn the wheel while it plays.</p>
 <div class="row" id="presets"></div>
+<p class="small" id="pdesc" style="margin-top:12px"></p>
 <div id="seq"></div>
 <div class="row" style="gap:8px 16px">
   <button id="play">Play</button>
@@ -126,7 +140,15 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
 <section class="band panel">
 <h2>Why some chords want to move</h2>
 <p>The pull comes from notes sitting a half step away from a note of the next chord. Play the first chord, wait, then let it land.</p>
-<div id="pulls"></div>
+<div id="pulls" class="pulls"></div>
+</section>
+
+<section class="band">
+<h2>Alter the chord that pulls home</h2>
+<p>V7 can bend its 5th and its 9th for more tension. Those bent notes sit naturally on the chord straight across the wheel, which is one reason the two can trade places.</p>
+<div class="row" style="margin-top:14px"><div class="seg" id="alts" role="group" aria-label="Altered notes"></div></div>
+<div id="swap" class="pulls"></div>
+<p class="small" style="margin-top:18px">Your altered notes are also used by the altered progression above, by the Across path, and by the Around path when key changes are prepared.</p>
 <p class="small" style="margin-top:28px">For chords that come from outside the key, see <a href="../AlteredChords/AlteredChords.html" style="color:inherit">Altered chords</a> and <a href="../ChromaticMediants/ChromaticMediants.html" style="color:inherit">Chromatic mediants</a>. C and Am share their notes, while C and Cm share a home note: <a href="../Modulation/Modulation.html" style="color:inherit">Modulation</a> uses both to change key. To hear how each note travels from chord to chord, see <a href="../VoiceLeading/VoiceLeading.html" style="color:inherit">Voice leading</a>.</p>
 </section>
 
@@ -179,26 +201,40 @@ function outside(root,q){const iv=[[0,4,7],[0,3,7],[0,3,6]][q];
   return {root,name:root+['','m','dim'][q],iv,notes:iv.map((v,j)=>spell(root,2*j,v)),d:-1,fn:'home',q}}
 
 /* ---------- state ---------- */
-const S={key:0,ext:3,voice:'stack',style:'block',sound:'piano',vol:70,bpm:92,loop:true,seq:[0,4,5,3],mode:'major',harm:false,dir:'fifths',seqMin:[0,5,2,6]};
+const S={key:0,ext:3,voice:'stack',style:'block',sound:'piano',vol:70,bpm:92,loop:true,seq:[0,4,5,3],mode:'major',harm:false,dir:'fifths',seqMin:[0,5,2,6],path:'around',prep:false,alt:['♭9']};
 try{const o=JSON.parse(localStorage.getItem('fifths')||'{}');for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k]}catch{}
 S.key=mod(S.key|0,12); if(!MODES[S.mode])S.mode='major';
+const ALTS=[['♭9',1,13],['♯9',1,15],['♭5',4,6],['♯5',4,8]]; S.alt=Array.isArray(S.alt)?ALTS.map(a=>a[0]).filter(a=>S.alt.includes(a)):['♭9'];
 const seq=()=>minor()?S.seqMin:S.seq, setSeq=a=>{if(minor())S.seqMin=a;else S.seq=a}, sg=()=>S.dir==='fourths'?-1:1;
 const save=()=>{try{localStorage.setItem('fifths',JSON.stringify(S))}catch{}};
 let cur=chord(S.key,0,S.ext), midi=[], step=-1, prev=[60,64,67];
+// heard: the last chord that sounded. from: the one before it, for showing which notes moved
+let heard=[], heardC=null, from=[], fromC=null, tri=null;
 
 /* ---------- voicing ---------- */
 const KEEP={3:[0,1,2],4:[1,2,3],5:[1,2,3,4],6:[2,3,4,5],7:[1,3,4,6]};
 function voicing(c){
-  const bass=48+pcOf(c.root);
-  if(S.voice==='stack')return c.iv.map(v=>bass+v);
-  const pcs=KEEP[c.iv.length].map(j=>(bass+c.iv[j])%12).sort((a,b)=>a-b); let best,cost=1e9;
+  const bass=c.bass||48+pcOf(c.root); // a tritone swap sets its own bass, so it slides home by a half step in every key
+  if(c.tri)return tri=glide(tri,c);
+  if(S.voice==='stack'&&!c.lead)return c.iv.map(v=>bass+v);
+  const pcs=(c.keep||KEEP[c.iv.length]).map(j=>(bass+c.iv[j])%12).sort((a,b)=>a-b); let best,cost=1e9;
   for(let r=0;r<pcs.length;r++){
     const v=pcs.map((_,j)=>60+pcs[(r+j)%pcs.length]+(r+j>=pcs.length?12:0));
-    for(const s of [0,-12]){const u=v.map(x=>x+s); if(u[0]<58||u.at(-1)>83)continue;
+    for(const s of [0,-12]){const u=v.map(x=>x+s); if(u[0]<Math.max(58,c.bass?bass+1:0)||u.at(-1)>83)continue;
       const near=(a,b)=>a.reduce((t,x)=>t+Math.min(...b.map(y=>Math.abs(x-y))),0);
       const m=near(u,prev)+near(prev,u)+Math.abs(u[0]-62)*.15; if(m<cost){cost=m;best=u}}
   }
   prev=best; return [bass,...best.filter(x=>x!==bass)];
+}
+
+// three voices and no bass: each voice takes the nearest note of the next triad
+function glide(was,c){
+  const p=c.notes.map(pcOf);
+  if(!was){const b=S.path==='zigzag'?48+p[0]:55+mod(p[0]-7,12);return c.iv.map(v=>b+v)}
+  let best,cost=99;
+  for(const o of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
+    const mv=was.map((m,j)=>mod(p[o[j]]-m+6,12)-6),t=mv.reduce((a,x)=>a+Math.abs(x),0); if(t<cost){cost=t;best=was.map((m,j)=>m+mv[j])}}
+  return best.sort((a,b)=>a-b);
 }
 
 /* ---------- sound ---------- */
@@ -240,7 +276,7 @@ function sound(ms,t,len){
   const gap=S.style==='roll'?Math.min(.22,len/(ms.length+2)):0;
   ms.forEach((m,i)=>note(m,t+i*gap,len-i*gap,.34/Math.sqrt(ms.length)));
 }
-function play(c,t,len=2.6,ms){cur=c;midi=ms||voicing(c);sound(midi,t,len);showNow()}
+function play(c,t,len=2.6,ms){cur=c;midi=ms||voicing(c);from=heard;fromC=heardC;heard=[...midi].sort((a,b)=>a-b);heardC=c;sound(midi,t,len);showNow()}
 const byDeg=d=>chord(S.key,d,S.ext);
 
 /* ---------- wheel ---------- */
@@ -248,7 +284,7 @@ const RING=[[246,214],[212,150],[148,92],[90,46]], TR=[230,181,120,73], FS=[17,2
 const pol=(r,a)=>{a=(a-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
 const wedge=([o,i],a)=>`M${pol(o,a-15)}A${o} ${o} 0 0 1 ${pol(o,a+15)}L${pol(i,a+15)}A${i} ${i} 0 0 0 ${pol(i,a-15)}Z`;
 const shape=()=>RING.forEach((r,q)=>KEYS.forEach((_,i)=>$(`p${q}-${i}`).setAttribute('d',wedge(r,i*30*sg()))));
-$('wheel').innerHTML='<g id="rot">'+RING.map((r,q)=>KEYS.map((_,i)=>`<path id="p${q}-${i}" data-q="${q}" data-i="${i}"/>`).join('')).join('')+'<path id="hot"/></g>'
+$('wheel').innerHTML='<g id="rot">'+RING.map((r,q)=>KEYS.map((_,i)=>`<path id="p${q}-${i}" data-q="${q}" data-i="${i}"/>`).join('')).join('')+'<path id="hot"/><path class="way" id="way0"/><path class="way" id="way1"/><path class="way" id="way2"/><g id="dots"></g></g>'
  +RING.map((_,q)=>KEYS.map((_,i)=>`<text id="t${q}-${i}" font-size="${FS[q]}"></text>`).join('')).join('')
  +'<text id="hub" y="-6" style="font-size:34px;font-weight:700"></text><text id="hubm" y="20" style="font-size:17px"></text>';
 // which scale degree a wedge holds in the current key, or -1
@@ -264,6 +300,7 @@ function paintWheel(){
     const p=$(`p${q}-${i}`),t=$(`t${q}-${i}`),d=degAt(q,i);
     p.style.fill=q===0?(i===S.key?'var(--ink)':'var(--rim)'):d<0?'var(--seg)':`var(--${FN(d)})`;
     t.style.fill=q===0&&i===S.key?'var(--bg)':d<0?'':FN(d)==='away'?'#22101a':'#fff';
+    t.style.stroke=q?p.style.fill:'none';
     t.setAttribute('class',q&&d<0?'out':'');
     if(q===0)t.textContent=RIM[i];
     else if(d<0)t.textContent=[KEYS,MIN,DIM][q-1][i];
@@ -274,14 +311,88 @@ function paintWheel(){
 }
 $('wheel').onclick=e=>{const p=e.target.closest('path[data-q]');if(!p)return;const q=+p.dataset.q,i=+p.dataset.i;
   if(!q)return setKey(i,true);
-  const d=degAt(q,i); stop(); play(d<0?outside([KEYS,MIN,DIM][q-1][i].replace(/[m°]$/,''),q-1):byDeg(d))};
+  const d=degAt(q,i); stop(); if(d>=0)return play(byDeg(d));
+  const c=wedgeChord(q,i); c.say=relation(q,i,c); play(c)};
 
 function setKey(k,ring){
   let dl=mod(k-S.key,12);if(dl>6)dl-=12; S.key=mod(k,12); goal-=30*dl*sg();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){ang=goal;place()}else if(!raf)raf=requestAnimationFrame(spin);
-  save(); cur=byDeg(cur.d<0?0:cur.d);
+  if(ring&&touring&&S.path!=='around')stop();
+  from=[]; save(); cur=byDeg(cur.d<0?0:cur.d);
   if(ring&&!playing)play(byDeg(0)); else{midi=voicing(cur);}
   render();
+}
+
+/* ---------- paths across the wheel ---------- */
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+// the triad a wedge names, spelled in the current key when it belongs there
+function wedgeChord(q,i){i=mod(i,12);const d=degAt(q,i),c=d<0?outside([KEYS,MIN,DIM][q-1][i].replace(/[m°]$/,''),q-1):chord(S.key,d,3);c.at=[q,i];return c}
+const homeTriad=()=>chord(S.key,0,3), ringOf=()=>minor()?2:1, vAt=()=>mod(S.key+(minor()?4:1),12);
+// a dominant 7th with any altered 5ths and 9ths
+function dom(root,alts,i){
+  const p=[[0,0,'1'],[2,4,'3'],...(alts.some(a=>a[1]==='5')?[]:[[4,7,'5']]),[6,10,'7'],...ALTS.filter(a=>alts.includes(a[0])).map(a=>[a[1],a[2],a[0]])].sort((a,b)=>a[1]-b[1]);
+  return {root,name:root+'7'+(alts.length?`(${alts.join(',')})`:''),iv:p.map(x=>x[1]),notes:p.map(x=>spell(root,x[0],x[1])),lab:p.map(x=>x[2]),keep:p.map((_,j)=>j).slice(1),d:-1,fn:'pull',lead:true,at:[1,i]};
+}
+const five=()=>dom(spell(tonic(S.key),4,7),S.alt,vAt()), homeBass=()=>48+pcOf(tonic(S.key)),
+  across=()=>Object.assign(dom(KEYS[mod(vAt()+6,12)],[],mod(vAt()+6,12)),{bass:homeBass()+1});
+const guide=()=>{const v=five();return [spell(v.root,2,4),spell(v.root,6,10)]};
+const acrossSay=()=>`Straight across from ${five().root}7. Both chords hold ${list(guide())}, the two notes that pull to ${homeTriad().name}.`;
+// how a chord from outside the key relates to home
+function relation(q,i,c){
+  const o=mod(i-S.key,12),h=homeTriad(),mn=minor(),t=tonic(S.key),third={3:'a minor third below',4:'a major third above',8:'a major third below',9:'a minor third above'}[o];
+  const sh=c.notes.filter(x=>h.notes.some(y=>pcOf(y)===pcOf(x)));
+  const V=spell(t,4,7), other=t+(mn?' major':' minor');
+  const say=q===ringOf()&&third?`Chromatic mediant: its root is ${third} ${h.name}.`
+   :q===ringOf()&&o===6?'Directly opposite home, as far away as the wheel goes.'
+   :q===1?(mn?{4:`V made major by raising the 7th, so it pulls hard to ${h.name}.`,3:'Home turned major.',10:`Straight across from ${V}, so it can stand in for V.`,2:`Borrowed from ${other}.`,5:`The V of V: it leads to ${V}.`}
+            :{7:`Straight across from ${V}, so it can stand in for V.`,2:`The V of V: it leads to ${V}.`,5:`The V of iii: it leads to ${chord(S.key,2,3).name}.`,10:`Borrowed from ${other}.`})[o]
+   :q===2&&!mn?{8:`Borrowed from ${other}.`,9:'Home turned minor.'}[o]:'';
+  return `${say||`Outside ${keyName(S.key)}.`} ${sh.length?`It shares the note${sh.length>1?'s':''} ${list(sh)}`:'It shares no notes'} with the ${h.name} chord.`;
+}
+const PATHS={around:['Around','Play around the wheel'],zigzag:['Zigzag','Play the zigzag'],triangle:['Triangle','Play the triangle'],square:['Square','Play the square'],across:['Across','Play straight across']};
+if(!PATHS[S.path])S.path='around';
+// a path is a list of {at: wedge, b: beats, c: makes the chord, turn: move to the next key first, skip: not drawn}
+function route(){
+  const k=S.key,g=sg(),R=ringOf(),w=(q,i)=>[q,mod(i,12)];
+  const T=(q,i,b,say)=>({at:w(q,i),b,c:()=>Object.assign(wedgeChord(q,i),{tri:true,say})});
+  const home=(i,b,x)=>({at:w(R,i),b,c:()=>Object.assign(byDeg(0),{at:w(R,S.key),lead:S.path==='across'||S.prep}),...x});
+  if(S.path==='zigzag')return [...Array(25)].map((_,n)=>T(n%2?3-R:R,k-(R===2&&n%2?(n+1)/2:n>>1),2,n===24?'Home again, one octave higher than it began.':n?`Step ${n} of 24. Two notes stay and one moves.`:'The start. Watch the piano: one note will move at a time.'));
+  if(S.path==='triangle'||S.path==='square'){
+    const three=S.path==='triangle',n=three?3:4;
+    return [...Array(n+1)].map((_,j)=>T(R,k+j*(three?4:-3),4,!j?'The start.':j===n?'Home again.':`Chromatic mediant: up a ${three?'major':'minor'} third. One note stays and two slide.`));
+  }
+  if(S.path==='across'){
+    const v=vAt(),V={at:w(1,v),b:4,c:()=>Object.assign(five(),{say:`It pulls home to ${homeTriad().name}.`})};
+    return [V,home(k,4),V,{at:w(1,v+6),b:4,c:()=>Object.assign(across(),{say:acrossSay()})},home(k,4)];
+  }
+  const out=[home(k,2)];
+  for(let n=1;n<13;n++){
+    const i=k+n*g;
+    if(S.prep){
+      // vi of the new major key, or III of the new minor one, always belongs to the old key too
+      const q=3-R;
+      out.push({at:w(q,i),b:1,skip:true,c:()=>{const j=mod(S.key+g,12),c=wedgeChord(q,j);return Object.assign(c,{lead:true,say:`It belongs to both keys: ${NUM(degAt(q,j))} in ${keyName(S.key)} and ${minor()?'III':'vi'} in ${keyName(j)}.`})}},
+       {at:w(1,i+(minor()?4:1)),b:1,skip:true,turn:true,c:()=>Object.assign(five(),{say:`The V7 of the new key. It leads to ${homeTriad().name}.`})},home(i,2));
+    }else out.push(home(i,2,{turn:true}));
+  }
+  return out;
+}
+let trail=[];
+function drawPath(){
+  const xy=([q,i],r)=>pol(r||(q===1?154:140),i*30*sg()), leg=(a,b)=>a[0]===b[0]&&mod(a[1]-b[1],12)===6?`L${xy(a,50)}M${xy(b,50)}L${xy(b)}`:`L${xy(b)}`;
+  const line=p=>p.length>1?`M${xy(p[0])}`+p.slice(1).map((b,j)=>leg(p[j],b)).join(''):'';
+  const p=route().filter(e=>!e.skip).map(e=>e.at);
+  $('way0').setAttribute('d',line(p));$('way1').setAttribute('d',line(p));$('way2').setAttribute('d',line(trail));
+  const last=trail.at(-1);
+  $('dots').innerHTML=[...new Set(p.map(String))].map(x=>{const a=x.split(',').map(Number),[X,Y]=xy(a).split(' '),here=last&&String(last)===x;return `<circle cx="${X}" cy="${Y}" r="${here?10:5}"/>`}).join('');
+}
+function pathText(){
+  const k=S.key,R=ringOf(),n=(q,i)=>[KEYS,MIN][q-1][mod(i,12)],g=sg();
+  return {around:`Clockwise, each step goes up a ${g>0?'fifth':'fourth'}: ${[0,1,2,3].map(x=>n(R,k+x*g)).join(', ')}. `+(S.prep?'A chord both keys share, then the new V7, leads into each one.':'Neighbouring keys differ by one note.'),
+   zigzag:`Voice leading: ${route().slice(0,5).map(e=>n(...e.at)).join(', ')} and on through all 24 major and minor chords. Only one note moves each time.`,
+   triangle:`Chromatic mediants, a major third apart: ${[0,4,8,0].map(x=>n(R,k+x)).join(', ')}. One note stays, two slide a half step.`,
+   square:`Chromatic mediants, a minor third apart: ${[0,-3,-6,-9,0].map(x=>n(R,k+x)).join(', ')}. One note stays, two slide.`,
+   across:`Tritone swap: ${five().name} goes home, then ${across().name} takes its place. They share ${list(guide())}.`}[S.path];
 }
 
 /* ---------- page ---------- */
@@ -292,24 +403,62 @@ $('keys').onpointerdown=e=>{const m=+e.target.dataset?.m;if(m){audio();note(m,ac
 function showNow(){
   const c=cur,d=c.d;
   $('name').textContent=c.name;
-  $('about').textContent=d<0?`Not one of the chords of ${keyName(S.key)}. Compare how it sounds next to them.`:`${NUM(d)} in ${keyName(S.key)}. ${M().about[d]}`;
-  $('next').innerHTML=d<0?'':'<span class="small">Often goes to</span>'+NEXT(d).map(n=>`<button data-d="${n}">${byDeg(n).name}</button>`).join('');
+  $('about').textContent=c.say?c.say:d<0?`Not one of the chords of ${keyName(S.key)}. Compare how it sounds next to them.`:`${NUM(d)} in ${keyName(S.key)}. ${M().about[d]}`;
+  $('next').innerHTML=d<0||touring?'':'<span class="small">Often goes to</span>'+NEXT(d).map(n=>`<button data-d="${n}">${byDeg(n).name}</button>`).join('');
   const n=c.iv.length, played=new Set(midi.map(m=>m%12)), miss=c.notes.filter(x=>!played.has(pcOf(x)));
-  $('how').textContent=d<0?'Its three notes:':`Start on ${c.root}, take every other note of the scale`+(miss.length?`. Left out here to keep it clear: ${miss.join(', ')}`:':');
+  $('how').textContent=d<0?c.lab?'Its notes:':'Its three notes:':`Start on ${c.root}, take every other note of the scale`+(miss.length?`. Left out here to keep it clear: ${miss.join(', ')}`:':');
   const sc=scale(S.key,d>6);
-  $('ladder').innerHTML=d<0?c.notes.map((x,j)=>`<div class="in">${x}<small>${j*2+1}</small></div>`).join('')
+  $('ladder').innerHTML=d<0?c.notes.map((x,j)=>`<div class="in">${x}<small>${c.lab?c.lab[j]:j*2+1}</small></div>`).join('')
    :[...Array(13)].map((_,j)=>{const x=sc[(deg(d)+j)%7],on=j%2===0&&j/2<n;return `<div class="${on?miss.includes(x)?'drop':'in':''}">${x}<small>${on?j+1:'&nbsp;'}</small></div>`}).join('');
   const nm={};[...sc,...c.notes].forEach(x=>nm[pcOf(x)]=x);
-  document.querySelectorAll('#keys i').forEach(k=>{const on=midi.includes(+k.dataset.m);k.className=k.className[0]+(on?' lit '+c.fn:'');k.textContent=on?nm[k.dataset.m%12]:''});
+  const mo=motion(); drawMoves(mo);
+  document.querySelectorAll('#keys i').forEach(k=>{const m=+k.dataset.m,on=midi.includes(m);k.className=k.className[0]+(on?' lit '+c.fn:mo&&from.includes(m)?' was':'');k.textContent=on?nm[k.dataset.m%12]:''});
   document.querySelectorAll('#pads button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));
   document.querySelectorAll('#seq button').forEach((b,i)=>b.classList.toggle('on',i===step));
-  let hq=0,hi=0;for(let q=1;q<4;q++)for(let i=0;i<12;i++)if(d>=0?degAt(q,i)===d:q===c.q+1&&[KEYS,MIN,DIM][q-1][i].replace(/[m°]$/,'')===c.root){hq=q;hi=i}
+  let [hq,hi]=c.at||[0,0];if(!hq)for(let q=1;q<4;q++)for(let i=0;i<12;i++)if(d>=0?degAt(q,i)===d:q===c.q+1&&[KEYS,MIN,DIM][q-1][i].replace(/[m°]$/,'')===c.root){hq=q;hi=i}
   $('hot').setAttribute('d',hq?wedge(RING[hq],hi*30*sg()):'');
   $('add').textContent=d<0?'Add chord':'Add '+c.name; $('add').disabled=d<0;
 }
-const PRES={major:[['Four-chord pop',[0,4,5,3]],['Fifties',[0,5,3,4]],['Jazz ii–V–I',[1,4,0]],['Turnaround',[0,5,1,4]],['Three chords',[0,3,4,0]],['All the way round',[0,3,6,2,5,1,4,0]],['All seven in order',[0,1,2,3,4,5,6,0]]],
- minor:[['Minor pop',[0,5,2,6]],['Andalusian cadence',[0,6,5,7]],['Jazz iiø–V–i',[1,7,0]],['Three chords, natural',[0,3,4,0]],['Three chords, harmonic',[0,3,7,0]],['Rock climb',[0,5,6,0]],['All the way round',[0,3,6,2,5,1,7,0]]]};
+// which notes of the last chord stayed, and where the others went
+function motion(){
+  if(!from.length||!(cur.tri||cur.lead||S.voice==='smooth')||String(heard)!==String([...midi].sort((a,b)=>a-b)))return null;
+  const held=heard.filter(m=>from.includes(m)),a=from.filter(m=>!held.includes(m)),b=heard.filter(m=>!held.includes(m));
+  return {held,go:!a.length?[]:b.map((m,i)=>[a.length===b.length?a[i]:a.reduce((x,y)=>Math.abs(y-m)<Math.abs(x-m)?y:x),m])};
+}
+function drawMoves(mo){
+  const w=$('keys').clientWidth,u=w/21,X=m=>{const j=m-48,i=W.indexOf(j%12),o=Math.floor(j/12)*7;return (i>=0?o+i+.5:o+W.filter(x=>x<j%12).length)*u};
+  const nm=(c,m)=>c.notes.find(x=>pcOf(x)===m%12)||'';
+  $('moves').setAttribute('viewBox',`0 0 ${w} 46`);
+  $('moves').innerHTML=!mo?'':mo.held.map(m=>`<circle cx="${X(m)}" cy="36" r="5"/>`).join('')
+   +mo.go.map(([a,b])=>`<path d="M${X(a)} 40Q${(X(a)+X(b))/2} -14 ${X(b)} 40M${X(b)-6} 33L${X(b)} 41L${X(b)+6} 33"/>`).join('');
+  $('moved').textContent=!mo?'':[mo.held.length?list(mo.held.map(m=>{const x=nm(fromC,m),y=nm(cur,m);return x===y?y:`${x} (now ${y})`}))+(mo.held.length>1?' stay.':' stays.'):'',
+   ...mo.go.map(([a,b])=>`${nm(fromC,a)} ${b>a?'rises':'falls'} to ${nm(cur,b)}.`)].filter(Boolean).join(' ');
+}
+addEventListener('resize',()=>drawMoves(motion()));
+const PRES={major:[['Four-chord pop',[0,4,5,3]],['Fifties',[0,5,3,4]],['Jazz ii–V–I',[1,4,0]],['Turnaround',[0,5,1,4]],['Three chords',[0,3,4,0]],['All the way round',[0,3,6,2,5,1,4,0]],['All seven in order',[0,1,2,3,4,5,6,0]],
+  ['Altered ii–V–I',[1,'alt',0],1],['Tritone swap',[1,'swap',0],1],['Chromatic mediant',[0,'med',0],1],['Key change and back',[0,2,'newV','new',5,'V7',0],1]],
+ minor:[['Minor pop',[0,5,2,6]],['Andalusian cadence',[0,6,5,7]],['Jazz iiø–V–i',[1,7,0]],['Three chords, natural',[0,3,4,0]],['Three chords, harmonic',[0,3,7,0]],['Rock climb',[0,5,6,0]],['All the way round',[0,3,6,2,5,1,7,0]],
+  ['Altered iiø–V–i',[1,'alt',0],1],['Tritone swap',[1,'swap',0],1],['Chromatic mediant',[0,'med',0],1],['Key change and back',[0,6,'newV','new',2,'V7',0],1]]};
 const PRE=()=>PRES[S.mode];
+// Progressions hold scale degrees, or one of these names for a chord from outside the key
+const newHome=()=>spell(tonic(S.key),4,7);
+const EXTRA={
+ alt:()=>[five(),'V7',`The altered V7. It pulls home to ${homeTriad().name}.`],
+ swap:()=>[across(),'♭II7',acrossSay()],
+ med:()=>{const c=wedgeChord(ringOf(),S.key+8);return [Object.assign(c,{fn:'away'}),minor()?'vi':'♭VI',relation(...c.at,c)]},
+ newV:()=>[dom(spell(newHome(),4,7),[],mod(S.key+(minor()?5:2),12)),minor()?'V7 of v':'V7 of V',`The V7 of the new key. It leads to ${EXTRA.new()[0].name}.`],
+ new:()=>[Object.assign(wedgeChord(ringOf(),S.key+1),{d:-1,fn:'home'}),minor()?'v, new home':'V, new home',`Home for a moment, one step round the wheel from ${homeTriad().name}.`],
+ V7:()=>[dom(newHome(),[],vAt()),'V7',`The V7 of the first key, leading back to ${homeTriad().name}.`]};
+const mixed=()=>seq().some(x=>EXTRA[x]);
+// a progression with outside chords is always voiced smoothly, so the moving notes can be followed
+function seqChord(x){
+  if(!EXTRA[x])return Object.assign(byDeg(x),{lead:mixed()},x===1&&seq().includes('swap')?{bass:homeBass()+2}:{});
+  const [c,num,say]=EXTRA[x]();return Object.assign(c,{num,say,lead:true});
+}
+const PDESC={'alt':()=>`Altered chords: ${five().name} adds tension before ${homeTriad().name}. Choose its altered notes at the bottom of the page.`,
+ swap:()=>`Altered chords: ${across().name} stands in for ${five().root}7, so the bass slides down by half steps.`,
+ med:()=>`Chromatic mediant: ${EXTRA.med()[0].name} is from outside the key, but one note holds it to ${homeTriad().name}.`,
+ newV:()=>{const a=seqChord(seq()[1]).root+(minor()?'':'m'),b=seqChord(seq()[4]).root+(minor()?'':'m');return `Modulation: ${a} and ${b} belong to both keys, so they are the doors out and back. The V7s do the rest.`}};
 // voicings in half steps from the tonic, so each named move really happens in one voice; moves are scale degrees
 const PULLS={major:[
  {t:'V7 to I, the full stop',a:4,n:4,b:0,x:[-5,-1,2,5,7],y:[-12,0,4,7],mv:[[7,1],[4,3]],s:'Two half-step moves at once, in opposite directions.'},
@@ -333,39 +482,50 @@ function render(){
   const seg=(id,cur,o)=>$(id).innerHTML=o.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('');
   seg('mode',S.mode,[['major','Major'],['minor','Minor']]); seg('harm',S.harm?'h':'n',[['n','Natural'],['h','Harmonic']]); $('harm').hidden=!minor();
   seg('dir',S.dir,[['fifths','Fifths'],['fourths','Fourths']]);
+  seg('paths',S.path,Object.entries(PATHS).map(([v,a])=>[v,a[0]])); $('prep').checked=S.prep; $('prepl').hidden=S.path!=='around';
+  if(!touring)$('tour').textContent=PATHS[S.path][1];
   const g=sg(), sm=minor()?'m':'', sc=scale(k), nb=x=>tonic(mod(x,12))+sm;
-  $('dirw').textContent=`Clockwise, each step goes up a ${g>0?'fifth':'fourth'}: ${[0,1,2,3].map(x=>nb(k+x*g)).join(', ')}.`;
+  $('dirw').textContent=pathText(); drawPath();
   $('why').textContent=!minor()?`${MIN[k].slice(0,-1)} minor uses these same seven chords, with ${MIN[k]} as home.`
    :S.harm?`Raising ${sc[6]} to ${scale(k,1)[6]} turns ${chord(k,4,3).name} into ${chord(k,7,3).name}, across the wheel, and brings back the pull home. The other natural chords stay in use beside it.`
    :`The same seven chords as ${KEYS[k]} major, but ${MIN[k]} is home.`;
   $('key').innerHTML=KEYS.map((_,i)=>`<option value="${i}">${keyName(i)}${i===6?minor()?' (= E♭)':' (= G♭)':''}</option>`).join('');
   $('key').value=k; $('down').textContent='← '+nb(k-g); $('up').textContent=nb(k+g)+' →';
   $('down').setAttribute('aria-label','Turn to '+keyName(mod(k-g,12))); $('up').setAttribute('aria-label','Turn to '+keyName(mod(k+g,12)));
-  $('presets').innerHTML=PRE().map((p,i)=>`<button data-p="${i}" aria-pressed="${p[1].join()===seq().join()}">${p[0]}</button>`).join(''); $('sig').textContent=SIG[k];
+  $('presets').innerHTML=PRE().map((p,i)=>`${p[2]&&!PRE()[i-1][2]?'<span class="small" style="flex-basis:100%;margin-top:6px">With chords from outside the key</span>':''}<button data-p="${i}" aria-pressed="${p[1].join()===seq().join()}">${p[0]}</button>`).join(''); $('sig').textContent=SIG[k];
+  $('pdesc').textContent=PDESC[seq().find(x=>PDESC[x])]?.()||'';
   $('pads').innerHTML=ids().map(d=>{const n=NUM(d),c=byDeg(d);return `<button class="${FN(d)}" data-d="${d}"><span>${n}</span><b>${alt(c.name)}</b><span>${chord(k,d,3).notes.join(' ')}</span><span>${FNW[FN(d)]}</span></button>`}).join('');
   $('ext').innerHTML=EXT.map(([l,n])=>`<button data-n="${n}" aria-pressed="${S.ext===n}">${l}</button>`).join('');
   $('voice').innerHTML=[['stack','Stacked'],['smooth','Smooth']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.voice===v}">${l}</button>`).join('');
   $('style').innerHTML=[['block','Together'],['roll','Note by note']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.style===v}">${l}</button>`).join('');
-  $('seq').innerHTML=seq().map((d,i)=>`<button class="${FN(d)}" data-i="${i}"><b>${alt(byDeg(d).name)}</b>${NUM(d)}</button>`).join('')||'<p class="small">Empty. Play a chord above, then press Add.</p>';
+  $('seq').innerHTML=seq().map((d,i)=>{const c=seqChord(d);return `<button class="${c.fn}" data-i="${i}"><b>${alt(c.name)}</b>${c.num||NUM(d)}</button>`}).join('')||'<p class="small">Empty. Play a chord above, then press Add.</p>';
   $('pulls').innerHTML=PULL().map((p,i)=>`<div><h3>${p.t}</h3><div class="pair"><button class="${FN(p.a)}" data-i="${i}" data-s="x">${chord(k,p.a,p.n).name}<small>Play</small></button><button class="${FN(p.b)}" data-i="${i}" data-s="y">${chord(k,p.b,p.bn||3).name}<small>Let it land</small></button></div><p>${p.mv.map(v=>move(v,p.a>6||p.b>6)).join('; ')}. ${p.s}</p></div>`).join('');
+  $('alts').innerHTML=ALTS.map(([a])=>`<button data-a="${a}" aria-pressed="${S.alt.includes(a)}">${a}</button>`).join('');
+  const v=five(),x=across(),h=homeTriad(),PART={'♭9':'5th','♯9':'13th','♭5':'root','♯5':'9th'};
+  const lean=n=>{const t=h.notes.map(y=>[y,mod(pcOf(y)-pcOf(n)+6,12)-6]).sort((a,b)=>Math.abs(a[1])-Math.abs(b[1]))[0];return !t[1]?`is already a note of ${h.name}`:`${t[1]>0?'rises':'falls'} a ${Math.abs(t[1])===1?'half':'whole'} step to ${t[0]}`};
+  const pair=(c,s)=>`<div class="pair"><button class="pull" data-s="${s}">${alt(c.name)}<small>Play</small></button><button class="home" data-s="h">${h.name}<small>Let it land</small></button></div>`;
+  $('swap').innerHTML=`<div><h3>${S.alt.length?'The altered V7':'The plain V7'}</h3>${pair(v,'v')}<p>${S.alt.length?ALTS.filter(a=>S.alt.includes(a[0])).map(a=>{const n=spell(v.root,a[1],a[2]);return `${a[0]} is ${n}: it ${lean(n)}, and it is the ${PART[a[0]]} of ${x.name}.`}).join(' '):'Choose a note above to bend it.'}</p></div>`
+   +`<div><h3>Or swap in the chord opposite</h3>${pair(x,'x')}<p>${v.root}7 and ${x.name} both hold ${list(guide())}. The bass now slides home by a half step instead of leaping.</p></div>`;
   $('sound').value=S.sound;$('vol').value=S.vol;$('bpm').value=S.bpm;$('bpmv').textContent=S.bpm;$('loop').checked=S.loop;
   showNow();
 }
 
 /* ---------- progression ---------- */
 let playing=false,touring=0,timer=0,due=0,wait=[];
-function stop(){clearTimeout(timer);wait.forEach(clearTimeout);wait=[];if(playing&&ac)hush(ac.currentTime);playing=false;touring=0;step=-1;$('tour').textContent='Play around the wheel';$('play').textContent='Play';document.querySelectorAll('#seq .on').forEach(b=>b.classList.remove('on'))}
+function stop(){clearTimeout(timer);wait.forEach(clearTimeout);wait=[];if(playing&&ac)hush(ac.currentTime);playing=false;touring=0;step=-1;trail=[];drawPath();$('tour').textContent=PATHS[S.path][1];$('play').textContent='Play';document.querySelectorAll('#seq .on').forEach(b=>b.classList.remove('on'))}
+let way=[],wi=0;
 function tourTick(){
-  if(!touring)return stop();
-  if(touring<13)setKey(S.key+sg()); touring--;
-  const len=60/S.bpm*2; due=Math.max(due,ac.currentTime+.02); play(byDeg(0),due,len); due+=len;
+  if(wi>=way.length)return stop();
+  const e=way[wi++]; if(e.turn)setKey(S.key+sg());
+  if(!e.skip)trail.push(e.at);
+  const len=60/S.bpm*e.b*(wi===way.length?2:1); due=Math.max(due,ac.currentTime+.02); play(e.c(),due,len); drawPath(); due+=len;
   timer=setTimeout(tourTick,Math.max(0,(due-ac.currentTime-.06)*1000));
 }
-function tour(){if(touring||(playing&&$('tour').textContent==='Stop'))return stop();stop();audio();playing=true;touring=13;due=ac.currentTime+.08;$('tour').textContent='Stop';tourTick()}
+function tour(){if(touring)return stop();stop();audio();way=route();wi=0;tri=null;heard=[];prev=[60,64,67];playing=true;touring=1;due=ac.currentTime+.08;$('tour').textContent='Stop';tourTick()}
 function tick(){
   if(step+1>=seq().length){if(!S.loop||!seq().length)return stop();step=-1}
   step++; const len=60/S.bpm*(seq().length>5?2:4); due=Math.max(due,ac.currentTime+.02);
-  play(byDeg(seq()[step]),due,len); due+=len;
+  play(seqChord(seq()[step]),due,len); due+=len;
   timer=setTimeout(tick,Math.max(0,(due-ac.currentTime-.06)*1000));
 }
 function start(){if(!seq().length)return;stop();audio();playing=true;due=ac.currentTime+.08;$('play').textContent='Stop';tick()}
@@ -386,12 +546,16 @@ on('harm',b=>{const h=b.v==='h';if(h===S.harm)return;S.harm=h;
   redo('harm',`[data-v="${b.v}"]`)});
 on('dir',b=>{if(b.v===S.dir)return;if(touring)stop();S.dir=b.v;save();cancelAnimationFrame(raf);raf=0;ang=goal=-30*S.key*sg();shape();place();redo('dir',`[data-v="${b.v}"]`)});
 $('tour').onclick=tour;
+on('paths',b=>{if(b.v===S.path)return;if(touring)stop();S.path=b.v;save();redo('paths',`[data-v="${b.v}"]`)});
+$('prep').onchange=e=>{if(touring)stop();S.prep=e.target.checked;save();render()};
+on('alts',b=>{const a=b.a;S.alt=ALTS.map(x=>x[0]).filter(x=>x===a?!S.alt.includes(a):S.alt.includes(x));save();stop();play(Object.assign(five(),{say:`It pulls home to ${homeTriad().name}.`}));redo('alts',`[data-a="${a}"]`)});
+on('swap',b=>{stop();const c=b.s==='v'?five():b.s==='x'?across():homeTriad();c.lead=true;if(b.s!=='h')c.say=b.s==='x'?acrossSay():`It pulls home to ${homeTriad().name}.`;play(c,0,b.s==='h'?3.2:5)});
 on('voice',b=>{S.voice=b.v;save();if(playing)midi=voicing(cur);else play(cur);redo('voice',`[data-v="${b.v}"]`)});
 on('style',b=>{S.style=b.v;save();if(!playing)play(cur);redo('style',`[data-v="${b.v}"]`)});
-on('presets',b=>{const a=[...PRE()[+b.p][1]];setSeq(a);
+on('presets',b=>{const a=[...PRE()[+b.p][1]];setSeq(a); if(a.includes('alt')&&!S.alt.length)S.alt=['♭9'];
   if(minor()&&a.some(d=>d>6))S.harm=true;else if(minor()&&a.includes(4))S.harm=false;
   save();stop();cur=byDeg(a[0]);redo('presets',`[data-p="${b.p}"]`);start()});
-on('seq',b=>{stop();step=+b.i;play(byDeg(seq()[step]))});
+on('seq',b=>{stop();step=+b.i;play(seqChord(seq()[step]))});
 on('pulls',b=>{stop();const p=PULL()[+b.i],x=b.s==='x';play(chord(S.key,x?p.a:p.b,x?p.n:p.bn||3),0,x?5:3.2,(x?p.x:p.y).map(v=>ton()+v))});
 $('up').onclick=()=>setKey(S.key+sg(),true);$('down').onclick=()=>setKey(S.key-sg(),true);$('key').onchange=e=>setKey(+e.target.value,true);
 $('play').onclick=toggle;
