@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Modulation</title>
+<meta name="description" content="Hear music move from one key to another, see the chords both keys share, and test where home is now.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+/* blue is the old key, rust is the new one; --m slides the page from one to the other */
+:root{color-scheme:light dark;--m:.5;--old:#2b50d8;--new:#bf4218;
+--ink:light-dark(#1b1420,#f8f1ee);--soft:light-dark(#51475a,#cdc0c4);--panel:light-dark(#fff,#1b1420);
+--bg:color-mix(in oklab,light-dark(#ffd9c4,#4a2314) calc(var(--m)*100%),light-dark(#d3deff,#18254f));
+--btn:light-dark(#ffffffb8,#ffffff1f);--pale:light-dark(#ffffff9c,#ffffff17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,Futura,"Century Gothic","Lucida Grande","Arial Unicode MS",sans-serif;overflow-x:clip;transition:background-color .8s}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.panel{background:var(--panel)}.panel button,.panel select{background:light-dark(#efe9ee,#352a38)}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:18px;line-height:1.25;margin:16px 0 6px;font-weight:600}
+p{margin:0;max-width:66ch}a{color:inherit}.small{font-size:15px;color:var(--soft)}
+button,select{font:inherit;color:inherit;border:0;background:var(--btn);min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
+option{background:var(--panel);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true],#play{background:var(--ink)!important;color:light-dark(#fff,#1b1420)}
+button:disabled{opacity:.45;cursor:default}
+.old.old{background:var(--old);color:#fff}.new.new{background:var(--new);color:#fff}
+.both.both{background:linear-gradient(115deg,var(--old) 50%,var(--new) 50%);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:3px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,52px);align-items:center}
+#wheel{display:block;width:100%;max-width:600px;margin:auto;user-select:none;-webkit-user-select:none}
+#wheel path[data-c]{stroke:var(--bg);stroke-width:2.5;cursor:pointer;transition:stroke .8s}
+#wheel text{text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:600}
+#ra,#rb{fill:none;stroke-width:7;stroke-linejoin:round;pointer-events:none}#ra{stroke:light-dark(#142f9c,#8fa8ff)}#rb{stroke:light-dark(#7f2508,#ff9d73);stroke-dasharray:16 8}
+#hot{fill:none;stroke:var(--ink);stroke-width:9;pointer-events:none}
+#trace{stroke:var(--ink);stroke-width:9;stroke-linecap:round;pointer-events:none}
+#knob{cursor:grab;touch-action:none}#knob circle{fill:var(--new);stroke:#fff;stroke-width:4}#knob text{fill:#fff;font-size:17px}
+#pivots button b{font-size:21px;font-weight:600}#pivots small{font-size:14px;margin-left:6px}#pivots .pick{box-shadow:0 0 0 4px var(--ink)}
+#strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px;margin:18px 0}
+#strip button{text-align:left;padding:12px 14px;line-height:1.3;display:block}
+#strip b{display:block;font-size:30px;font-weight:700;line-height:1.1;margin-bottom:6px}
+#strip dl{display:grid;grid-template-columns:auto 1fr;gap:0 10px;margin:0 0 8px;font-size:15px}#strip dt{opacity:.85}#strip dd{margin:0;font-weight:600}
+#strip span{display:inline-block;font-size:16px;font-weight:500;margin-right:7px}#strip .x{background:#fff;color:#8f2c0b;border-radius:4px;padding:0 6px;font-weight:700}
+#strip .on{box-shadow:0 0 0 5px var(--ink)}
+#say{font-size:20px;line-height:1.4;min-height:4.2em;max-width:1240px}
+#keys{position:relative;height:clamp(110px,14vw,165px);margin-top:16px;background:#1b1420;border-radius:0 0 6px 6px;overflow:hidden;touch-action:manipulation}
+#keys i{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:clamp(13px,1.5vw,17px);font-weight:600;padding-bottom:6px;cursor:pointer;white-space:nowrap}
+#keys .w{height:100%;background:#fffdf8;border-right:1px solid #1b1420}#keys .b{height:62%;background:#1b1420;z-index:1;border-radius:0 0 3px 3px}
+#keys .lit{background:var(--old);color:#fff;box-shadow:inset 0 0 0 1px #fff}#keys .giv{background:var(--new);color:#fff;box-shadow:inset 0 0 0 1px #fff}
+#play{min-width:110px;font-weight:600}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=range]{width:120px;height:44px}input[type=checkbox]{width:22px;height:22px}input{accent-color:var(--ink)}
+.home{display:grid;grid-template-columns:1fr 1fr;margin-top:16px}.home button{min-height:120px;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.15;border-radius:0}.home small{display:block;font-size:16px;font-weight:400}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px clamp(20px,3vw,44px);margin-top:16px}.ways h3{margin-top:0;font-size:21px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}#wheel{max-width:520px}}
+@media(max-width:480px){#strip{grid-template-columns:1fr 1fr}#strip b{font-size:25px}}
+@media(prefers-reduced-motion:reduce){body,#wheel path{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="top">
+  <div><svg id="wheel" viewBox="-268 -268 536 536" role="img" aria-label="Circle of fifths. One outline marks the chords of the old key, a dashed one marks the chords of the new key. Chords inside both are pivot chords."></svg>
+  <p class="small" id="count" style="text-align:center;margin:6px auto 0"></p></div>
+  <div>
+    <h1>Modulation</h1>
+    <p>Moving home from one key to another. Blue chords belong to the old key, rust to the new one, and split chords to both. Drag the round handle to move the new key.</p>
+    <div class="row" style="margin-top:14px"><label for="ka">From</label><select id="ka"></select><label for="kb">to</label><select id="kb"></select><button id="swap">Swap</button></div>
+    <h3>How to get there</h3><div class="seg" id="method" role="group" aria-label="How to get there"></div>
+    <p class="small" id="mnote" style="margin-top:6px"></p>
+    <div id="pivots" class="row" style="margin-top:8px"></div>
+    <h3>How convincing?</h3><div class="seg" id="ending" role="group" aria-label="How convincing"></div>
+    <h3>And then?</h3><div class="seg" id="after" role="group" aria-label="What happens after"></div>
+    <h3>Examples from this key</h3><div class="row" id="ex"></div>
+  </div>
+</div></section>
+
+<section class="band panel">
+  <h2 id="jt"></h2>
+  <div class="row" style="gap:8px 18px"><button id="play">Play</button>
+    <label><input type="checkbox" id="settle"> Settle into the old key first</label></div>
+  <div id="strip"></div>
+  <p id="say" aria-live="polite"></p>
+  <div id="keys" aria-hidden="true"></div>
+  <div class="row" style="margin-top:14px;gap:8px 20px">
+    <select id="sound" aria-label="Sound"><option value="piano">Piano</option><option value="ep">Electric piano</option><option value="strings">Strings, sliding</option></select>
+    <label>Volume <input type="range" id="vol" min="0" max="100"></label>
+    <label>Each chord lasts <input type="range" id="len" min="1" max="4" step="0.2"> <span id="lenv"></span></label></div>
+</section>
+
+<section class="band">
+  <h2>Where is home now?</h2>
+  <p>Play a journey, let it stop, then press each of these. Which one feels settled? Try it again with a different ending.</p>
+  <div class="home"><button class="old" id="ho"></button><button class="new" id="hn"></button></div>
+  <p class="small" style="margin-top:12px">Keyboard: P plays or stops, O and N play the old and new home, left and right arrows move the new key by a fifth.</p>
+</section>
+
+<section class="band panel">
+  <h2>Four ways to move, and one thing they all need</h2>
+  <div class="ways">
+    <div><h3>Shared chord</h3><p>One chord belongs to both keys. You hear it as part of the old one, then the next chord gives it a new meaning. Smoothest between near keys.</p></div>
+    <div><h3>Borrowed chord</h3><p>When the keys share nothing, borrow from the version of one of them that has the same home note, minor for major or major for minor. C and Cm have the same home note, but Cm already lives in E♭. See C and Am, which share their notes instead, on the <a href="../CircleOfFifths/CircleOfFifths.html">Circle of Fifths</a>.</p></div>
+    <div><h3>Altered notes</h3><p>Raise or lower a note until a chord starts pulling somewhere else. Here each new dominant leads to the next, and it can reach any key.</p></div>
+    <div><h3>Direct</h3><p>Just go. It's the lift before a last chorus. When the keys are a third apart you also hear the colour change of <a href="../ChromaticMediants/ChromaticMediants.html">chromatic mediants</a>.</p></div>
+  </div>
+  <p style="margin-top:24px"><strong>Then make it stick.</strong> Using a chord from another key isn't enough. The new key needs its own dominant, and a full cadence is stronger still. If the music goes straight back, it was only a visit, which is called a tonicization.</p>
+  <p style="margin-top:12px">Tchaikovsky opens the subject this way in his <a href="https://imslp.org/wiki/Guide_to_the_Practical_Study_of_Harmony_(Tchaikovsky,_Pyotr)">Guide to the Practical Study of Harmony</a> (§51 and §52): you must "clearly establish the new key", and the dominant seventh is the best chord for it, because it points to only one home.</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), mod=(a,n)=>((a%n)+n)%n;
+/* ---------- theory ---------- */
+const LET='CDEFGAB', PC=[0,2,4,5,7,9,11];
+const pcOf=n=>mod(PC[LET.indexOf(n[0])]+[...n.slice(1)].reduce((s,c)=>s+(c==='♯'?1:-1),0),12);
+const spell=(root,l,s)=>{const i=(LET.indexOf(root[0])+l)%7,a=mod(pcOf(root)+s-PC[i]+6,12)-6;return LET[i]+(a<0?'♭':'♯').repeat(Math.abs(a))};
+// a key is {pc, q}; s is its place on the line of fifths (sharps positive, flats negative)
+const five=n=>{const i=n+1,a=Math.floor(i/7);return'FCGDAEB'[mod(i,7)]+(a<0?'♭':'♯').repeat(Math.abs(a))};
+function key(pc,q,near){
+  const x=mod((q==='m'?pc+3:pc)*7,12), c=[x,x-12].filter(s=>Math.abs(s)<=(near===undefined?6:7));
+  const s=c.sort((a,b)=>near===undefined?Math.abs(a)-Math.abs(b)||b-a:Math.abs(a-near)-Math.abs(b-near)||Math.abs(a)-Math.abs(b))[0];
+  const t=five(q==='m'?s+3:s);
+  return{pc,q,s,t,name:t+(q==='m'?' minor':' major'),scale:(q==='m'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(v=>(pc+v)%12)};
+}
+const IV={M:[0,4,7],m:[0,3,7],d:[0,3,6],7:[0,4,7,10],m7:[0,3,7,10]}, SUF={M:'',m:'m',d:'dim',7:'7',m7:'m7'};
+const LETS=[0,1,1,2,2,3,3,4,5,5,6,6];
+const make=(root,q)=>({root,q,pc:pcOf(root),name:root+SUF[q],notes:IV[q].map((v,i)=>spell(root,2*i,v))});
+const at=(k,o,q)=>make(spell(k.t,LETS[o],o),q); // chord o half steps above the home of key k
+const DIA={M:[[0,'M'],[2,'m'],[4,'m'],[5,'M'],[7,'M'],[9,'m']],m:[[0,'m'],[3,'M'],[5,'m'],[7,'m'],[8,'M'],[10,'M']]};
+const own=k=>DIA[k.q].map(([o,q])=>at(k,o,q));
+const same=(a,b)=>a.pc===b.pc&&a.q[0]===b.q[0]&&(a.q==='7')===(b.q==='7');
+const par=k=>{const q=k.q==='m'?'M':'m',x=key(k.pc,q);return{...x,t:k.t,name:k.t+(q==='m'?' minor':' major')}};
+const NUM={M:{'0M':'I','2m':'ii','4m':'iii','5M':'IV','7M':'V','9m':'vi','77':'V7','2m7':'ii7','27':'V7/V','97':'V7/ii','0m':'i, borrowed','3M':'♭III, borrowed','5m':'iv, borrowed','7m':'v, borrowed','8M':'♭VI, borrowed','10M':'♭VII, borrowed'},
+ m:{'0m':'i','3M':'III','5m':'iv','7m':'v','7M':'V','8M':'VI','10M':'VII','77':'V7','27':'V7/V','07':'V7/iv','0M':'I, borrowed','5M':'IV, borrowed','2m':'ii, borrowed'}};
+const num=(c,k)=>NUM[k.q][mod(c.pc-k.pc,12)+c.q]||'outside';
+const inKey=(n,k)=>k.scale.includes(pcOf(n));
+
+/* ---------- state ---------- */
+const S={a:0,aq:'M',b:7,bq:'M',method:'common',ending:'dominant',after:'stay',settle:false,pick:'',sound:'piano',vol:70,len:1.8};
+try{const o=JSON.parse(localStorage.getItem('modulation')||'{}');for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k]}catch{}
+const OPT={method:[['common','Shared chord'],['borrowed','Borrowed chord'],['chromatic','Altered notes'],['direct','Direct']],ending:[['arrive','Just arrive'],['dominant','With its dominant'],['cadence','Full cadence']],after:[['stay','Stay there'],['back','Go straight back']]};
+for(const k in OPT)if(!OPT[k].some(o=>o[0]===S[k]))S[k]=OPT[k][0][0];
+S.aq=S.aq==='m'?'m':'M';S.bq=S.bq==='m'?'m':'M';S.a=mod(S.a|0,12);S.b=mod(S.b|0,12);
+const save=()=>{try{localStorage.setItem('modulation',JSON.stringify(S))}catch{}};
+let A,B,pool,way,pivot,J=[],step=0;
+
+/* ---------- bridges between two keys ---------- */
+function bridges(a,b){
+  const oa=own(a),ob=own(b),common=oa.filter(c=>ob.some(d=>same(c,d))), pa=par(a),pb=par(b);
+  const bor=[...own(pa).filter(c=>ob.some(d=>same(c,d))).map(c=>({...c,from:pa,via:'a'})),...oa.filter(c=>own(pb).some(d=>same(c,d))).map(c=>({...c,from:pb,via:'b'}))]
+    .filter((c,i,l)=>!common.some(d=>same(c,d))&&l.findIndex(d=>same(c,d))===i);
+  // the best bridges sit just before the dominant in the new key; its home and its dominant give the game away too early
+  const rank=c=>{const o=mod(c.pc-b.pc,12);if(o===0&&c.q===b.q||o===7)return 99;if(c.pc===a.pc&&c.q===a.q)return 9;if(c.from&&(c.pc===a.pc||c.pc===b.pc))return -1;
+    return({M:{2:0,9:1,5:2,4:3},m:{5:0,8:1,3:3}})[b.q][o]??5};
+  const sort=l=>l.map(c=>({...c,r:rank(c)})).sort((x,y)=>x.r-y.r);
+  return{common:sort(common),borrowed:sort(bor)};
+}
+function setup(){
+  if(S.a===S.b&&S.aq===S.bq)S.b=mod(S.a+7,12);
+  A=key(S.a,S.aq);B=key(S.b,S.bq,A.s);pool=bridges(A,B);
+  const ok=m=>!pool[m]||pool[m].some(c=>c.r<99);
+  way=ok(S.method)?S.method:ok('common')&&S.method!=='borrowed'?'common':ok('borrowed')?'borrowed':'chromatic';
+  const l=(pool[way]||[]).filter(c=>c.r<99);pivot=l.find(c=>c.name===S.pick)||l[0]||null;
+  const add=(c,tag,why,x)=>({c,tag,why,...x}), I=at(A,0,A.q), N=at(B,0,B.q), V=at(B,7,'7'), minor=B.q==='m', pre=minor?at(B,5,'m'):at(B,2,'m7');
+  J=[];
+  if(S.settle)J.push(add(I,'old','home0'),add(at(A,5,A.q),'old','settle'),add(at(A,7,'7'),'old','settleV'));
+  J.push(add(I,'old',S.settle?'homeagain':'home0'));
+  if(S.ending==='arrive')J.push(add(N,'new','jump'));
+  else{
+    const full=S.ending==='cadence';
+    if(way==='direct')J.push(add(N,'new','jump'));
+    else if(way==='chromatic')J.push(full?add(at(B,minor?0:9,'7'),'both','applied',{to:pre}):add(at(B,2,'7'),'both','applied',{to:V}));
+    else if(!same(pivot,I))J.push(add(pivot,'both','pivot'));
+    if(full){
+      // a chord that already leads to the dominant is followed by the classic delay: the new home over its fifth
+      const lead=pivot&&way!=='chromatic'&&way!=='direct'&&[2,5].includes(mod(pivot.pc-B.pc,12));
+      if(lead)J.push(add({...N,name:N.name+'/'+N.notes[2],bass:pcOf(N.notes[2])},'new','six'));else J.push(add(pre,'new','pre'));
+    }
+    J.push(add(V,'new','dom'),add(N,'new','land'));
+  }
+  if(S.after==='back')J.push(add(at(A,7,'7'),'old','backV'),add(I,'old','back'));
+}
+
+/* ---------- voices: four upper notes that move as little as possible, over a bass ---------- */
+let cur=null,vs=null,last=null;
+const MAPS=n=>{const r=[];for(let i=0;i<n**4;i++){const m=[0,1,2,3].map(j=>Math.floor(i/n**j)%n);if(new Set(m).size===n)r.push(m)}return r},MAP={3:MAPS(3),4:MAPS(4)};
+function lead(c,old,prev){
+  const base=old||[67,72,76,79].map(m=>({m})),n=c.notes.length;let best,cost=1e9;
+  const res=prev&&prev.q==='7'&&mod(c.pc-prev.pc,12)===5; // a dominant resolving up a fourth
+  for(const p of MAP[n]){let t=0;
+    const v=base.map((b,i)=>{const nn=c.notes[p[i]],d=mod(pcOf(nn)-b.m+6,12)-6,m=b.m+d;t+=Math.abs(d)+(m<61||m>83?20:0);
+      if(res&&b.i===3&&(p[i]!==1||d>0))t+=30;            // its 7th falls to the 3rd
+      if(res&&b.i===1&&c.q!=='7'&&(p[i]!==0||d!==1))t+=30; // its 3rd, the leading note, rises home
+      return{m,n:nn,i:p[i]}});
+    if(n===3)for(let k=1;k<3;k++)if(p.filter(x=>x===k).length>1)t+=k===1?2.5:1;
+    t+=(4-new Set(v.map(x=>x.m)).size)*2;
+    if(t<cost){cost=t;best=v}}
+  return best;
+}
+/* ---------- sound ---------- */
+let ac,out,live=[],pad=null;
+const setVol=()=>{if(out)out.gain.value=((S.vol/100)**2)*.9};
+function audio(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)(); out=ac.createGain();
+    const comp=ac.createDynamicsCompressor(),rev=ac.createConvolver(),wet=ac.createGain(),n=ac.sampleRate*2.2|0,buf=ac.createBuffer(2,n,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*((1-i/n)**3)}
+    rev.buffer=buf;wet.gain.value=.2;out.connect(comp);out.connect(rev);rev.connect(wet);wet.connect(comp);comp.connect(ac.destination);setVol();
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const hz=m=>440*2**((m-69)/12);
+const HIT={piano:[[1,.6,3.2],[2.001,.32,2],[3.004,.16,1.3],[4.01,.09,.8],[5.02,.05,.5]],ep:[[1,.75,3],[2,.12,1.6],[4,.06,.7],[14,.035,.18]]};
+function strike(m,t,len,lv){
+  const g=ac.createGain(),f=hz(m);g.connect(out);
+  const os=(HIT[S.sound]||HIT.piano).filter(p=>f*p[0]<14000).map(([r,l,d])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*r;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(l*lv,t+.004);e.gain.setTargetAtTime(0,t+.004,d*(60/m)/2.2);o.connect(e).connect(g);o.start(t);o.stop(t+len+.6);return o});
+  g.gain.setValueAtTime(1,t+len);g.gain.setTargetAtTime(0,t+len,.12);live.push({g,os,end:t+len+.6});
+}
+const BOW=[[.997,.3],[1.003,.3],[2.002,.14],[3,.1],[4.005,.05]];
+function bow(m,t){
+  const g=ac.createGain(),f=hz(m);g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(.14,t,.09);g.connect(out);
+  return{m,g,os:BOW.map(([r,l])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(f*r,t);e.gain.value=l;o.connect(e).connect(g);o.start(t);return o})};
+}
+const letGo=(v,t,tc=.22)=>{v.g.gain.setTargetAtTime(0,t,tc);v.os.forEach(o=>{try{o.stop(t+tc*8)}catch{}})};
+const cut=(p,t)=>{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t)};
+function hush(t){
+  live.filter(v=>v.end>ac.currentTime).forEach(v=>{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.06);v.os.forEach(o=>{try{o.stop(t+.5)}catch{}})});live=[];
+  if(pad){[pad.bass,...pad.v].forEach(v=>{cut(v.g.gain,t);letGo(v,t,.08)});pad=null}
+}
+function sound(ms,t,len){
+  audio();t=t||ac.currentTime+.02;
+  if(S.sound!=='strings'){hush(t);ms.forEach(m=>strike(m,t,len,.14));return}
+  if(live.length)hush(t);
+  if(pad&&pad.end<t)pad=null;
+  const [b,...up]=ms;
+  if(!pad)pad={bass:bow(b,t),v:up.map(m=>bow(m,t))};
+  else{
+    pad.v.forEach((v,i)=>{cut(v.g.gain,t);v.g.gain.setTargetAtTime(.14,t,.08);if(v.m!==up[i])v.os.forEach((o,j)=>o.frequency.setTargetAtTime(hz(up[i])*BOW[j][0],t,.06));v.m=up[i]});
+    cut(pad.bass.g.gain,t);
+    if(pad.bass.m===b)pad.bass.g.gain.setTargetAtTime(.14,t,.08);else{letGo(pad.bass,t,.12);pad.bass=bow(b,t)}
+  }
+  pad.end=t+len+.12;[pad.bass,...pad.v].forEach(v=>letGo(v,pad.end));
+}
+
+function play(c,t,len=3.2,fresh){
+  const pv=fresh?null:cur;last=pv;vs=lead(c,fresh?null:vs,pv);cur=c;
+  sound([48+(c.bass??c.pc),...vs.map(v=>v.m)],t,len);show();
+}
+
+/* ---------- playing the journey ---------- */
+let timer=0,job=null;
+function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);job=null;$('play').textContent='Play'}
+function start(){stop();audio();job={i:-1,due:ac.currentTime+.06};$('play').textContent='Stop';tick()}
+function tick(){
+  const j=job;if(!j)return;if(j.i+1>=J.length)return stop(true);
+  j.i++;step=j.i;j.due=Math.max(j.due,ac.currentTime+.02);
+  const end=step===J.length-1;play(J[step].c,j.due,S.len*(end?1.6:1),step===0);j.due+=S.len;
+  timer=setTimeout(tick,Math.max(0,(j.due-ac.currentTime-.06)*1000));
+}
+
+/* ---------- wheel ---------- */
+const R={M:[236,166],m:[163,104]},pol=(r,a)=>{a=(a-90)*Math.PI/180;return[r*Math.cos(a),r*Math.sin(a)].map(x=>x.toFixed(2))};
+const arc=(o,i,a,b)=>`M${pol(o,a)}A${o} ${o} 0 0 1 ${pol(o,b)}L${pol(i,b)}A${i} ${i} 0 0 0 ${pol(i,a)}Z`;
+const col=c=>mod((/^m/.test(c.q)?c.pc+3:c.pc)*7,12), rq=c=>/^m/.test(c.q)?'m':'M', ANG=c=>(c-col(A))*30;
+const wedges=()=>['M','m'].flatMap(q=>[...Array(12)].map((_,i)=>{const pc=mod(i*7-(q==='m'?3:0),12),a=own(A).find(c=>c.pc===pc&&c.q===q),b=own(B).find(c=>c.pc===pc&&c.q===q);
+  let c=a||b;if(!c){const k=key(pc,q);c=make(k.t,q)}return{c,q,i,t:a&&b?'both':a?'old':b?'new':''}}));
+let WD=[];
+function paint(){
+  WD=wedges();
+  $('wheel').innerHTML='<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2=".45"><stop offset=".5" stop-color="var(--old)"/><stop offset=".5" stop-color="var(--new)"/></linearGradient></defs>'
+  +WD.map((w,n)=>{const a=ANG(w.i),[x,y]=pol(w.q==='M'?201:133,a);return`<path data-c="${n}" d="${arc(...R[w.q],a-15,a+15)}" style="fill:${{both:'url(#g2)',old:'var(--old)',new:'var(--new)'}[w.t]||'var(--pale)'}"/><text x="${x}" y="${y}" font-size="${w.q==='M'?27:21}" style="fill:${w.t?'#fff':'var(--soft)'}">${w.c.name}</text>`}).join('')
+  +`<path id="ra" d="${arc(238,102,-45,45)}"/><path id="rb" d="${arc(238,102,ANG(col(B))-45,ANG(col(B))+45)}"/><line id="trace"/><path id="hot"/>`
+  +`<text id="hub" y="-10" style="font-size:36px;font-weight:700;fill:var(--ink)"></text><text id="hub2" y="24" style="font-size:16px;fill:var(--soft)"></text>`
+  +(([x,y])=>`<g id="knob"><circle cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y}">${B.t+(B.q==='m'?'m':'')}</text></g>`)(pol(243,ANG(col(B))));
+}
+let drag=false;
+$('wheel').onpointerdown=e=>{if(e.target.closest('#knob')){e.preventDefault();drag=true;stop();$('wheel').setPointerCapture(e.pointerId)}};
+$('wheel').onpointermove=e=>{if(!drag)return;const r=$('wheel').getBoundingClientRect(),a=Math.atan2(e.clientX-r.x-r.width/2,-(e.clientY-r.y-r.height/2))*180/Math.PI,c=mod(Math.round(a/30)+col(A),12),pc=mod(c*7-(S.bq==='m'?3:0),12);
+  if(pc!==S.b&&!(pc===S.a&&S.bq===S.aq)){S.b=pc;S.pick='';change()}};
+$('wheel').onpointerup=$('wheel').onpointercancel=e=>{if(drag){drag=false;$('wheel').dataset.d=1;setTimeout(()=>delete $('wheel').dataset.d,50)}};
+$('wheel').onclick=e=>{const p=e.target.closest('path[data-c]');if(p&&!$('wheel').dataset.d){stop(true);step=-1;play(WD[p.dataset.c].c)}};
+
+/* ---------- words ---------- */
+const list=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
+const art=n=>/^[AEF]/.test(n)?'an':'a';
+function words(j,i){
+  const c=j.c,a=A.name,b=B.name,out=[...new Set(c.notes.filter(n=>!inKey(n,A)))],prev=J[i-1]?.c;
+  const news=out.length?`${list(out)} ${out.length>1?"aren't":"isn't"} in ${a}.`:'';
+  const pull=(v,k)=>{const h=at(k,0,k.q);return`${v.notes[1]} rises to ${h.notes[0]} and ${v.notes[3]} falls to ${h.notes[1]}`};
+  switch(j.why){
+    case'home0':return`${c.name} is home. We start in ${a}.`;
+    case'homeagain':return`Now ${a} is settled, and ${c.name} feels like the place to stop.`;
+    case'settle':return`${c.name} steps away from home, still inside ${a}.`;
+    case'settleV':return`${c.name} pulls back to ${at(A,0,A.q).name}. The old key is taking hold.`;
+    case'pivot':if(!c.from)return`${c.name} belongs to both keys: it is ${num(c,A)} in ${a} and ${num(c,B)} in ${b}. You hear the first meaning now, and the second one a moment later.`;
+      return c.via==='a'?`${c.name} is borrowed from ${c.from.name}${c.pc===A.pc?', which has the same home note':''}. It is also ${num(c,B)} in ${b}, so it opens the door. ${news}`
+        :`${c.name} is ${num(c,A)} in ${a}. It also belongs to ${c.from.name}, which has the same home note as ${b}, so it leans that way.`;
+    case'applied':return`${c.name} is a dominant that points at ${j.to.name}. ${news||'Every note is still in the old key, but the pull has started.'}`;
+    case'six':return`The new home chord, but with ${c.notes[2]} in the bass, so it can't rest yet. It makes the dominant feel stronger. ${news}`;
+    case'pre':return`${c.name} is ${num(c,B)} in ${b}. It sets up the dominant. ${news}`;
+    case'dom':return`${c.name} is the dominant of ${b}, and it settles the matter. ${news} Next, ${pull(c,B)}.`;
+    case'land':return`${prev?.q==='7'?pull(prev,B)+'. ':''}${c.name} is the new home${S.ending==='cadence'?', and the full cadence makes it hard to doubt.':'.'}`;
+    case'jump':return S.ending==='arrive'?`${c.name}, with nothing to prepare it or back it up. Is it home, or only a chord passing by?`:`Straight to ${c.name}, with no bridge. ${news} The dominant comes next, to back it up.`;
+    case'backV':return`But ${c.name} is the dominant of ${a}, and it pulls back.`;
+    case'back':return`Home again in ${a}. ${b} was only a visit, a tonicization.`;
+  }
+}
+/* ---------- page ---------- */
+const W=[0,2,4,5,7,9,11];
+$('keys').innerHTML=[...Array(36)].map((_,j)=>{const w=W.indexOf(j%12),o=Math.floor(j/12)*7,u=100/21;return w>=0?`<i class="w" data-m="${48+j}" style="left:${(o+w)*u}%;width:${u}%"></i>`:`<i class="b" data-m="${48+j}" style="left:${(o+W.filter(x=>x<j%12).length)*u-u*.31}%;width:${u*.62}%"></i>`}).join('');
+$('keys').onpointerdown=e=>{const m=+e.target.dataset?.m;if(m){audio();strike(m,ac.currentTime+.01,1.4,.25)}};
+function show(){
+  const c=cur,j=J[step],pv=last;
+  $('hub').textContent=c.name;$('hub2').textContent=j?{old:'old key',both:'on the way',new:'new key'}[j.tag]:'';
+  document.documentElement.style.setProperty('--m',j?{old:0,both:.5,new:1}[j.tag]:.5);
+  $('hot').setAttribute('d',arc(...R[rq(c)],ANG(col(c))-15,ANG(col(c))+15));
+  const t=$('trace');if(pv&&col(pv)!==col(c)){const p=pol(92,ANG(col(pv))),q=pol(92,ANG(col(c)));['x1','y1','x2','y2'].forEach((k,i)=>t.setAttribute(k,[...p,...q][i]));t.style.display='';t.style.opacity=.28}else t.style.display='none';
+  document.querySelectorAll('#strip button').forEach((b,i)=>b.classList.toggle('on',i===step));
+  $('say').textContent=j?words(j,step):`${c.name}: ${c.notes.join(' ')}. In ${A.name} it is ${num(c,A)}, in ${B.name} it is ${num(c,B)}.`;
+  const lit={[48+(c.bass??c.pc)]:c.bass===undefined?c.root:c.notes[2]};vs.forEach(v=>lit[v.m]=v.n);
+  document.querySelectorAll('#keys i').forEach(k=>{const n=lit[k.dataset.m];k.className=k.className[0]+(n?inKey(n,A)?' lit':' giv':'');k.textContent=n||''});
+}
+const EX=[['Up a fifth',7,'M','common','dominant'],['Borrowed bridge, up a third',3,'M','borrowed','dominant'],['To the relative minor',9,'m','common','dominant'],['Lift by a half step',1,'M','direct','dominant'],['Lift by a whole step',2,'M','direct','dominant'],['Bright jump, up a major third',4,'M','direct','dominant']];
+const seg=(id,cur,o,dis={})=>$(id).innerHTML=o.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===cur}"${dis[v]?' disabled':''}>${l}</button>`).join('');
+function render(){
+  paint();
+  const opts=(near)=>['M','m'].map(q=>[0,1,2,3,4,5,6,7,8,9,10,11].map(p=>`<option value="${p}${q}">${key(p,q,near).name}</option>`).join('')).join('');
+  $('ka').innerHTML=opts();$('ka').value=S.a+S.aq;$('kb').innerHTML=opts(A.s);$('kb').value=S.b+S.bq;$('kb').querySelector(`[value="${S.a+S.aq}"]`).disabled=true;
+  const cn=pool.common,rel=A.s===B.s||mod(A.s-B.s,12)===0, use=l=>l.some(c=>c.r<99);
+  $('count').textContent=rel?'Both keys use the same seven chords. Only home changes.':cn.length?`${A.name} and ${B.name} share ${cn.length} chords: ${list(cn.map(c=>c.name))}.`:`${A.name} and ${B.name} share no chords, so the outlines don't meet.`;
+  seg('method',way,OPT.method,{common:!use(cn),borrowed:!use(pool.borrowed)});seg('ending',S.ending,OPT.ending);seg('after',S.after,OPT.after);
+  $('mnote').textContent=S.ending==='arrive'?'"Just arrive" skips the bridge, so every way sounds the same here.':way!==S.method?`${S.method==='common'?'No chord belongs to both keys':'No useful chord to borrow here'}, so this uses ${way==='borrowed'?'a borrowed one':way==='common'?'a shared one':'altered notes'}.`:!use(cn)&&!use(pool.borrowed)?'These keys are so far apart that there is no chord to share or borrow.':way==='common'||way==='borrowed'?'Choose which chord makes the bridge:':way==='chromatic'?'A chain of dominants, each pointing at the next.':'No bridge at all.';
+  $('pivots').innerHTML=(S.ending==='arrive'?[]:pool[way]||[]).map(c=>`<button class="${way==='common'?'both':c.via==='a'?'new':'old'}${pivot&&c.name===pivot.name?' pick':''}" data-n="${c.name}"${c.r===99?' disabled':''}><b>${c.name}</b><small>${c.r===99?(c.pc===B.pc?'the destination':'already its dominant'):num(c,B)+' in '+B.t+(B.q==='m'?'m':'')}</small></button>`).join('');
+  $('ex').innerHTML=EX.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('');
+  $('jt').textContent=`${A.name} to ${B.name}`+(S.after==='back'?', and back':'');
+  $('strip').innerHTML=J.map((j,i)=>`<button class="${j.tag}" data-i="${i}"><b>${j.c.name}</b><dl><dt>in ${A.t+(A.q==='m'?'m':'')}</dt><dd>${j.why==='six'?num({...j.c,q:B.q},A):num(j.c,A)}</dd><dt>in ${B.t+(B.q==='m'?'m':'')}</dt><dd>${num(j.c,B)}${j.why==='six'?', 5th in bass':''}</dd></dl>${j.c.notes.map(n=>`<span${inKey(n,A)?'':' class="x"'}>${n}</span>`).join('')}</button>`).join('');
+  $('ho').innerHTML=`${at(A,0,A.q).name}<small>Play the old home</small>`;$('hn').innerHTML=`${at(B,0,B.q).name}<small>Play the new home</small>`;
+  $('sound').value=S.sound;$('vol').value=S.vol;$('len').value=S.len;$('lenv').textContent=(+S.len).toFixed(1)+' s';$('settle').checked=S.settle;
+}
+// redraw after any choice, resting on the step where the bridge happens
+function change(){save();setup();step=Math.min(J.findIndex(j=>j.why==='home0'||j.why==='homeagain')+(S.settle?4:1),J.length-1);
+  let v=null,p=null;J.slice(0,step+1).forEach(j=>{v=lead(j.c,v,p);last=p;p=j.c});vs=v;cur=p;render();show()}
+/* ---------- events ---------- */
+const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset,b)};
+for(const k of['method','ending','after'])on(k,b=>{stop();S[k]=b.v;S.pick='';change();$(k).querySelector(`[data-v="${b.v}"]`)?.focus();start()});
+on('pivots',b=>{stop();S.pick=b.n;change();start()});
+on('ex',b=>{const x=EX[+b.i];stop();S.aq='M';S.b=mod(S.a+x[1],12);S.bq=x[2];S.method=x[3];S.ending=x[4];S.after='stay';S.pick='';change();$('ex').children[+b.i].focus();start()});
+on('strip',b=>{stop(true);step=+b.i;play(J[step].c)});
+$('ka').onchange=e=>{stop();S.a=parseInt(e.target.value);S.aq=e.target.value.slice(-1);S.pick='';change()};
+$('kb').onchange=e=>{stop();S.b=parseInt(e.target.value);S.bq=e.target.value.slice(-1);S.pick='';change()};
+$('swap').onclick=()=>{stop();[S.a,S.b,S.aq,S.bq]=[S.b,S.a,S.bq,S.aq];S.pick='';change()};
+$('settle').onchange=e=>{stop();S.settle=e.target.checked;change()};
+const toggle=()=>job?stop():start();$('play').onclick=toggle;
+const old=()=>{stop(true);step=J.findIndex(j=>j.why==='home0');play(at(A,0,A.q),0,3)},nu=()=>{stop(true);step=-1;play(at(B,0,B.q),0,3);document.documentElement.style.setProperty('--m',1)};
+$('ho').onclick=old;$('hn').onclick=nu;
+$('sound').onchange=e=>{S.sound=e.target.value;save();if(ac)hush(ac.currentTime);if(!job)play(cur)};
+$('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};
+$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save()};
+const shift=d=>{stop();S.b=mod(S.b+7*d,12);if(S.b===S.a&&S.bq===S.aq)S.b=mod(S.b+7*d,12);S.pick='';change()};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k==='p')toggle();else if(k==='o')old();else if(k==='n')nu();
+  else if(k==='arrowright'){e.preventDefault();shift(1)}else if(k==='arrowleft'){e.preventDefault();shift(-1)}
+});
+change();
+}
+</script>
+</body>
+</html>

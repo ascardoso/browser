@@ -4,7 +4,7 @@ Hear chords a third apart that belong to different keys, and see which note stay
 
 **[Open it online](https://ascardoso.github.io/browser/ChromaticMediants/ChromaticMediants.html)**
 
-It follows on from the [Circle of Fifths](../CircleOfFifths/), which covers the chords that do belong together.
+It follows on from the [Circle of Fifths](../CircleOfFifths/), which covers the chords that do belong together. [Modulation](../Modulation/) shows how to make a real change of key.
 
 ## The wheel and its shapes
 

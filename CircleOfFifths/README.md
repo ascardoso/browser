@@ -30,7 +30,7 @@ Switch between triads, 7ths, 9ths, 11ths and 13ths. The page shows every other n
 
 Seven presets for major and seven for minor, or build your own by playing a chord and pressing **Add**. They are stored as scale degrees, so you can change key while one plays. Tempo and loop are adjustable.
 
-To compose in more depth or export MIDI, use [Chord Lab](../ChordLab/). For chords from outside the key, see [Chromatic Mediants](../ChromaticMediants/).
+To compose in more depth or export MIDI, use [Chord Lab](../ChordLab/). For chords from outside the key, see [Chromatic Mediants](../ChromaticMediants/). To move from one key to another, see [Modulation](../Modulation/).
 
 ## Why some chords want to move
 
