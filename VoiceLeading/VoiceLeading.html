@@ -24,7 +24,7 @@ p{margin:0;max-width:66ch}a{color:inherit}.small{font-size:15px;color:var(--soft
 button,select{font:inherit;color:inherit;border:0;background:var(--btn);min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
 option{background:var(--panel);color:var(--ink)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-button[aria-pressed=true],#play{background:var(--ink)!important;color:var(--panel)}
+button[aria-pressed=true],#play,#tplay{background:var(--ink)!important;color:var(--panel)}
 button:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.seg{display:flex;flex-wrap:wrap;gap:3px}
 .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px clamp(20px,4vw,60px);align-items:end}
@@ -44,7 +44,13 @@ button:disabled{opacity:.45;cursor:default}
 #rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(20px,3vw,44px);margin-top:18px}
 #rules strong{display:block;font-size:26px;line-height:1.15;margin-bottom:4px}#rules .bad strong{color:var(--bad)}
 label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=range]{width:120px;height:44px}input{accent-color:var(--ink)}
-#play{min-width:110px;font-weight:600}
+#play,#tplay{min-width:110px;font-weight:600}
+#tbox{overflow-x:auto;margin-top:18px;border-radius:8px;background:var(--bg)}
+#trek{display:block;user-select:none;-webkit-user-select:none}
+#trek text{text-anchor:middle;dominant-baseline:central;pointer-events:none;font-weight:600;fill:var(--ink)}#trek .d text{fill:var(--on);font-size:13px}
+#trek path{fill:none;stroke-linecap:round;stroke-linejoin:round}#trek .later{opacity:.28}#trek .mute{opacity:.15}
+#trek .col{fill:light-dark(#ffffff8c,#fbf3da1c)}#trek .hit{fill:transparent;cursor:pointer}
+#tsay{font-size:20px;line-height:1.4;min-height:2.8em;margin-top:12px;max-width:none}
 @media(max-width:1000px){#rules{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#rules{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.head,.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){#moves div{grid-template-columns:5.6em 4.2em minmax(0,1fr);font-size:16px}#bars div{grid-template-columns:5.8em minmax(0,1fr)}}
@@ -77,10 +83,19 @@ label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=
     <label>Volume <input type="range" id="vol" min="0" max="100"></label>
     <label>Each chord lasts <input type="range" id="len" min="1" max="4" step="0.2"> <span id="lenv"></span></label></div>
   <div class="row" style="margin-top:8px"><select id="ar" aria-label="Root of the chord to add"></select><select id="aq" aria-label="Kind of chord to add"><option value="M">major</option><option value="m">minor</option><option value="7">7th</option><option value="m7">minor 7th</option></select><button id="add">Add chord</button><button id="undo">Remove last</button></div>
-  <p class="small" style="margin-top:12px">Keyboard: P plays or stops, 1 to 4 pick a voice from the lowest up, 0 brings everyone back.</p>
+  <p class="small" style="margin-top:12px">Keyboard: P plays or stops, 1 to 4 pick a voice from the lowest up, 0 brings everyone back, A goes around all 24 chords.</p>
 </section>
 
 <section class="band panel">
+  <h2>Around all 24 chords</h2>
+  <p>Every major and minor chord, in an order where two voices always hold and only one moves. Follow any line: it rests, takes one small step up, and rests again. When all three get home, each has climbed exactly an octave.</p>
+  <div id="tbox"><svg id="trek" role="img" aria-label="Three voices climbing step by step through all 24 major and minor chords"></svg></div>
+  <p id="tsay" aria-live="polite"></p>
+  <div class="row" style="gap:10px 18px"><button id="tplay">Play around all 24</button><div class="seg" id="tsolo" role="group" aria-label="Which voice to hear on the way round"></div></div>
+  <p class="small" id="tinfo" style="margin-top:10px"></p>
+</section>
+
+<section class="band">
   <h2>Four principles, checked as you drag</h2>
   <div id="rules"></div>
   <div class="two" style="margin-top:32px">
@@ -216,12 +231,53 @@ function sound(ms,t,len){ // ms holds one note per voice, or null for a silent o
 }
 const heard=k=>S.v[k].map((m,i)=>S.solo<0||S.solo===i?m:null);
 let timer=0,job=null,now=-1;
-function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);job=null;now=-1;$('play').textContent='Play';draw()}
+function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);job=null;now=-1;$('play').textContent='Play';endTrek(quiet);draw()}
 function start(){stop();audio();hush(ac.currentTime);job={i:-1,due:ac.currentTime+.1};$('play').textContent='Stop';tick()}
 function tick(){const j=job;if(!j)return;if(j.i+1>=S.v.length)return stop(true);
   now=++j.i;j.due=Math.max(j.due,ac.currentTime+.02);const last=now===S.v.length-1;sound(heard(now),j.due,S.len*(last?1.5:1));j.due+=S.len*(last?1.5:1);
   if(now)S.sel=now;draw();moves();timer=setTimeout(tick,Math.max(0,(j.due-ac.currentTime-.06)*1000))}
-function hear(k){if(!job)sound(heard(k),0,1.6)}
+function hear(k){if(!job&&!trek.on)sound(heard(k),0,1.6)}
+
+/* ---------- around all 24 chords: a separate view, so the chords you chose are left alone ---------- */
+const trek={on:false,i:0,due:0,timer:0,solo:-1,cs:[],v:[],x:null};
+function plotTrek(){ // C, Am, F, Dm ... each chord shares two notes with the next, and the third voice steps up to the new one
+  trek.cs=[...Array(25)].map((_,n)=>{const p=mod(S.key+5*(n>>1)+(n%2?9:0),12);return n%2?make(p===3?'D♯':MI[p],'m'):make(HOME[p],'M')}); // the same names as on the circle of fifths
+  const a=53+mod(S.key-53,12);trek.v=[[a,a+4,a+7]];
+  for(let k=1;k<25;k++){const has=m=>IV[trek.cs[k].q].includes(mod(m-trek.cs[k].pc,12));trek.v.push(trek.v[k-1].map(m=>has(m)?m:has(m+1)?m+1:m+2))}
+}
+function drawTrek(){
+  const box=$('tbox').clientWidth||1000,W=Math.max(box,1080),H=400,V=trek.v,lo=V[0][0]-2,hi=V[24][2]+2,cw=(W-36)/25,x=k=>28+cw*(k+.5),y=m=>46+(H-62)*(1-(m-lo)/(hi-lo)),h=cw*.3,now=trek.i,col=i=>`var(--v${i+1})`;
+  const svg=$('trek');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.width=W+'px';svg.style.height=H+'px';trek.x=k=>x(k)-box/2;
+  let s=`<defs><clipPath id="done"><rect x="0" y="0" width="${trek.on?x(now)+cw/2:W}" height="${H}"/></clipPath></defs><rect class="col" x="${x(now)-cw/2}" y="0" width="${cw}" height="${H}"/>`;
+  for(let m=lo;m<=hi;m++)if([0,2,4,5,7,9,11].includes(mod(m,12)))s+=`<line x1="0" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="var(--grid)" stroke-width="${mod(m,12)?1:2.5}"/>`+(mod(m,12)?'':`<text x="14" y="${y(m)}" style="font-size:13px;fill:var(--soft)">C${m/12-1}</text>`);
+  let lines='';
+  for(let i=0;i<3;i++){let d=`M${x(0)-h} ${y(V[0][i])}L${x(0)+h} ${y(V[0][i])}`,hold='';
+    for(let k=1;k<25;k++){const a=y(V[k-1][i]),b=y(V[k][i]),p=x(k-1)+h,q=x(k)-h;d+=`C${(p+q)/2} ${a} ${(p+q)/2} ${b} ${q} ${b}L${x(k)+h} ${b}`;if(a===b)hold+=`M${x(k-1)} ${b}H${x(k)}`}
+    lines+=`<g class="${trek.solo>=0&&trek.solo!==i?'mute':''}" stroke="${col(i)}"><path d="${d}" stroke-width="5"/><path d="${hold}" stroke-width="10"/></g>`}
+  s+=(trek.on?`<g class="later">${lines}</g>`:'')+`<g clip-path="url(#done)">${lines}</g>`;
+  // a note is named where a voice arrives, and all three are named on the chord you are hearing
+  V.forEach((v,k)=>v.forEach((m,i)=>{if(k&&k!==now&&V[k-1][i]===m)return;s+=`<g class="d${trek.solo>=0&&trek.solo!==i?' mute':trek.on&&k>now?' later':''}"><circle cx="${x(k)}" cy="${y(m)}" r="${k===now?15:12.5}" fill="${col(i)}"/><text x="${x(k)}" y="${y(m)}">${nameOf(trek.cs[k],m)}</text></g>`}));
+  trek.cs.forEach((c,k)=>s+=`<text x="${x(k)}" y="22" style="font-size:${k===now?19:15}px;font-weight:${k===now?700:500}">${c.name}</text><rect class="hit" data-k="${k}" x="${x(k)-cw/2}" y="0" width="${cw}" height="${H}"/>`);
+  svg.innerHTML=s;
+}
+function trekWords(){
+  const k=trek.i,V=trek.v,c=trek.cs,secs=Math.round(26*S.len/5)*5;
+  $('tinfo').textContent=`${c[0].name}, ${c[1].name}, ${c[2].name}, ${c[3].name} and on, back to ${c[24].name}. About ${secs} seconds. Uses the key, sound and speed chosen above. Click a chord to hear it.`;
+  if(!k){$('tsay').textContent=`${c[0].name} is where we start.`;return}
+  const i=V[k].findIndex((m,j)=>m!==V[k-1][j]),a=V[k-1][i],b=V[k][i];
+  $('tsay').textContent=`${c[k-1].name} to ${c[k].name}: voice ${i+1} goes ${say(b-a)}, ${nameOf(c[k-1],a)} to ${nameOf(c[k],b)}. The other two hold.${k===24?' Home again, and every voice is an octave higher.':''}`;
+}
+const trekHeard=()=>trek.v[trek.i].map((m,i)=>trek.solo<0||trek.solo===i?m:null);
+function showTrek(){drawTrek();trekWords()}
+function follow(){const b=$('tbox');if(b.scrollWidth>b.clientWidth)b.scrollTo({left:trek.x(trek.i),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function endTrek(quiet){if(!trek.on)return;clearTimeout(trek.timer);trek.on=false;if(!quiet&&ac)hush(ac.currentTime);$('tplay').textContent='Play around all 24';showTrek()}
+function startTrek(){stop();audio();hush(ac.currentTime);trek.on=true;trek.i=-1;trek.due=ac.currentTime+.1;$('tplay').textContent='Stop';trekTick()}
+function trekTick(){
+  if(!trek.on)return;if(trek.i>=24)return endTrek(true);
+  trek.i++;trek.due=Math.max(trek.due,ac.currentTime+.02);const len=S.len*(trek.i===24?2:1);sound(trekHeard(),trek.due,len);trek.due+=len;
+  showTrek();follow();trek.timer=setTimeout(trekTick,Math.max(0,(trek.due-ac.currentTime-.06)*1000));
+}
+function trekSolo(){seg('tsolo',trek.solo,[[-1,'Everyone'],[0,'Voice 1 alone'],[1,'Voice 2 alone'],[2,'Voice 3 alone']])}
 
 /* ---------- the score ---------- */
 let drag=null,geo={};
@@ -282,6 +338,7 @@ function render(){
   $('key').innerHTML=HOME.map((k,i)=>`<option value="${i}">${k} major</option>`).join('');$('key').value=S.key;const ar=$('ar').value||'5';
   $('ar').innerHTML=HOME.map((_,o)=>`<option value="${o}">${at([o,'M']).name}</option>`).join('');$('ar').value=ar;$('add').disabled=S.seq.length>=8;$('undo').disabled=S.seq.length<2;
   $('sound').value=S.sound;$('vol').value=S.vol;$('len').value=S.len;$('lenv').textContent=(+S.len).toFixed(1)+' s';
+  plotTrek();trekSolo();showTrek();
 }
 /* ---------- events ---------- */
 const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset)};
@@ -291,14 +348,18 @@ on('solo',b=>{S.solo=+b.v;save();const was=!!job;render();$('solo').querySelecto
 on('count',b=>{stop();S.n=+b.v;S.solo=-1;redo()});
 on('ex',b=>{const x=EX[+b.i];stop();S.way='smooth';S.n=x[1];S.seq=x[2];S.solo=-1;S.sel=x[2].length===4&&+b.i===2?2:1;redo();$('ex').children[+b.i].focus();start()});
 $('play').onclick=()=>job?stop():start();
+$('tplay').onclick=()=>trek.on?stop():startTrek();
+on('tsolo',b=>{trek.solo=+b.v;trekSolo();$('tsolo').querySelector(`[data-v="${b.v}"]`).focus();drawTrek();if(!trek.on)startTrek()});
+$('trek').onclick=e=>{const h=e.target.closest('.hit');if(h){stop();trek.i=+h.dataset.k;showTrek();sound(trekHeard(),0,1.6)}};
 $('key').onchange=e=>{stop();S.key=+e.target.value;redo()};
 $('add').onclick=()=>{stop();S.seq=[...S.seq,[+$('ar').value,$('aq').value]];S.sel=S.seq.length-1;redo();hear(S.seq.length-1)};
 $('undo').onclick=()=>{stop();S.seq=S.seq.slice(0,-1);S.sel=S.seq.length-1;redo()};
 $('sound').onchange=e=>{S.sound=e.target.value;save();if(ac)hush(ac.currentTime);hear(S.sel)};
-$('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save()};
+$('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save();trekWords()};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
-  if(e.key.toLowerCase()==='p')job?stop():start();else if(/^[0-4]$/.test(e.key)&&+e.key<=S.n){S.solo=e.key-1;save();render();if(!job)start()}});
+  if(e.key.toLowerCase()==='p')job||trek.on?stop():start();else if(e.key.toLowerCase()==='a')$('tplay').click();else if(/^[0-4]$/.test(e.key)&&+e.key<=S.n){S.solo=e.key-1;save();render();if(!job)start()}});
 new ResizeObserver(()=>{if(!drag&&$('score').clientWidth!==geo.w){geo.w=$('score').clientWidth;const w=geo.w;draw();geo.w=w}}).observe($('score'));
+let boxW=0;new ResizeObserver(()=>{const w=$('tbox').clientWidth;if(w!==boxW){boxW=w;drawTrek()}}).observe($('tbox'));
 render();
 }
 </script>
