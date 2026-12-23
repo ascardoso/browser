@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Circle of fifths chords</title>
+<meta name="claude:search" content="An interactive circle of fifths, or fourths, that plays the chords of every major and minor key. Turn the wheel to a key, click its chords to hear them, extend them to 7ths, 9ths, 11ths and 13ths, compare natural and harmonic minor, run common progressions, and hear why chords resolve. Bold red, blue and yellow wheel with a piano keyboard. Music theory explainer, chord player, harmony trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd8da,#24131a);--panel:light-dark(#fff3f2,#371f28);--seg:light-dark(#ffeceb,#3d2430);--rim:light-dark(#f7b9be,#54313e);
+--ink:light-dark(#22101a,#ffeceb);--soft:light-dark(#6b4350,#d9aeb6);--line:light-dark(#e79aa3,#6b4350);
+--home:light-dark(#1f45c9,#3b62e8);--away:#ffbf1f;--pull:light-dark(#d02d18,#d8371f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,Futura,"Century Gothic","Lucida Grande","Arial Unicode MS",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.panel{background:var(--panel)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;font-weight:700}
+p{margin:0;max-width:66ch}
+button,select{font:inherit;color:inherit;border:0;background:var(--seg);min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
+.panel button,.panel select{background:var(--bg)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+svg{display:block;width:100%;max-width:620px;margin:auto;user-select:none;-webkit-user-select:none}
+svg path{cursor:pointer;stroke:var(--bg);stroke-width:2.5}
+svg path:hover{filter:brightness(1.08)}
+svg text{text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink);font-weight:500}
+svg .out{opacity:.62}
+[hidden]{display:none!important}
+.home{--f:var(--home);--t:#fff}.away{--f:var(--away);--t:#22101a}.pull{--f:var(--pull);--t:#fff}
+#hot{fill:none;stroke:var(--ink);stroke-width:7;pointer-events:none;stroke-linejoin:round}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px}
+.seg button{border-radius:0;padding:8px 12px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[type=checkbox]{width:22px;height:22px}
+#pads{display:grid;gap:4px;margin:14px 0}
+#pads button{display:grid;grid-template-columns:3em minmax(0,1.15fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;text-align:left;background:var(--f);color:var(--t);min-height:48px;padding:6px 14px}
+#pads b{font-size:20px;line-height:1.15;font-weight:600}
+#pads small,#seq small{font-size:14px;font-weight:500}
+#pads .on{box-shadow:0 0 0 4px var(--ink)}
+.small{font-size:15px;color:var(--soft)}
+#now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px clamp(20px,3vw,48px);align-items:end}
+#name{font-size:clamp(34px,5vw,56px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+#ladder{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;text-align:center;margin-top:10px}
+#ladder div{padding:6px 0;font-size:clamp(13px,1.6vw,18px);line-height:1.3;color:var(--soft)}
+#ladder .in{background:var(--ink);color:var(--panel);font-weight:600;border-radius:4px}
+#ladder .drop{outline:2px dashed var(--soft);outline-offset:-2px;border-radius:4px}
+#ladder small{display:block;font-size:13px;font-weight:400}
+#keys{position:relative;height:clamp(110px,15vw,170px);margin-top:22px;background:#22101a;border-top:7px solid var(--pull);border-radius:0 0 6px 6px;overflow:hidden;touch-action:manipulation}
+#keys i{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:clamp(13px,1.5vw,17px);font-weight:600;padding-bottom:6px;cursor:pointer;white-space:nowrap}
+#keys .w{height:100%;background:#fffaf3;border-right:1px solid #22101a;color:#fff}
+#keys .b{height:62%;background:#22101a;z-index:1;border-radius:0 0 3px 3px;color:#fff}
+#keys .lit{background:var(--f);color:var(--t);box-shadow:inset 0 0 0 1px #22101a}
+#seq{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;min-height:76px}
+#seq button{background:var(--f);color:var(--t);padding:8px 16px;min-width:84px;line-height:1.2}
+#seq b{display:block;font-size:22px;font-weight:600}#seq .on{box-shadow:0 0 0 4px var(--ink)}
+#presets{margin-top:14px}
+#play{background:var(--ink);color:var(--bg);font-weight:600;min-width:110px}
+#pulls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px clamp(20px,3vw,48px);margin-top:22px}
+#pulls h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+#pulls .pair{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
+#pulls .pair button{min-height:78px;background:var(--f);color:var(--t);font-size:24px;font-weight:600;border-radius:0;line-height:1.15}
+#pulls .pair small{display:block;font-size:15px;font-weight:400}
+.panel #seq button,.panel #play{background:var(--f,var(--ink))}
+@media(max-width:860px){.top,#now{grid-template-columns:minmax(0,1fr)}svg{max-width:540px}}
+@media(max-width:480px){#pads button{padding:6px 10px;grid-template-columns:2.2em minmax(0,1.2fr) minmax(0,1.2fr) auto;font-size:15px}.seg button{padding:8px 9px}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="top">
+  <div><svg id="wheel" viewBox="-250 -250 500 500" role="img" aria-label="Circle of fifths. The chosen key sits at the top with its chords coloured."></svg>
+    <div class="row" style="justify-content:center;margin-top:14px"><div class="seg" id="dir" role="group" aria-label="Direction of the wheel"></div><button id="tour">Play around the wheel</button></div>
+    <p class="small" id="dirw" style="text-align:center;margin:6px auto 0"></p></div>
+  <div>
+    <h1>Hear the chords in every key</h1>
+    <p>Click any chord to play it. Click the outer rim to turn the wheel: the coloured shape stays put, because every key of the same kind has the same pattern.</p>
+    <div class="row" style="margin-top:14px"><div class="seg" id="mode" role="group" aria-label="Major or minor"></div><div class="seg" id="harm" role="group" aria-label="Kind of minor"></div></div>
+    <div class="row" style="margin-top:14px">
+      <button id="down" aria-label="Turn to the key a fifth down"></button>
+      <select id="key" aria-label="Key"></select>
+      <button id="up" aria-label="Turn to the key a fifth up"></button>
+      <span class="small" id="sig"></span>
+    </div>
+    <p class="small" id="why" style="margin-top:8px"></p>
+    <div id="pads"></div>
+    <div class="seg" id="ext" role="group" aria-label="Chord size"></div>
+  </div>
+</div>
+</section>
+
+<section class="band panel">
+<div id="now">
+  <div><div id="name" aria-live="polite"></div><p id="about"></p>
+    <div class="row" id="next" style="margin-top:10px"></div></div>
+  <div><p class="small" id="how"></p><div id="ladder"></div></div>
+</div>
+<div id="keys" aria-hidden="true"></div>
+<div class="row" style="margin-top:14px;gap:8px 20px">
+  <div class="seg" id="voice" role="group" aria-label="Voicing"></div>
+  <div class="seg" id="style" role="group" aria-label="How notes are played"></div>
+  <select id="sound" aria-label="Sound"><option value="piano">Piano</option><option value="ep">Electric piano</option><option value="strings">Strings</option></select>
+  <label>Volume <input type="range" id="vol" min="0" max="100"></label>
+</div>
+</section>
+
+<section class="band">
+<h2>Put them in a row</h2>
+<p>Numerals describe the move, not the notes, so a progression survives a change of key. Turn the wheel while it plays.</p>
+<div class="row" id="presets"></div>
+<div id="seq"></div>
+<div class="row" style="gap:8px 16px">
+  <button id="play">Play</button>
+  <label><input type="checkbox" id="loop"> Loop</label>
+  <label>Tempo <input type="range" id="bpm" min="50" max="180"> <span id="bpmv"></span></label>
+  <button id="add"></button><button id="undo">Remove last</button><button id="clear">Clear</button>
+</div>
+<p class="small" style="margin-top:12px">Keyboard: number keys play the chords, left and right arrows turn the wheel, P plays or stops.</p>
+</section>
+
+<section class="band panel">
+<h2>Why some chords want to move</h2>
+<p>The pull comes from notes sitting a half step away from a note of the next chord. Play the first chord, wait, then let it land.</p>
+<div id="pulls"></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), mod=(a,n)=>((a%n)+n)%n;
+/* ---------- theory ---------- */
+const LET='CDEFGAB', PC=[0,2,4,5,7,9,11];
+const KEYS=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'];
+const MIN=['Am','Em','Bm','F♯m','C♯m','G♯m','D♯m','B♭m','Fm','Cm','Gm','Dm'];
+const DIM=['B','F♯','C♯','G♯','D♯','A♯','E♯','C','G','D','A','E'].map(x=>x+'°');
+const SIG=['No sharps or flats','1 sharp','2 sharps','3 sharps','4 sharps','5 sharps','6 sharps','5 flats','4 flats','3 flats','2 flats','1 flat'];
+const RIM=['0','1♯','2♯','3♯','4♯','5♯','6♯','5♭','4♭','3♭','2♭','1♭'];
+const FNW={home:'Home',away:'Away',pull:'Tension'};
+/* Chord ids are scale degrees 0-6. Minor adds 7 and 8: V and vii° built with the raised 7th (harmonic minor). */
+const MODES={
+ major:{num:['I','ii','iii','IV','V','vi','vii°'],fn:['home','away','home','away','pull','home','pull'],
+  next:[[3,4,5],[4,6],[5,3],[4,0,1],[0,5],[1,3],[0,2]],
+  about:['The home chord. Everything else is heard against it.','Steps away from home and sets up V.','A softer relative of home, usually passing through.','Away from home, open and relaxed.','The strongest pull back to I.','The relative minor: a darker home.','Restless: it is V7 without its root.'],
+  // [ring, steps clockwise by fifths] of each id
+  at:[[1,0],[2,11],[2,1],[1,11],[1,1],[2,0],[3,0]]},
+ minor:{num:['i','ii°','III','iv','v','VI','VII','V','vii°'],fn:['home','away','home','away','pull','away','pull','pull','pull'],
+  next:[[3,5,'D'],['D'],[5,3],['D',0],[0,5],[6,1,'D'],[2,0],[0,5],[0]],
+  about:['The home chord, dark and settled.','Tense and unstable. It sets up the fifth chord.','The relative major: the bright side of the same notes.','Away from home, heavier than a major IV.','Minor, so its pull home is weak. Switch to Harmonic to hear the difference.','Bright and wide, a step above the fifth chord.','Leans towards III, or steps up to home.','The raised note makes it major, and the pull back to i is strong.','Built on the raised note, a half step under home.'],
+  at:[[2,0],[3,0],[1,0],[2,11],[2,1],[1,11],[1,1],[1,4],[3,3]]}};
+const M=()=>MODES[S.mode], minor=()=>S.mode==='minor';
+const ids=()=>!minor()?[0,1,2,3,4,5,6]:S.harm?[0,1,2,3,7,5,6,8]:[0,1,2,3,4,5,6];
+const deg=d=>d===7?4:d===8?6:d, NUM=d=>M().num[d], FN=d=>M().fn[d];
+const NEXT=d=>M().next[d].map(x=>x==='D'?(S.harm?7:4):x);
+const steps=up=>minor()?[0,2,3,5,7,8,up?11:10]:[0,2,4,5,7,9,11];
+const tonic=k=>minor()?MIN[k].slice(0,-1):KEYS[k], keyName=k=>tonic(k)+' '+S.mode;
+const pcOf=n=>mod(PC[LET.indexOf(n[0])]+[...n.slice(1)].reduce((s,c)=>s+(c==='♯'?1:-1),0),12);
+// spell the note `letters` letter-names and `semis` half steps above `root`
+const spell=(root,letters,semis)=>{const l=(LET.indexOf(root[0])+letters)%7,a=mod(pcOf(root)+semis-PC[l]+6,12)-6;return LET[l]+(a<0?'♭':'♯').repeat(Math.abs(a))};
+const scale=(k,up)=>steps(up).map((s,i)=>spell(tonic(k),i,s));
+const EXT=[['Triad',3],['7th',4],['9th',5],['11th',6],['13th',7]], ROLE=['root','3rd','5th','7th','9th','11th','13th'];
+function chord(k,d,n){
+  const up=d>6, id=d, st=steps(up), sc=scale(k,up), at=i=>st[i%7]+12*Math.floor(i/7); d=deg(d);
+  const iv=[...Array(n)].map((_,j)=>at(d+2*j)-at(d)), notes=iv.map((_,j)=>sc[(d+2*j)%7]);
+  let q=iv[1]===4?'':iv[2]===6?'dim':'m';
+  if(n>3){
+    const seven=iv[3]===11?'maj':'', nat=[14,17,21]; let top=7, alt=[];
+    iv.slice(4).forEach((v,j)=>{const e=9+2*j,x=v-nat[j]; if(!x&&!alt.length)top=e; else alt.push((x<0?'♭':x>0?'♯':'')+e)});
+    q=iv[3]===9?'dim7':(iv[1]===4?'':'m')+seven+top+(iv[2]===6?'♭5':'');
+    if(alt.length)q+='('+alt.join(',')+')';
+  }
+  return {root:notes[0],name:notes[0]+q,notes,iv,d:id,fn:FN(id),k};
+}
+function outside(root,q){const iv=[[0,4,7],[0,3,7],[0,3,6]][q];
+  return {root,name:root+['','m','dim'][q],iv,notes:iv.map((v,j)=>spell(root,2*j,v)),d:-1,fn:'home',q}}
+
+/* ---------- state ---------- */
+const S={key:0,ext:3,voice:'stack',style:'block',sound:'piano',vol:70,bpm:92,loop:true,seq:[0,4,5,3],mode:'major',harm:false,dir:'fifths',seqMin:[0,5,2,6]};
+try{const o=JSON.parse(localStorage.getItem('fifths')||'{}');for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k]}catch{}
+S.key=mod(S.key|0,12); if(!MODES[S.mode])S.mode='major';
+const seq=()=>minor()?S.seqMin:S.seq, setSeq=a=>{if(minor())S.seqMin=a;else S.seq=a}, sg=()=>S.dir==='fourths'?-1:1;
+const save=()=>{try{localStorage.setItem('fifths',JSON.stringify(S))}catch{}};
+let cur=chord(S.key,0,S.ext), midi=[], step=-1, prev=[60,64,67];
+
+/* ---------- voicing ---------- */
+const KEEP={3:[0,1,2],4:[1,2,3],5:[1,2,3,4],6:[2,3,4,5],7:[1,3,4,6]};
+function voicing(c){
+  const bass=48+pcOf(c.root);
+  if(S.voice==='stack')return c.iv.map(v=>bass+v);
+  const pcs=KEEP[c.iv.length].map(j=>(bass+c.iv[j])%12).sort((a,b)=>a-b); let best,cost=1e9;
+  for(let r=0;r<pcs.length;r++){
+    const v=pcs.map((_,j)=>60+pcs[(r+j)%pcs.length]+(r+j>=pcs.length?12:0));
+    for(const s of [0,-12]){const u=v.map(x=>x+s); if(u[0]<58||u.at(-1)>83)continue;
+      const near=(a,b)=>a.reduce((t,x)=>t+Math.min(...b.map(y=>Math.abs(x-y))),0);
+      const m=near(u,prev)+near(prev,u)+Math.abs(u[0]-62)*.15; if(m<cost){cost=m;best=u}}
+  }
+  prev=best; return [bass,...best.filter(x=>x!==bass)];
+}
+
+/* ---------- sound ---------- */
+let ac,out,live=[];
+function audio(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    out=ac.createGain(); const comp=ac.createDynamicsCompressor(), rev=ac.createConvolver(), wet=ac.createGain();
+    const n=ac.sampleRate*1.8|0, buf=ac.createBuffer(2,n,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*((1-i/n)**3)}
+    rev.buffer=buf; wet.gain.value=.16; out.connect(comp); out.connect(rev); rev.connect(wet); wet.connect(comp); comp.connect(ac.destination);
+    setVol();
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const setVol=()=>{if(out)out.gain.value=((S.vol/100)**2)*.9};
+// partials: [ratio, level, decay seconds]
+const VOICES={
+  piano:{a:.004,p:[[1,.6,3.2],[2.001,.32,2],[3.004,.16,1.3],[4.01,.09,.8],[5.02,.05,.5],[7.04,.025,.25]]},
+  ep:{a:.004,p:[[1,.75,3],[2,.12,1.6],[4,.06,.7],[14,.035,.18]]},
+  strings:{a:.22,hold:1,p:[[.997,.3],[1.003,.3],[2.002,.17],[3,.1],[4.005,.05]]}};
+function note(m,t,len,lv){
+  const f=440*2**((m-69)/12), V=VOICES[S.sound]||VOICES.piano, g=ac.createGain(), end=t+len; g.gain.setValueAtTime(1,t); g.connect(out);
+  const os=V.p.filter(p=>f*p[0]<14000).map(([r,l,dec])=>{
+    const o=ac.createOscillator(),e=ac.createGain(),L=l*lv; o.frequency.value=f*r;
+    e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(L,t+V.a);
+    if(!V.hold)e.gain.setTargetAtTime(0,t+V.a,dec*(60/m)/2.2);
+    o.connect(e).connect(g); o.start(t); o.stop(end+.6); return o});
+  g.gain.setValueAtTime(1,end); g.gain.setTargetAtTime(0,end,.12);
+  live.push({g,os,end:end+.6});
+}
+function hush(t){
+  live=live.filter(v=>v.end>ac.currentTime);
+  for(const v of live){v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.06);v.os.forEach(o=>{try{o.stop(t+.5)}catch{}})}
+  live=[];
+}
+function sound(ms,t,len){
+  audio(); t=t||ac.currentTime+.02; hush(t);
+  const gap=S.style==='roll'?Math.min(.22,len/(ms.length+2)):0;
+  ms.forEach((m,i)=>note(m,t+i*gap,len-i*gap,.34/Math.sqrt(ms.length)));
+}
+function play(c,t,len=2.6,ms){cur=c;midi=ms||voicing(c);sound(midi,t,len);showNow()}
+const byDeg=d=>chord(S.key,d,S.ext);
+
+/* ---------- wheel ---------- */
+const RING=[[246,214],[212,150],[148,92],[90,46]], TR=[230,181,120,73], FS=[17,27,21,15];
+const pol=(r,a)=>{a=(a-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
+const wedge=([o,i],a)=>`M${pol(o,a-15)}A${o} ${o} 0 0 1 ${pol(o,a+15)}L${pol(i,a+15)}A${i} ${i} 0 0 0 ${pol(i,a-15)}Z`;
+const shape=()=>RING.forEach((r,q)=>KEYS.forEach((_,i)=>$(`p${q}-${i}`).setAttribute('d',wedge(r,i*30*sg()))));
+$('wheel').innerHTML='<g id="rot">'+RING.map((r,q)=>KEYS.map((_,i)=>`<path id="p${q}-${i}" data-q="${q}" data-i="${i}"/>`).join('')).join('')+'<path id="hot"/></g>'
+ +RING.map((_,q)=>KEYS.map((_,i)=>`<text id="t${q}-${i}" font-size="${FS[q]}"></text>`).join('')).join('')
+ +'<text id="hub" y="-6" style="font-size:34px;font-weight:700"></text><text id="hubm" y="20" style="font-size:17px"></text>';
+// which scale degree a wedge holds in the current key, or -1
+const degAt=(q,i)=>{const o=mod(i-S.key,12);return ids().find(d=>M().at[d][0]===q&&M().at[d][1]===o)??-1};
+let ang=-30*S.key*sg(), goal=ang, raf=0;
+function place(){
+  $('rot').setAttribute('transform',`rotate(${ang})`);
+  RING.forEach((_,q)=>KEYS.forEach((_,i)=>{const[x,y]=pol(TR[q],i*30*sg()+ang).split(' ');$(`t${q}-${i}`).setAttribute('transform',`translate(${x} ${y})`)}));
+}
+function spin(){ang+=(goal-ang)*.16;if(Math.abs(goal-ang)<.1){ang=goal;raf=0}else raf=requestAnimationFrame(spin);place()}
+function paintWheel(){
+  RING.forEach((_,q)=>KEYS.forEach((_,i)=>{
+    const p=$(`p${q}-${i}`),t=$(`t${q}-${i}`),d=degAt(q,i);
+    p.style.fill=q===0?(i===S.key?'var(--ink)':'var(--rim)'):d<0?'var(--seg)':`var(--${FN(d)})`;
+    t.style.fill=q===0&&i===S.key?'var(--bg)':d<0?'':FN(d)==='away'?'#22101a':'#fff';
+    t.setAttribute('class',q&&d<0?'out':'');
+    if(q===0)t.textContent=RIM[i];
+    else if(d<0)t.textContent=[KEYS,MIN,DIM][q-1][i];
+    else{const n=chord(S.key,d,3).name.replace('dim','°');
+      t.innerHTML=q===3?n:`<tspan x="0" dy="-.38em">${n}</tspan><tspan x="0" dy="1.35em" font-size="17">${NUM(d)}</tspan>`}
+  }));
+  $('hub').textContent=tonic(S.key);$('hubm').textContent=S.mode;
+}
+$('wheel').onclick=e=>{const p=e.target.closest('path[data-q]');if(!p)return;const q=+p.dataset.q,i=+p.dataset.i;
+  if(!q)return setKey(i,true);
+  const d=degAt(q,i); stop(); play(d<0?outside([KEYS,MIN,DIM][q-1][i].replace(/[m°]$/,''),q-1):byDeg(d))};
+
+function setKey(k,ring){
+  let dl=mod(k-S.key,12);if(dl>6)dl-=12; S.key=mod(k,12); goal-=30*dl*sg();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ang=goal;place()}else if(!raf)raf=requestAnimationFrame(spin);
+  save(); cur=byDeg(cur.d<0?0:cur.d);
+  if(ring&&!playing)play(byDeg(0)); else{midi=voicing(cur);}
+  render();
+}
+
+/* ---------- page ---------- */
+const W=[0,2,4,5,7,9,11];
+$('keys').innerHTML=[...Array(36)].map((_,j)=>{const m=48+j,w=W.indexOf(j%12),o=Math.floor(j/12)*7,u=100/21;
+  return w>=0?`<i class="w" data-m="${m}" style="left:${(o+w)*u}%;width:${u}%"></i>`:`<i class="b" data-m="${m}" style="left:${(o+W.filter(x=>x<j%12).length)*u-u*.31}%;width:${u*.62}%"></i>`}).join('');
+$('keys').onpointerdown=e=>{const m=+e.target.dataset?.m;if(m){audio();note(m,ac.currentTime+.01,1.4,.25)}};
+function showNow(){
+  const c=cur,d=c.d;
+  $('name').textContent=c.name;
+  $('about').textContent=d<0?`Not one of the chords of ${keyName(S.key)}. Compare how it sounds next to them.`:`${NUM(d)} in ${keyName(S.key)}. ${M().about[d]}`;
+  $('next').innerHTML=d<0?'':'<span class="small">Often goes to</span>'+NEXT(d).map(n=>`<button data-d="${n}">${byDeg(n).name}</button>`).join('');
+  const n=c.iv.length, played=new Set(midi.map(m=>m%12)), miss=c.notes.filter(x=>!played.has(pcOf(x)));
+  $('how').textContent=d<0?'Its three notes:':`Start on ${c.root}, take every other note of the scale`+(miss.length?`. Left out here to keep it clear: ${miss.join(', ')}`:':');
+  const sc=scale(S.key,d>6);
+  $('ladder').innerHTML=d<0?c.notes.map((x,j)=>`<div class="in">${x}<small>${j*2+1}</small></div>`).join('')
+   :[...Array(13)].map((_,j)=>{const x=sc[(deg(d)+j)%7],on=j%2===0&&j/2<n;return `<div class="${on?miss.includes(x)?'drop':'in':''}">${x}<small>${on?j+1:'&nbsp;'}</small></div>`}).join('');
+  const nm={};[...sc,...c.notes].forEach(x=>nm[pcOf(x)]=x);
+  document.querySelectorAll('#keys i').forEach(k=>{const on=midi.includes(+k.dataset.m);k.className=k.className[0]+(on?' lit '+c.fn:'');k.textContent=on?nm[k.dataset.m%12]:''});
+  document.querySelectorAll('#pads button').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));
+  document.querySelectorAll('#seq button').forEach((b,i)=>b.classList.toggle('on',i===step));
+  let hq=0,hi=0;for(let q=1;q<4;q++)for(let i=0;i<12;i++)if(d>=0?degAt(q,i)===d:q===c.q+1&&[KEYS,MIN,DIM][q-1][i].replace(/[m°]$/,'')===c.root){hq=q;hi=i}
+  $('hot').setAttribute('d',hq?wedge(RING[hq],hi*30*sg()):'');
+  $('add').textContent=d<0?'Add chord':'Add '+c.name; $('add').disabled=d<0;
+}
+const PRES={major:[['Four-chord pop',[0,4,5,3]],['Fifties',[0,5,3,4]],['Jazz ii–V–I',[1,4,0]],['Turnaround',[0,5,1,4]],['Three chords',[0,3,4,0]],['All the way round',[0,3,6,2,5,1,4,0]],['All seven in order',[0,1,2,3,4,5,6,0]]],
+ minor:[['Minor pop',[0,5,2,6]],['Andalusian cadence',[0,6,5,7]],['Jazz iiø–V–i',[1,7,0]],['Three chords, natural',[0,3,4,0]],['Three chords, harmonic',[0,3,7,0]],['Rock climb',[0,5,6,0]],['All the way round',[0,3,6,2,5,1,7,0]]]};
+const PRE=()=>PRES[S.mode];
+// voicings in half steps from the tonic, so each named move really happens in one voice; moves are scale degrees
+const PULLS={major:[
+ {t:'V7 to I, the full stop',a:4,n:4,b:0,x:[-5,-1,2,5,7],y:[-12,0,4,7],mv:[[7,1],[4,3]],s:'Two half-step moves at once, in opposite directions.'},
+ {t:'vii° to I, the same pull, lighter',a:6,n:3,b:0,x:[-13,-1,2,5],y:[-12,0,4,7],mv:[[7,1],[4,3]],s:'The same two notes, without V underneath.'},
+ {t:'ii7 to V7, the wind-up',a:1,n:4,b:4,bn:4,x:[-10,0,5,9],y:[-5,-1,5,7],mv:[[1,7],[6,5]],s:'It lands on a chord that still has to move.'},
+ {t:'IV to I, the amen',a:3,n:3,b:0,x:[-7,0,5,9],y:[-12,0,4,7],mv:[[4,3],[6,5]],s:'The home note is in both chords, so it settles gently.'},
+ {t:'V to vi, the surprise',a:4,n:3,b:5,x:[-5,-1,2,7],y:[-3,0,4],mv:[[7,1],[2,1]],s:'The leading note resolves, but the bass goes somewhere else.'}],
+minor:[
+ {t:'v to i, the weak pull',a:4,n:3,b:0,x:[-5,-2,2,7],y:[-12,0,3,7],mv:[[7,1],[2,3]],s:'The note under home is a whole step away, so it drifts more than it pulls.'},
+ {t:'V7 to i, the pull restored',a:7,n:4,b:0,x:[-5,-1,2,5,7],y:[-12,0,3,7],mv:[[7,1],[4,3]],s:'One raised note turns v into V, and home is a half step away again.'},
+ {t:'vii°7 to i, the tightest',a:8,n:4,b:0,x:[-13,-1,2,5,8],y:[-12,0,3,7],mv:[[7,1],[2,3],[6,5]],s:'Three half steps at once.'},
+ {t:'iiø7 to V7, the wind-up',a:1,n:4,b:7,bn:4,x:[-10,0,5,8],y:[-5,-1,5,7],mv:[[1,7],[6,5]],s:'Two half steps down, onto a chord that still has to move.'},
+ {t:'iv to i, the dark amen',a:3,n:3,b:0,x:[-7,0,5,8],y:[-12,0,3,7],mv:[[4,3],[6,5]],s:'The home note is in both chords, so it settles gently.'},
+ {t:'V to VI, the surprise',a:7,n:3,b:5,x:[-5,-1,2,7],y:[-4,0,3],mv:[[7,1],[2,3]],s:'It resolves upstairs, while the bass steps up instead of home.'}]};
+const PULL=()=>PULLS[S.mode];
+const ton=()=>61+mod(pcOf(tonic(S.key))-1,12);
+function move([a,b],up){const sc=scale(S.key,up);let d=mod(pcOf(sc[b-1])-pcOf(sc[a-1]),12);if(d>6)d-=12;return `${sc[a-1]} ${d>0?'rises':'falls'} a ${Math.abs(d)===1?'half':'whole'} step to ${sc[b-1]}`}
+const alt=n=>n.replace(/\(.*\)/,x=>`<wbr><small>${x.replaceAll(',',',<wbr>')}</small>`);
+function render(){
+  const k=S.key; paintWheel();
+  const seg=(id,cur,o)=>$(id).innerHTML=o.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('');
+  seg('mode',S.mode,[['major','Major'],['minor','Minor']]); seg('harm',S.harm?'h':'n',[['n','Natural'],['h','Harmonic']]); $('harm').hidden=!minor();
+  seg('dir',S.dir,[['fifths','Fifths'],['fourths','Fourths']]);
+  const g=sg(), sm=minor()?'m':'', sc=scale(k), nb=x=>tonic(mod(x,12))+sm;
+  $('dirw').textContent=`Clockwise, each step goes up a ${g>0?'fifth':'fourth'}: ${[0,1,2,3].map(x=>nb(k+x*g)).join(', ')}.`;
+  $('why').textContent=!minor()?`${MIN[k].slice(0,-1)} minor uses these same seven chords, with ${MIN[k]} as home.`
+   :S.harm?`Raising ${sc[6]} to ${scale(k,1)[6]} turns ${chord(k,4,3).name} into ${chord(k,7,3).name}, across the wheel, and brings back the pull home. The other natural chords stay in use beside it.`
+   :`The same seven chords as ${KEYS[k]} major, but ${MIN[k]} is home.`;
+  $('key').innerHTML=KEYS.map((_,i)=>`<option value="${i}">${keyName(i)}${i===6?minor()?' (= E♭)':' (= G♭)':''}</option>`).join('');
+  $('key').value=k; $('down').textContent='← '+nb(k-g); $('up').textContent=nb(k+g)+' →';
+  $('down').setAttribute('aria-label','Turn to '+keyName(mod(k-g,12))); $('up').setAttribute('aria-label','Turn to '+keyName(mod(k+g,12)));
+  $('presets').innerHTML=PRE().map((p,i)=>`<button data-p="${i}" aria-pressed="${p[1].join()===seq().join()}">${p[0]}</button>`).join(''); $('sig').textContent=SIG[k];
+  $('pads').innerHTML=ids().map(d=>{const n=NUM(d),c=byDeg(d);return `<button class="${FN(d)}" data-d="${d}"><span>${n}</span><b>${alt(c.name)}</b><span>${chord(k,d,3).notes.join(' ')}</span><span>${FNW[FN(d)]}</span></button>`}).join('');
+  $('ext').innerHTML=EXT.map(([l,n])=>`<button data-n="${n}" aria-pressed="${S.ext===n}">${l}</button>`).join('');
+  $('voice').innerHTML=[['stack','Stacked'],['smooth','Smooth']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.voice===v}">${l}</button>`).join('');
+  $('style').innerHTML=[['block','Together'],['roll','Note by note']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${S.style===v}">${l}</button>`).join('');
+  $('seq').innerHTML=seq().map((d,i)=>`<button class="${FN(d)}" data-i="${i}"><b>${alt(byDeg(d).name)}</b>${NUM(d)}</button>`).join('')||'<p class="small">Empty. Play a chord above, then press Add.</p>';
+  $('pulls').innerHTML=PULL().map((p,i)=>`<div><h3>${p.t}</h3><div class="pair"><button class="${FN(p.a)}" data-i="${i}" data-s="x">${chord(k,p.a,p.n).name}<small>Play</small></button><button class="${FN(p.b)}" data-i="${i}" data-s="y">${chord(k,p.b,p.bn||3).name}<small>Let it land</small></button></div><p>${p.mv.map(v=>move(v,p.a>6||p.b>6)).join('; ')}. ${p.s}</p></div>`).join('');
+  $('sound').value=S.sound;$('vol').value=S.vol;$('bpm').value=S.bpm;$('bpmv').textContent=S.bpm;$('loop').checked=S.loop;
+  showNow();
+}
+
+/* ---------- progression ---------- */
+let playing=false,touring=0,timer=0,due=0,wait=[];
+function stop(){clearTimeout(timer);wait.forEach(clearTimeout);wait=[];if(playing&&ac)hush(ac.currentTime);playing=false;touring=0;step=-1;$('tour').textContent='Play around the wheel';$('play').textContent='Play';document.querySelectorAll('#seq .on').forEach(b=>b.classList.remove('on'))}
+function tourTick(){
+  if(!touring)return stop();
+  if(touring<13)setKey(S.key+sg()); touring--;
+  const len=60/S.bpm*2; due=Math.max(due,ac.currentTime+.02); play(byDeg(0),due,len); due+=len;
+  timer=setTimeout(tourTick,Math.max(0,(due-ac.currentTime-.06)*1000));
+}
+function tour(){if(touring||(playing&&$('tour').textContent==='Stop'))return stop();stop();audio();playing=true;touring=13;due=ac.currentTime+.08;$('tour').textContent='Stop';tourTick()}
+function tick(){
+  if(step+1>=seq().length){if(!S.loop||!seq().length)return stop();step=-1}
+  step++; const len=60/S.bpm*(seq().length>5?2:4); due=Math.max(due,ac.currentTime+.02);
+  play(byDeg(seq()[step]),due,len); due+=len;
+  timer=setTimeout(tick,Math.max(0,(due-ac.currentTime-.06)*1000));
+}
+function start(){if(!seq().length)return;stop();audio();playing=true;due=ac.currentTime+.08;$('play').textContent='Stop';tick()}
+const toggle=()=>playing?stop():start();
+
+/* ---------- events ---------- */
+const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset,b)};
+const hit=d=>{stop();play(byDeg(d))};
+// keep keyboard focus when a group is redrawn
+const redo=(id,sel)=>{render();$(id).querySelector(sel)?.focus({preventScroll:true})};
+on('pads',b=>hit(+b.d)); on('next',b=>hit(+b.d));
+on('ext',b=>{S.ext=+b.n;save();const d=cur.d<0?0:cur.d;if(playing){cur=byDeg(d);midi=voicing(cur)}else play(byDeg(d));redo('ext',`[data-n="${b.n}"]`)});
+on('mode',b=>{if(b.v===S.mode)return;stop();S.mode=b.v;save();play(byDeg(0));redo('mode',`[data-v="${b.v}"]`)});
+on('harm',b=>{const h=b.v==='h';if(h===S.harm)return;S.harm=h;
+  // swap the fifth chord in your progression too, so you hear the difference
+  const sw=d=>h?(d===4?7:d):d===7?4:d===8?6:d; S.seqMin=S.seqMin.map(sw);save();
+  if(playing){cur=byDeg(sw(Math.max(0,cur.d)));midi=voicing(cur)}else play(byDeg(h?7:4));
+  redo('harm',`[data-v="${b.v}"]`)});
+on('dir',b=>{if(b.v===S.dir)return;if(touring)stop();S.dir=b.v;save();cancelAnimationFrame(raf);raf=0;ang=goal=-30*S.key*sg();shape();place();redo('dir',`[data-v="${b.v}"]`)});
+$('tour').onclick=tour;
+on('voice',b=>{S.voice=b.v;save();if(playing)midi=voicing(cur);else play(cur);redo('voice',`[data-v="${b.v}"]`)});
+on('style',b=>{S.style=b.v;save();if(!playing)play(cur);redo('style',`[data-v="${b.v}"]`)});
+on('presets',b=>{const a=[...PRE()[+b.p][1]];setSeq(a);
+  if(minor()&&a.some(d=>d>6))S.harm=true;else if(minor()&&a.includes(4))S.harm=false;
+  save();stop();cur=byDeg(a[0]);redo('presets',`[data-p="${b.p}"]`);start()});
+on('seq',b=>{stop();step=+b.i;play(byDeg(seq()[step]))});
+on('pulls',b=>{stop();const p=PULL()[+b.i],x=b.s==='x';play(chord(S.key,x?p.a:p.b,x?p.n:p.bn||3),0,x?5:3.2,(x?p.x:p.y).map(v=>ton()+v))});
+$('up').onclick=()=>setKey(S.key+sg(),true);$('down').onclick=()=>setKey(S.key-sg(),true);$('key').onchange=e=>setKey(+e.target.value,true);
+$('play').onclick=toggle;
+$('add').onclick=()=>{if(cur.d>=0&&seq().length<32){seq().push(cur.d);save();render()}};
+$('undo').onclick=()=>{seq().pop();if(!seq().length)stop();save();render()};
+$('clear').onclick=()=>{stop();setSeq([]);save();render()};
+$('sound').onchange=e=>{S.sound=e.target.value;save();if(!playing)play(cur)};
+$('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};
+$('bpm').oninput=e=>{S.bpm=+e.target.value;$('bpmv').textContent=S.bpm;save()};
+$('loop').onchange=e=>{S.loop=e.target.checked;save()};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key>='1'&&e.key<=String(ids().length))hit(ids()[e.key-1]);
+  else if(e.key==='ArrowRight'){e.preventDefault();setKey(S.key+sg(),true)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();setKey(S.key-sg(),true)}
+  else if(e.key==='p'||e.key==='P')toggle();
+});
+midi=voicing(cur); shape(); place(); render();
+}
+</script>
+</body>
+</html>
