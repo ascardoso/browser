@@ -4,7 +4,7 @@ See chords as singers' lines. Drag the notes, hear each voice alone, and find ou
 
 **[Open it online](https://ascardoso.github.io/browser/VoiceLeading/VoiceLeading.html)**
 
-It goes with the [Circle of Fifths](../CircleOfFifths/), [Chromatic Mediants](../ChromaticMediants/) and [Modulation](../Modulation/), which are about where the chords come from. This one is about how to get from one to the next.
+It goes with the [Circle of Fifths](../CircleOfFifths/), [Chromatic Mediants](../ChromaticMediants/), [Altered Chords](../AlteredChords/) and [Modulation](../Modulation/), which are about where the chords come from. This one is about how to get from one to the next.
 
 ## The same chords, moved three ways
 

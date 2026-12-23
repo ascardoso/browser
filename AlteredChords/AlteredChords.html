@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Altered chords</title>
+<meta name="description" content="Swap a plain chord for an altered one, hear the difference, and see where the altered note wants to go.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+/* green is the key, red is whatever comes from outside it */
+:root{color-scheme:light dark;
+--bg:light-dark(#bfe8cd,#0f2b1e);--panel:light-dark(#f7fdf8,#0a1a12);--ink:light-dark(#0c2a1b,#e6f6ea);--soft:light-dark(#3c5f4c,#a3c7b0);
+--key:light-dark(#1d6b45,#6fd19c);--alt:light-dark(#c92a12,#ff8a6e);--on:light-dark(#fff,#0a1a12);--btn:light-dark(#ffffffb8,#ffffff1c);--line:light-dark(#0c2a1b33,#e6f6ea33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jost,Futura,"Century Gothic","Lucida Grande","Arial Unicode MS",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.panel{background:var(--panel)}.panel button{background:light-dark(#dcf1e3,#1b3627)}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px;font-weight:700}h3{font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:600}
+p{margin:0;max-width:66ch}a{color:inherit}.small{font-size:15px;color:var(--soft)}
+button,select{font:inherit;color:inherit;border:0;background:var(--btn);min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
+option{background:var(--panel);color:var(--ink)}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true],#play{background:var(--ink)!important;color:var(--panel)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.seg{display:flex;flex-wrap:wrap;gap:3px}
+#notes{display:block;width:100%;margin-top:14px}
+svg text{text-anchor:middle;dominant-baseline:central;font-weight:600}
+#strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:10px;align-items:start}
+.card{display:grid;gap:3px}.card>button:first-child{min-height:112px;padding:10px 4px;line-height:1.25;border-radius:8px}
+.card strong{display:block;font-size:clamp(20px,2.3vw,30px);line-height:1.15;overflow-wrap:anywhere}.card small{display:block;font-size:14px}
+.card>button:first-child{background:var(--panel)!important;color:var(--ink)!important}.card .cur{box-shadow:inset 0 0 0 4px var(--ink)}
+.card em{font-style:normal;font-weight:700;color:var(--alt)}.card .o{padding:6px 4px;font-size:16px;line-height:1.2}.card .o.x[aria-pressed=true]{background:var(--alt)!important;color:var(--on)}
+#info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px clamp(20px,4vw,60px)}
+#pull p{font-size:clamp(20px,2.2vw,26px);line-height:1.35;font-weight:500}#pull b{color:var(--alt)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(20px,4vw,60px)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(20px,3vw,44px);margin-top:16px}
+.mini{display:block;width:100%;max-width:520px;margin:6px 0 12px}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=range]{width:120px;height:44px}input{accent-color:var(--key)}#play{min-width:110px;font-weight:600}
+@media(max-width:1000px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#info,.two{grid-template-columns:minmax(0,1fr)}#strip{grid-template-columns:repeat(min(var(--n),4),minmax(0,1fr))}}
+@media(max-width:520px){.four{grid-template-columns:minmax(0,1fr)}#strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Altered chords</h1>
+  <p>Stay in one key, but bend a note. The green notes belong to the key. A red one comes from outside, and its arrow shows where it goes next. Swap the chords below while the music plays.</p>
+  <div class="seg" id="fam" role="group" aria-label="Kind of altered chord" style="margin-top:16px"></div>
+  <div class="row" id="ex" style="margin-top:8px"></div>
+  <svg id="notes" role="img"></svg>
+  <div id="strip"></div>
+  <div class="row" style="margin-top:16px"><button id="play">Play</button><button id="loop">Repeat</button><div class="seg"><button id="plain">All plain</button><button id="altered">All altered</button></div></div>
+</section>
+
+<section class="band panel">
+  <div id="info"><div><h2 id="it"></h2><p id="iw"></p></div><div id="pull"></div></div>
+  <p class="small" id="note" style="margin-top:20px"></p>
+</section>
+
+<section class="band">
+  <h2>Same keys, two meanings</h2>
+  <p>These two chords are the same four keys on a piano. Only the spelling differs, and the spelling says which way the top note is leaning.</p>
+  <div class="two" style="margin-top:20px" id="same"></div>
+</section>
+
+<section class="band panel">
+  <h2>Four ways to leave the key and stay home</h2>
+  <div class="four" id="ways"></div>
+  <div class="two" style="margin-top:32px">
+    <div><h3>The habit they share</h3><p>A bent note usually keeps going the way it was bent. Raised notes rise, lowered notes fall, and mostly by a half step. When one does something else, as in the chain of dominants, you hear it slide instead of land.</p></div>
+    <div><h3>What Tchaikovsky says</h3><p>In his <a href="https://imslp.org/wiki/Guide_to_the_Practical_Study_of_Harmony_(Tchaikovsky,_Pyotr)">Guide to the Practical Study of Harmony</a>, a raised fifth must go on up by a half step (§91). His main augmented sixths lower the 2nd note of the key and go straight home (§98 and §99). He also has one on the lowered 6th, used in cadences (§104), and points out that these chords share their keys with a dominant seventh (§105).</p></div>
+  </div>
+  <p class="small" style="margin-top:28px">E and A♭ in C major are also <a href="../ChromaticMediants/ChromaticMediants.html">chromatic mediants</a>. To use these chords as a way out of the key, see <a href="../Modulation/Modulation.html">Modulation</a>. For the plain chords, see the <a href="../CircleOfFifths/CircleOfFifths.html">Circle of Fifths</a>, and for how each voice moves, <a href="../VoiceLeading/VoiceLeading.html">Voice leading</a>.</p>
+</section>
+
+<section class="band"><div class="row" style="gap:8px 18px">
+  <label>Key <select id="key"></select></label>
+  <select id="sound" aria-label="Sound"><option value="choir">Choir</option><option value="strings">Strings</option><option value="piano">Piano</option></select>
+  <label>Volume <input type="range" id="vol" min="0" max="100"></label>
+  <label>Each chord lasts <input type="range" id="len" min="0.8" max="4" step="0.2"> <span id="lenv"></span></label></div>
+  <p class="small" style="margin-top:8px">Keyboard: P plays or stops, R repeats, A swaps between all plain and all altered.</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), mod=(a,n)=>((a%n)+n)%n;
+/* ---------- the music, written in C and moved to any key ---------- */
+// a chord is [name, degree, notes from the bass up, why]; a slot with several chords starts with the plain one
+const C1=['C','I','C3 C4 E4 G4'], C2=['C','I','C3 G3 E4 C5'], C3=['C','I','C3 G3 C4 E4'];
+const EX=[
+ {f:0,t:'A sudden shadow',n:'One note changes and the light goes out. Swap {F} and {Fm} while it repeats.',c:[[C1],[['F','IV','F3 C4 F4 A4']],[['F','IV','F3 C4 F4 A4'],['Fm','iv, borrowed','F3 C4 F4 A♭4','{Fm} belongs to {C} minor. It swaps {A} for {A♭}, a half step lower, and {A♭} leans down on {G}.']],[C1]]},
+ {f:0,t:'Cinematic',n:'Two borrowed chords in a row. {A♭} holds through both of them before it lets go.',c:[[C1],[['Am','vi','A2 C4 E4 A4'],['A♭','♭VI, borrowed','A♭2 C4 E♭4 A♭4','The big 6th chord of {C} minor. It still contains {C}, so it feels far away and close at once.']],[['F','IV','F2 C4 F4 A4'],['Fm','iv, borrowed','F2 C4 F4 A♭4','{A♭} is already there from the chord before. Now it can finally fall.']],[C1]]},
+ {f:0,t:'Rock',n:'The flat 7th chord takes away the note that pulls hardest towards home, so it sounds tougher and less polite.',c:[[C1],[['G','V','G2 B3 D4 G4'],['B♭','♭VII, borrowed','B♭2 D4 F4 B♭4','{B♭} replaces {B}, the note that pulls up to {C}. The top voice falls to {A} instead.']],[['F','IV','F2 C4 F4 A4']],[C1]]},
+ {f:1,t:'{A7} to {Dm}',n:'One raised note is enough to make {Dm} feel like somewhere you wanted to go.',c:[[C3],[['Am7','vi7','A2 A3 C4 G4'],['A7','V7/ii','A2 A3 C♯4 G4','The dominant of {Dm}, called V7 of ii. Raising {C} to {C♯} makes it push up into {D}.']],[['Dm','ii','D3 A3 D4 F4']],[['G7','V7','G2 G3 B3 F4']],[C3]]},
+ {f:1,t:'{D7} to {G}',n:'The dominant of the dominant. It was the standard way to make {G} sound important.',c:[[C1],[['Dm7','ii7','D3 C4 D4 F4'],['D7','V7/V','D3 C4 D4 F♯4','The dominant of {G}, called V7 of V. {F♯} acts like the 7th note of {G} major and rises.']],[['G','V','G2 B3 D4 G4']],[C1]]},
+ {f:1,t:'A chain of them',n:'Each chord is the dominant of the next. Ragtime loved this. Here each raised note slips down a half step instead of rising, because the next chord cancels it.',c:[[C1],[['Em7','iii7','E3 B3 D4 G4'],['E7','V7/vi','E3 B3 D4 G♯4','The dominant of {A}. {G♯} ought to rise to {A}, but the next 7th chord pulls it down to {G}.']],[['Am7','vi7','A2 A3 C4 G4'],['A7','V7/ii','A2 A3 C♯4 G4','The dominant of {D}, as part of the chain.']],[['Dm7','ii7','D3 A3 C4 F4'],['D7','V7/V','D3 A3 C4 F♯4','The dominant of {G}, the last link before home.']],[['G7','V7','G2 G3 B3 F4']],[C3]]},
+ {f:2,t:'The classic way',n:'Traditionally it has the 4th note of the key in the bass, and it goes to the dominant. That is why it is called a Neapolitan sixth.',c:[[C2],[['Dm/F','ii, with F in the bass','F2 A3 F4 D5'],['D♭/F','♭II, Neapolitan sixth','F2 A♭3 F4 D♭5','A major chord on the lowered 2nd note. {D♭} drops past {C} to {B}, and that wide dark step is its signature.']],[['G7','V7','G2 G3 F4 B4']],[C2]]},
+ {f:2,t:'Straight home',n:'More flamenco or film than Naples. All the voices slide in parallel, on purpose.',c:[[C2],[['Dm','ii','D3 A3 F4 D5'],['D♭','♭II','D♭3 A♭3 F4 D♭5','The same chord with its root in the bass. No dominant needed: everything leans on {C} from a half step above.']],[C2]]},
+ {f:3,t:'Italian and French',a:[0,2,0,0],n:'Go through the choices in order: each changes one note. When {F} becomes {F♯}, the chord opens like a wedge.',c:[[['C','I','C3 E4 G4 C5']],[['F/A','IV, with A in the bass','A2 C4 F4 C5'],['Fm/A♭','iv, with A♭ in the bass','A♭2 C4 F4 C5','Borrowed from {C} minor. The bass already leans on {G}.'],['Italian 6th','augmented sixth','A♭2 C4 F♯4 C5','{A♭} falls to {G} while {F♯} rises to {G}. Two arrows, one target.'],['French 6th','augmented sixth','A♭2 D4 F♯4 C5','The Italian chord plus {D}, which already belongs to the {G} chord and waits for it.']],[['G','V','G2 D4 G4 B4']],[['C','I','C3 E4 G4 C5']]]},
+ {f:3,t:'German',a:[0,2,0,0,0],n:'It goes to {C/G} first. Moving straight to {G} would make parallel fifths.',c:[[C1],[['Am7','vi7','A2 C4 E4 G4'],['A♭maj7','♭VImaj7, borrowed','A♭2 C4 E♭4 G4','Borrowed from {C} minor.'],['German 6th','augmented sixth','A♭2 C4 D♯4 F♯4','The fullest of the three. {D♯} is often written {E♭}, but it rises to {E} here, and that is how Tchaikovsky spells it.']],[['C/G','I, with G in the bass','G2 C4 E4 G4']],[['G7','V7','G2 B3 F4 G4']],[C1]]},
+ {f:3,t:'Tchaikovsky’s own',n:'The same kind of wedge, aimed at home itself instead of the dominant.',c:[[C2],[['B°/D','vii°','D3 F3 F4 B4'],['D♭ F B','augmented sixth','D♭3 F3 F4 B4','{D♭} falls to {C} while {B} rises to {C}. This is the first augmented sixth in his book.']],[C2]]},
+ {f:3,t:'Raised fifth',n:'Listen to the top voice alone: {G}, {G♯}, {A}, {A♭}, {G}. It goes up by a raised note and comes back by a lowered one.',c:[[C1],[['C','I','C3 C4 E4 G4'],['C+','augmented','C3 C4 E4 G♯4','An augmented fifth. The raised {G♯} is on its way to {A}.']],[['F','IV','F3 C4 F4 A4']],[['F','IV','F3 C4 F4 A4'],['Fm','iv, borrowed','F3 C4 F4 A♭4','The way back down: {A♭} leans on {G}.']],[C1]]},
+ {f:4,t:'The falling bass',n:'A secondary dominant and a borrowed chord working as a team. The bass walks down {C}, {B♭}, {A}, {A♭}, {G}.',c:[[['C','I','C3 E3 G4 C5']],[['C/B','I, with B in the bass','B2 E3 G4 C5'],['C7/B♭','V7/IV','B♭2 E3 G4 C5','The dominant of {F}. The lowered {B♭} falls to {A}.']],[['F/A','IV, with A in the bass','A2 F3 F4 C5']],[['F/A','IV, with A in the bass','A2 F3 F4 C5'],['Fm/A♭','iv, borrowed','A♭2 F3 F4 C5','The borrowed {A♭} keeps the bass sliding, down to {G}.']],[['C/G','I, with G in the bass','G2 E3 G4 C5']],[['G7','V7','G2 F3 G4 B4']],[['C','I','C3 E3 G4 C5']]]}];
+const FAM=['Borrowed','Secondary dominants','Neapolitan','Augmented','All together'];
+const WAYS=[['Borrowed','Use a chord from the minor key with the same home note. {C} minor lends {Fm}, {A♭} and {B♭} to {C} major.',0],['Secondary dominants','Give any chord its own dominant. For a moment, that chord sounds like a home.',3],['Neapolitan','A major chord a half step above home. In {C}, that is {D♭}.',6],['Augmented','Stretch a chord until it has to open. The outer notes push apart to the same goal.',8]];
+const SAME=[['{A♭7}, a dominant seventh','{G♭} is a lowered note, so it falls to {F}. The chord goes to {D♭}.',['{A♭7}','{D♭}'],['A♭2 C4 E♭4 G♭4','D♭3 D♭4 D♭4 F4'],3],['German sixth','{F♯} is a raised note, so it rises to {G}. The chord goes to {C}, with {G} in the bass.',['German 6th','{C/G}'],['A♭2 C4 D♯4 F♯4','G2 C4 E4 G4','G2 B3 F4 G4','C3 C4 E4 G4'],3]];
+const LET='CDEFGAB',PC=[0,2,4,5,7,9,11],HOME=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const acc=s=>[...s].reduce((t,c)=>t+(c==='♯')-(c==='♭'),0), sign=a=>(a<0?'♭':'♯').repeat(Math.abs(a));
+function move(s){ // one written note, moved to the current key without losing its spelling
+  const o=/\d$/.test(s)?+s.at(-1):4,b=s.replace(/\d$/,''),l=LET.indexOf(b[0]),h=HOME[S.key],down=S.key>6?1:0,p=l+7*o+LET.indexOf(h[0])-7*down;
+  const m=PC[l]+12*(o+1)+acc(b.slice(1))+S.key-12*down,n=mod(p,7);return{m,name:LET[n]+sign(m-(PC[n]+12*(Math.floor(p/7)+1)))}}
+const nm=s=>s.replace(/(^|\/)([A-G][♭♯]?)(?=$|m|7|\+|°|\/)/g,(_,a,b)=>a+move(b).name);
+const chordName=s=>/^[A-G][♭♯]? /.test(s)?s.split(' ').map(x=>move(x).name).join(' '):nm(s);
+const T=s=>s.replace(/\{([^}]+)\}/g,(_,x)=>nm(x));
+const outside=m=>!PC.includes(mod(m-S.key,12));
+/* ---------- state ---------- */
+const S={key:0,ex:0,pick:[],sel:2,sound:'choir',vol:70,len:1.8,loop:true};
+try{const o=JSON.parse(localStorage.getItem('alteredchords')||'{}');for(const k in S)if(typeof o[k]===typeof S[k]&&Array.isArray(o[k])===Array.isArray(S[k]))S[k]=o[k]}catch{}
+S.key=mod(S.key|0,12);S.ex=EX[S.ex]?S.ex:0;
+const save=()=>{try{localStorage.setItem('alteredchords',JSON.stringify(S))}catch{}};
+const best=()=>EX[S.ex].a||EX[S.ex].c.map(s=>s.length>1?1:0), firstAlt=()=>EX[S.ex].c.findIndex(s=>s.length>1);
+if(S.pick.length!==EX[S.ex].c.length||!S.pick.every((p,k)=>EX[S.ex].c[k][p]))S.pick=[...best()];
+if(!EX[S.ex].c[S.sel])S.sel=firstAlt();
+const cur=()=>EX[S.ex].c.map((s,k)=>{const[c,r,n,w]=s[S.pick[k]];return{name:chordName(c),deg:words2(r),v:n.split(' ').map(move),why:w?T(w):''}});
+const words2=r=>r.replace(/with ([A-G][♭♯]?) in/,(_,b)=>`with ${move(b).name} in`);
+
+/* ---------- sound: one player per voice, so held notes keep ringing ---------- */
+let ac,out,L=[],live=[];
+const hz=m=>440*2**((m-69)/12), setVol=()=>{if(out)out.gain.value=((S.vol/100)**2)*.9};
+function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();
+    const comp=ac.createDynamicsCompressor(),rev=ac.createConvolver(),wet=ac.createGain(),n=ac.sampleRate*2.4|0,buf=ac.createBuffer(2,n,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*((1-i/n)**3)}
+    rev.buffer=buf;wet.gain.value=.24;out.connect(comp);out.connect(rev);rev.connect(wet);wet.connect(comp);comp.connect(ac.destination);setVol()}
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const cut=(p,t)=>{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t)};
+const LEVEL=()=>S.sound==='choir'?.2:.17;
+function sing(m,t){
+  const g=ac.createGain(),f=hz(m),os=[],choir=S.sound==='choir';g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(LEVEL(),t,choir?.07:.09);g.connect(out);
+  const osc=(type,r,l,to)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*r,t);e.gain.value=l;o.connect(e).connect(to);o.start(t);os.push({o,r})};
+  if(choir){ // two sawtooths through the resonances of an "ah"
+    const mix=ac.createGain();[[650,5,.9],[1080,8,.5],[2650,10,.22],[3300,10,.12]].forEach(([q,w,l])=>{const b=ac.createBiquadFilter(),e=ac.createGain();b.type='bandpass';b.frequency.value=q;b.Q.value=w;e.gain.value=l;mix.connect(b).connect(e).connect(g)});
+    osc('sawtooth',.9975,.5,mix);osc('sawtooth',1.0025,.5,mix);osc('sine',1,.42,g);
+    const vib=ac.createOscillator(),d=ac.createGain();vib.frequency.value=4.7+Math.random()*.8;d.gain.setValueAtTime(0,t);d.gain.linearRampToValueAtTime(9,t+.7);vib.connect(d);os.forEach(x=>d.connect(x.o.detune));vib.start(t);os.push({o:vib,r:0});
+  }else[[.997,.3],[1.003,.3],[2.002,.17],[3,.1],[4.005,.05]].forEach(([r,l])=>osc('sine',r,l,g));
+  return{m,g,os};
+}
+function letGo(v,t,tc=.18){v.g.gain.setTargetAtTime(0,t,tc);v.os.forEach(({o})=>{try{o.stop(t+tc*8)}catch{}});v.end=t}
+function strike(m,t,len){
+  const g=ac.createGain(),f=hz(m);g.connect(out);
+  const os=[[1,.6,3.2],[2.001,.32,2],[3.004,.16,1.3],[4.01,.09,.8],[5.02,.05,.5]].map(([r,l,d])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*r;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(l*.2,t+.004);e.gain.setTargetAtTime(0,t+.004,d*(60/m)/2.2);o.connect(e).connect(g);o.start(t);o.stop(t+len+.6);return{o}});
+  g.gain.setValueAtTime(1,t+len);g.gain.setTargetAtTime(0,t+len,.12);live.push({g,os,end:t+len+.6});
+}
+function hush(t){[...L.filter(Boolean),...live.filter(v=>v.end>ac.currentTime)].forEach(v=>{cut(v.g.gain,t);letGo(v,t,.06)});L=[];live=[]}
+function sound(ms,t,len){ // ms holds one note per voice, or null for a silent one
+  audio();t=t||ac.currentTime+.02;
+  if(S.sound==='piano'){hush(t);ms.forEach(m=>m&&strike(m,t,len));return}
+  ms.forEach((m,i)=>{let v=L[i];if(v&&v.end<t)v=null;
+    if(!m){if(v){cut(v.g.gain,t);letGo(v,t,.06)}L[i]=null;return}
+    if(!v)v=L[i]=sing(m,t);else{cut(v.g.gain,t);v.g.gain.setTargetAtTime(LEVEL(),t,.06);
+      if(v.m!==m){const tc=Math.abs(m-v.m)>4?.012:.035;v.os.forEach(({o,r})=>{if(r)o.frequency.setTargetAtTime(hz(m)*r,t,tc)});v.m=m}}
+    letGo(v,t+len+.1)});
+}
+
+/* ---------- playing ---------- */
+const rest=()=>{const k=EX[S.ex].c.findIndex((_,i)=>pulls(i).length);return k<0?firstAlt():k}; // when silent, show a chord that has an arrow
+let timer=0,job=null,now=-1;
+function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);if(job&&!job.list&&!pulls(S.sel).length)S.sel=rest();job=null;now=-1;$('play').textContent='Play';document.querySelectorAll('#same button').forEach(b=>b.textContent='Hear it');view()}
+function start(list){stop();audio();hush(ac.currentTime);job={i:-1,due:ac.currentTime+.1,list};if(!list)$('play').textContent='Stop';tick()}
+function tick(){const j=job;if(!j)return;const len=j.list?j.list.length:EX[S.ex].c.length;
+  if(j.i+1>=len){if(j.list||!S.loop)return stop(true);j.i=-1}
+  j.i++;const last=j.i===len-1,d=S.len*(last?1.4:1);j.due=Math.max(j.due,ac.currentTime+.02);
+  sound(j.list?j.list[j.i]:cur()[j.i].v.map(x=>x.m),j.due,d);j.due+=d;if(!j.list){now=S.sel=j.i;view()}
+  timer=setTimeout(tick,Math.max(0,(j.due-ac.currentTime-.06)*1000))}
+const hear=k=>{if(!job)sound(cur()[k].v.map(x=>x.m),0,1.6)};
+/* ---------- where the altered notes go ---------- */
+const STEP=['','a half step','a whole step','a minor third','a major third','a fourth','a tritone','a fifth','a minor sixth','a major sixth','a minor seventh','a major seventh','an octave'];
+function pulls(k){const c=cur(),a=c[k],b=c[k+1],out=[];a.v.forEach((x,i)=>{if(!outside(x.m))return;const y=b?.v[i],d=y?y.m-x.m:null;const o=out.find(o=>o.from.name===x.name); // sung by two voices: follow the one that moves least
+  if(!o)out.push({from:x,to:y,d});else if(y&&Math.abs(d)<Math.abs(o.d))Object.assign(o,{from:x,to:y,d})});return out}
+function drawNotes(){
+  const svg=$('notes'),W=svg.clientWidth||900,cw=W/14,R=Math.min(30,cw*.47),H=Math.round(R*2*3+34),yk=H-R-6,ya=R+20,x=p=>cw*(p+1.5),c=cur(),k=S.sel,on=new Map(c[k].v.map(n=>[mod(n.m-S.key,12),n.name]));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  const reds=new Map();c.forEach(h=>h.v.forEach(n=>{if(outside(n.m))reds.set(mod(n.m-S.key,12),n.name)}));c[k].v.forEach(n=>{if(outside(n.m))reds.set(mod(n.m-S.key,12),n.name)});
+  const Y=p=>PC.includes(mod(p,12))?yk:ya,ps=pulls(k).filter(q=>q.d),fs=Math.max(11,R*.68),goal=new Set(ps.map(q=>mod(q.to.m-S.key,12)));
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--alt)"/></marker></defs><line x1="${x(-1)}" x2="${x(12)}" y1="${yk}" y2="${yk}" stroke="var(--line)" stroke-width="3"/>`;
+  for(let p=-1;p<=12;p++){const q=mod(p,12),key=PC.includes(q);
+    if(key){const name=move(LET[PC.indexOf(q)]).name,a=on.has(q);s+=`<circle cx="${x(p)}" cy="${yk}" r="${R}" fill="${a?'var(--key)':'var(--bg)'}" stroke="${goal.has(q)?'var(--alt)':a?'var(--key)':'var(--soft)'}" stroke-width="${goal.has(q)?4:2}"/><text x="${x(p)}" y="${yk}" font-size="${fs}" fill="${a?'var(--on)':'var(--ink)'}">${name}</text>`}
+    else if(reds.has(q)){const a=on.has(q);s+=`<circle cx="${x(p)}" cy="${ya}" r="${R}" fill="${a?'var(--alt)':'var(--bg)'}" stroke="var(--alt)" stroke-width="2" ${a?'':'stroke-dasharray="5 4"'}/><text x="${x(p)}" y="${ya}" font-size="${(reds.get(q).length>2?.78:1)*fs}" fill="${a?'var(--on)':'var(--alt)'}">${reds.get(q)}</text>`}
+    else s+=`<circle cx="${x(p)}" cy="${ya}" r="4" fill="var(--line)"/>`}
+  ps.forEach(({from,to,d})=>{const p=mod(from.m-S.key,12);let q=p+d;while(q>12)q-=12;while(q<-1)q+=12;const X=x(p),Z=x(q),y1=Y(p),y2=Y(q),far=Math.abs(q-p)>2;
+    if(!far){const a=Math.atan2(y2-y1,Z-X);s+=`<path d="M${X+Math.cos(a)*(R+3)} ${y1+Math.sin(a)*(R+3)}L${Z-Math.cos(a)*(R+5)} ${y2-Math.sin(a)*(R+5)}" stroke="var(--alt)" stroke-width="5" fill="none" marker-end="url(#ah)"/>`}
+    else{const g=Math.sign(Z-X);s+=`<path d="M${X+g*(R+3)} ${y1}Q${Z} ${y1} ${Z} ${y2-R-5}" stroke="var(--alt)" stroke-width="4" fill="none" marker-end="url(#ah)"/>`}});
+  svg.innerHTML=s;svg.setAttribute('aria-label',`${c[k].name}: ${c[k].v.map(n=>n.name).join(', ')}. ${sayAll(k).join(' ')}`);
+}
+const sayAll=k=>pulls(k).map(({from,to,d})=>`<b>${from.name}</b> ${to?d?`${d>0?'rises':'falls'} ${STEP[Math.abs(d)]} to ${to.name}.`:`holds on into the next chord${to.name!==from.name?`, as ${to.name}`:''}.`:'ends here.'}`).map(s=>s);
+/* ---------- the page ---------- */
+function view(){
+  const c=cur(),k=S.sel;drawNotes();$('notes').setAttribute('aria-label',$('notes').getAttribute('aria-label').replace(/<\/?b>/g,''));
+  c.forEach((h,i)=>{const t=$('strip').children[i]?.firstElementChild;if(!t)return;t.classList.toggle('cur',i===k);const u=[...new Map(h.v.map(n=>[n.name,n])).values()];
+    t.innerHTML=`<strong${h.name.length>6?' style="font-size:19px"':''}>${h.name}</strong><small>${h.deg.split(', with')[0]}</small><small>${u.map(n=>outside(n.m)?`<em>${n.name}</em>`:n.name).join(' ')}</small>`;
+    [...$('strip').children[i].querySelectorAll('.o')].forEach((b,j)=>b.setAttribute('aria-pressed',j===S.pick[i]))});
+  $('it').textContent=`${c[k].name}: ${c[k].deg}`;$('iw').textContent=c[k].why||`Every note belongs to ${HOME[S.key]} major.`;
+  const say=sayAll(k);$('pull').innerHTML=say.length?say.map(s=>`<p>${s}</p>`).join(''):'<p>Nothing altered here.</p>';
+  const b=best();$('plain').setAttribute('aria-pressed',S.pick.every(p=>!p));$('altered').setAttribute('aria-pressed',S.pick.every((p,i)=>p===b[i]));$('loop').setAttribute('aria-pressed',S.loop);
+}
+function mini(names,vs,i0){ // two chords, one line per voice
+  const a=vs[0].split(' ').map(move),b=vs[1].split(' ').map(move),W=520,H=270,all=[...a,...b].map(n=>n.m),lo=Math.min(...all),hi=Math.max(...all),y=m=>H-24-(H-88)*(m-lo)/(hi-lo),x=[90,430];
+  let s=names.map((n,i)=>`<text x="${x[i]}" y="18" font-size="22" fill="var(--ink)">${T(n)}</text>`).join('');
+  a.forEach((n,i)=>{const r=i===i0||(i===0&&i0&&vs.length>2);s+=`<path d="M${x[0]} ${y(n.m)}C260 ${y(n.m)} 260 ${y(b[i].m)} ${x[1]} ${y(b[i].m)}" fill="none" stroke="${r?'var(--alt)':'var(--key)'}" stroke-width="${r?8:4}"/>`});
+  [a,b].forEach((v,j)=>v.forEach((n,i)=>{const r=!j&&(i===i0||(i===0&&vs.length>2));s+=`<circle cx="${x[j]}" cy="${y(n.m)}" r="17" fill="${r?'var(--alt)':'var(--key)'}"/><text x="${x[j]}" y="${y(n.m)}" font-size="${n.name.length>2?13:16}" fill="var(--on)">${n.name}</text>`}));
+  return`<svg class="mini" viewBox="0 0 ${W} ${H}" role="img" aria-label="${a.map((n,i)=>`${n.name} to ${b[i].name}`).join(', ')}">${s}</svg>`}
+function render(){
+  const e=EX[S.ex];$('fam').innerHTML=FAM.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===e.f}">${f}</button>`).join('');
+  $('ex').innerHTML=EX.map((x,i)=>x.f===e.f?`<button data-i="${i}" aria-pressed="${i===S.ex}">${T(x.t)}</button>`:'').join('');
+  $('strip').style.setProperty('--n',e.c.length);
+  $('strip').innerHTML=e.c.map((s,k)=>`<div class="card"><button data-k="${k}"></button>${s.length>1?s.map((c,j)=>`<button class="o${j?' x':''}" data-k="${k}" data-j="${j}">${chordName(c[0])}</button>`).join(''):''}</div>`).join('');
+  $('note').textContent=T(e.n);
+  $('ways').innerHTML=WAYS.map(([h,p,i])=>`<div><h3>${h}</h3><p>${T(p)}</p><button data-i="${i}" style="margin-top:10px">Try it</button></div>`).join('');
+  $('same').innerHTML=SAME.map(([h,p,n,v,i],k)=>`<div><h3>${T(h)}</h3><p>${T(p)}</p>${mini(n,v,i)}<button data-i="${k}">Hear it</button></div>`).join('');
+  $('key').innerHTML=HOME.map((k,i)=>`<option value="${i}">${k} major</option>`).join('');$('key').value=S.key;$('sound').value=S.sound;$('vol').value=S.vol;$('len').value=S.len;$('lenv').textContent=(+S.len).toFixed(1)+' s';view();
+}
+const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset,b)};
+function open(i,play=true){stop();S.ex=i;S.pick=[...best()];S.sel=firstAlt();save();render();if(play)start()}
+on('fam',b=>{open(EX.findIndex(x=>x.f===+b.i));$('fam').children[+b.i].focus()});
+on('ex',b=>{open(+b.i);$('ex').querySelector(`[data-i="${b.i}"]`).focus()});
+on('ways',b=>{open(+b.i);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+on('same',(b,el)=>{const was=el.textContent==='Stop';stop();if(was)return;start(SAME[+b.i][3].map(v=>v.split(' ').map(n=>move(n).m)));el.textContent='Stop'});
+on('strip',b=>{const k=+b.k;if(b.j!==undefined)S.pick[k]=+b.j;else if(job)stop();save();
+  if(job&&!job.list){if(now===k)sound(cur()[k].v.map(x=>x.m),0,Math.max(.1,job.due-ac.currentTime))}else{if(job)stop();S.sel=k;hear(k)}view()});
+const all=p=>{S.pick=[...p];save();if(job&&!job.list)sound(cur()[now].v.map(x=>x.m),0,Math.max(.1,job.due-ac.currentTime));view();if(!job)start()};
+$('plain').onclick=()=>all(S.pick.map(()=>0));$('altered').onclick=()=>all(best());
+$('play').onclick=()=>job&&!job.list?stop():start();$('loop').onclick=()=>{S.loop=!S.loop;save();view()};
+$('key').onchange=e=>{stop();S.key=+e.target.value;save();render()};
+$('sound').onchange=e=>{S.sound=e.target.value;save();if(ac)hush(ac.currentTime);hear(S.sel)};
+$('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save()};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='p')$('play').click();else if(k==='r')$('loop').click();else if(k==='a')$(S.pick.every(p=>!p)?'altered':'plain').click()});
+if(!pulls(S.sel).length)S.sel=rest();let w0=0;new ResizeObserver(()=>{const w=$('notes').clientWidth;if(w!==w0){w0=w;drawNotes()}}).observe($('notes'));
+render();
+}
+</script>
+</body>
+</html>
