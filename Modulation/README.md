@@ -29,6 +29,26 @@ The wheel shows major and minor chords. Diminished chords are left out.
 
 You can choose which chord makes the bridge. Each chord in the journey shows its Roman numeral in both keys, and notes from outside the old key are marked.
 
+## Play around the keys
+
+Repeats the journey you've set up, each time from the key you just reached, until it is home again. The wheel stays still while the two outlines travel round it, and the route is drawn in the middle.
+
+How far you go in one step decides the shape:
+
+| First step, from C major | Key changes | Shape |
+|---|---|---|
+| G or F | 12 | All the way round the wheel |
+| D♭ or B | 12 | Every key, a half step at a time |
+| D or B♭ | 6 | Hexagon |
+| E♭ or A | 4 | Square |
+| E or A♭ | 3 | Triangle |
+| F♯ | 2 | Straight across and back |
+
+- The way you get there, the bridge chord and the ending are used for every step. Change the way or the ending during a trip and a new trip starts from the key you are in, so you can compare them.
+- From major to minor, or minor to major, the steps take turns: C major, A minor, F♯ major, D♯ minor and back to C.
+- If you stop part of the way round, you stay in that key and can explore it. A finished trip puts your own keys back.
+- **Go straight back** is left out during a trip, and **Settle into the old key first** is only used in the first key.
+
 ## Making it stick
 
 - **How convincing?** Just arrive, arrive with the new key's dominant, or make a full cadence.
@@ -44,6 +64,7 @@ The idea that a new key must be clearly established, best of all by its dominant
 |---|---|
 | P | Play or stop the journey |
 | O / N | Play the old or new home chord |
+| A | Play around the keys, or stop |
 | Left / right arrows | Move the new key by a fifth |
 
 Your keys and settings are remembered in your browser. On an iPhone, turn off silent mode if you hear nothing.

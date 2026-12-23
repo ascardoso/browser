@@ -24,7 +24,7 @@ p{margin:0;max-width:66ch}a{color:inherit}.small{font-size:15px;color:var(--soft
 button,select{font:inherit;color:inherit;border:0;background:var(--btn);min-height:44px;padding:8px 14px;border-radius:6px;cursor:pointer}
 option{background:var(--panel);color:var(--ink)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-button[aria-pressed=true],#play{background:var(--ink)!important;color:light-dark(#fff,#1b1420)}
+button[aria-pressed=true],#play,#round{background:var(--ink)!important;color:light-dark(#fff,#1b1420)}
 button:disabled{opacity:.45;cursor:default}
 .old.old{background:var(--old);color:#fff}.new.new{background:var(--new);color:#fff}
 .both.both{background:linear-gradient(115deg,var(--old) 50%,var(--new) 50%);color:#fff}
@@ -50,7 +50,8 @@ button:disabled{opacity:.45;cursor:default}
 #keys i{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:clamp(13px,1.5vw,17px);font-weight:600;padding-bottom:6px;cursor:pointer;white-space:nowrap}
 #keys .w{height:100%;background:#fffdf8;border-right:1px solid #1b1420}#keys .b{height:62%;background:#1b1420;z-index:1;border-radius:0 0 3px 3px}
 #keys .lit{background:var(--old);color:#fff;box-shadow:inset 0 0 0 1px #fff}#keys .giv{background:var(--new);color:#fff;box-shadow:inset 0 0 0 1px #fff}
-#play{min-width:110px;font-weight:600}
+#play{min-width:110px;font-weight:600}#round{min-width:200px;font-weight:600}
+#route{pointer-events:none}#route path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 8}#route .done{stroke-width:7;stroke-dasharray:none}#route circle{fill:var(--ink)}
 label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=range]{width:120px;height:44px}input[type=checkbox]{width:22px;height:22px}input{accent-color:var(--ink)}
 .home{display:grid;grid-template-columns:1fr 1fr;margin-top:16px}.home button{min-height:120px;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.15;border-radius:0}.home small{display:block;font-size:16px;font-weight:400}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px clamp(20px,3vw,44px);margin-top:16px}.ways h3{margin-top:0;font-size:21px}
@@ -62,7 +63,9 @@ label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=
 <body>
 <section class="band"><div class="top">
   <div><svg id="wheel" viewBox="-268 -268 536 536" role="img" aria-label="Circle of fifths. One outline marks the chords of the old key, a dashed one marks the chords of the new key. Chords inside both are pivot chords."></svg>
-  <p class="small" id="count" style="text-align:center;margin:6px auto 0"></p></div>
+  <p class="small" id="count" style="text-align:center;margin:6px auto 0"></p>
+  <div class="row" style="justify-content:center;margin-top:12px"><button id="round">Play around the keys</button></div>
+  <p class="small" id="tripw" style="text-align:center;margin:8px auto 0;min-height:3em"></p></div>
   <div>
     <h1>Modulation</h1>
     <p>Moving home from one key to another. Blue chords belong to the old key, rust to the new one, and split chords to both. Drag the round handle to move the new key.</p>
@@ -93,7 +96,7 @@ label{display:inline-flex;align-items:center;gap:8px;min-height:44px}input[type=
   <h2>Where is home now?</h2>
   <p>Play a journey, let it stop, then press each of these. Which one feels settled? Try it again with a different ending.</p>
   <div class="home"><button class="old" id="ho"></button><button class="new" id="hn"></button></div>
-  <p class="small" style="margin-top:12px">Keyboard: P plays or stops, O and N play the old and new home, left and right arrows move the new key by a fifth.</p>
+  <p class="small" style="margin-top:12px">Keyboard: P plays or stops, O and N play the old and new home, A goes around the keys, left and right arrows move the new key by a fifth.</p>
 </section>
 
 <section class="band panel">
@@ -144,6 +147,7 @@ for(const k in OPT)if(!OPT[k].some(o=>o[0]===S[k]))S[k]=OPT[k][0][0];
 S.aq=S.aq==='m'?'m':'M';S.bq=S.bq==='m'?'m':'M';S.a=mod(S.a|0,12);S.b=mod(S.b|0,12);
 const save=()=>{try{localStorage.setItem('modulation',JSON.stringify(S))}catch{}};
 let A,B,pool,way,pivot,J=[],step=0;
+let trip=null, view=0, viewKey=''; // a trip repeats the journey until it is home; view is the wheel position shown at the top
 
 /* ---------- bridges between two keys ---------- */
 function bridges(a,b){
@@ -164,8 +168,9 @@ function setup(){
   const l=(pool[way]||[]).filter(c=>c.r<99);pivot=l.find(c=>c.name===S.pick)||l[0]||null;
   const add=(c,tag,why,x)=>({c,tag,why,...x}), I=at(A,0,A.q), N=at(B,0,B.q), V=at(B,7,'7'), minor=B.q==='m', pre=minor?at(B,5,'m'):at(B,2,'m7');
   J=[];
-  if(S.settle)J.push(add(I,'old','home0'),add(at(A,5,A.q),'old','settle'),add(at(A,7,'7'),'old','settleV'));
-  J.push(add(I,'old',S.settle?'homeagain':'home0'));
+  const settle=S.settle&&!trip?.leg; // on a trip, only the first key needs settling
+  if(settle)J.push(add(I,'old','home0'),add(at(A,5,A.q),'old','settle'),add(at(A,7,'7'),'old','settleV'));
+  J.push(add(I,'old',settle?'homeagain':'home0'));
   if(S.ending==='arrive')J.push(add(N,'new','jump'));
   else{
     const full=S.ending==='cadence';
@@ -179,7 +184,7 @@ function setup(){
     }
     J.push(add(V,'new','dom'),add(N,'new','land'));
   }
-  if(S.after==='back')J.push(add(at(A,7,'7'),'old','backV'),add(I,'old','back'));
+  if(S.after==='back'&&!trip)J.push(add(at(A,7,'7'),'old','backV'),add(I,'old','back'));
 }
 
 /* ---------- voices: four upper notes that move as little as possible, over a bass ---------- */
@@ -189,7 +194,7 @@ function lead(c,old,prev){
   const base=old||[67,72,76,79].map(m=>({m})),n=c.notes.length;let best,cost=1e9;
   const res=prev&&prev.q==='7'&&mod(c.pc-prev.pc,12)===5; // a dominant resolving up a fourth
   for(const p of MAP[n]){let t=0;
-    const v=base.map((b,i)=>{const nn=c.notes[p[i]],d=mod(pcOf(nn)-b.m+6,12)-6,m=b.m+d;t+=Math.abs(d)+(m<61||m>83?20:0);
+    const v=base.map((b,i)=>{const nn=c.notes[p[i]],d=mod(pcOf(nn)-b.m+6,12)-6,m=b.m+d;t+=Math.abs(d)+(m>83?trip?500:20:m<61?20:0); // a long trip must stay on the keyboard
       if(res&&b.i===3&&(p[i]!==1||d>0))t+=30;            // its 7th falls to the 3rd
       if(res&&b.i===1&&c.q!=='7'&&(p[i]!==0||d!==1))t+=30; // its 3rd, the leading note, rises home
       return{m,n:nn,i:p[i]}});
@@ -251,19 +256,55 @@ function play(c,t,len=3.2,fresh){
 
 /* ---------- playing the journey ---------- */
 let timer=0,job=null;
-function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);job=null;$('play').textContent='Play'}
+function stop(quiet){clearTimeout(timer);if(job&&!quiet&&ac)hush(ac.currentTime);job=null;$('play').textContent='Play';if(trip){trip=null;$('round').textContent='Play around the keys';drawRoute();tripWords()}}
 function start(){stop();audio();job={i:-1,due:ac.currentTime+.06};$('play').textContent='Stop';tick()}
 function tick(){
-  const j=job;if(!j)return;if(j.i+1>=J.length)return stop(true);
+  const j=job;if(!j)return;
+  if(j.i+1>=J.length){if(!trip)return stop(true);if(trip.leg+1>=trip.stops.length)return arrive();nextLeg();j.i=0}
   j.i++;step=j.i;j.due=Math.max(j.due,ac.currentTime+.02);
-  const end=step===J.length-1;play(J[step].c,j.due,S.len*(end?1.6:1),step===0);j.due+=S.len;
+  const end=step===J.length-1&&(!trip||trip.leg===trip.stops.length-1);play(J[step].c,j.due,S.len*(end?1.6:1),step===0&&!trip?.leg);j.due+=S.len;
   timer=setTimeout(tick,Math.max(0,(j.due-ac.currentTime-.06)*1000));
+}
+
+/* ---------- around the keys: the same step again and again, until it is home ---------- */
+// the keys a trip arrives in. A step from major to minor goes on from minor to major, and so on
+function stops(){const l=[],d=S.b-S.a,flip=S.aq!==S.bq;let a=S.a,q=S.aq;do{a=mod(a+d,12);if(flip)q=q==='m'?'M':'m';l.push({a,q})}while(a!==S.a||q!==S.aq);return l}
+function around(keep){
+  stop();const from={a:S.a,aq:S.aq,b:S.b,bq:S.bq,pick:S.pick};
+  trip={from,stops:stops(),leg:0,role:pivot&&[mod(pivot.pc-B.pc,12),pivot.q]};
+  if(!keep)view=col(A);
+  setup();step=0;render();audio();job={i:-1,due:ac.currentTime+.06};$('play').textContent=$('round').textContent='Stop';tick();
+}
+function nextLeg(){
+  const at=trip.stops[trip.leg++],to=trip.stops[trip.leg],was=B.name;
+  S.a=at.a;S.aq=at.q;S.b=to.a;S.bq=to.q;S.pick='';setup();
+  // cross by the same kind of chord as on the first step, where there is one
+  const same=trip.role&&(pool[way]||[]).find(c=>c.r<99&&mod(c.pc-B.pc,12)===trip.role[0]&&c.q===trip.role[1]);
+  if(same){S.pick=same.name;setup()}
+  trip.note=was===A.name?'':` ${was} is written ${A.name} from here: the same keys on the piano.`;
+  viewKey=S.a+S.aq;render();
+}
+function arrive(){
+  const n=trip.stops.length,f=trip.from;stop(true);Object.assign(S,f);viewKey=S.a+S.aq;save();setup();step=J.findIndex(j=>j.why==='home0'||j.why==='homeagain');render();show();
+  $('say').textContent=`Home again in ${A.name}, after ${n} key changes.`;
+}
+function tripWords(){
+  if(trip){$('tripw').textContent=`Key change ${trip.leg+1} of ${trip.stops.length}: ${A.name} to ${B.name}.${trip.note||''}`;return}
+  const l=stops(),n=l.length,mixed=S.aq!==S.bq,nm=k=>{const x=key(k.a,k.q);return x.t+(k.q==='m'?'m':'')},names=[A.t+(A.q==='m'?'m':''),...l.slice(0,-1).map(nm)];
+  const secs=J.filter(j=>!/^(home|settle|back)/.test(j.why)).length*n*S.len;
+  const form=mixed?'':{3:' It makes a triangle on the wheel.',4:' It makes a square on the wheel.',2:' Straight across the wheel and back.',6:' It makes a hexagon on the wheel.'}[n]||'';
+  $('tripw').textContent=`Repeats this step until it is home: ${n>6?names.slice(0,4).join(', ')+` and on, ${n} key changes`:names.join(', ')+' and back'}. About ${Math.max(5,Math.round(secs/5)*5)} seconds.${form}`;
+}
+function drawRoute(){
+  if(!trip){$('route').innerHTML='';return}
+  const f=trip.from,all=[{a:f.a,q:f.aq},...trip.stops].map(k=>pol(90,ANG(col({pc:k.a,q:k.q})))),line=l=>l.length>1?'M'+l.join('L'):'';
+  $('route').innerHTML=`<path d="${line(all)}"/><path class="done" d="${line(all.slice(0,trip.leg+1))}"/>`+all.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===trip.leg?9:4.5}"/>`).join('');
 }
 
 /* ---------- wheel ---------- */
 const R={M:[236,166],m:[163,104]},pol=(r,a)=>{a=(a-90)*Math.PI/180;return[r*Math.cos(a),r*Math.sin(a)].map(x=>x.toFixed(2))};
 const arc=(o,i,a,b)=>`M${pol(o,a)}A${o} ${o} 0 0 1 ${pol(o,b)}L${pol(i,b)}A${i} ${i} 0 0 0 ${pol(i,a)}Z`;
-const col=c=>mod((/^m/.test(c.q)?c.pc+3:c.pc)*7,12), rq=c=>/^m/.test(c.q)?'m':'M', ANG=c=>(c-col(A))*30;
+const col=c=>mod((/^m/.test(c.q)?c.pc+3:c.pc)*7,12), rq=c=>/^m/.test(c.q)?'m':'M', ANG=c=>(c-view)*30;
 const wedges=()=>['M','m'].flatMap(q=>[...Array(12)].map((_,i)=>{const pc=mod(i*7-(q==='m'?3:0),12),a=own(A).find(c=>c.pc===pc&&c.q===q),b=own(B).find(c=>c.pc===pc&&c.q===q);
   let c=a||b;if(!c){const k=key(pc,q);c=make(k.t,q)}return{c,q,i,t:a&&b?'both':a?'old':b?'new':''}}));
 let WD=[];
@@ -271,13 +312,14 @@ function paint(){
   WD=wedges();
   $('wheel').innerHTML='<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2=".45"><stop offset=".5" stop-color="var(--old)"/><stop offset=".5" stop-color="var(--new)"/></linearGradient></defs>'
   +WD.map((w,n)=>{const a=ANG(w.i),[x,y]=pol(w.q==='M'?201:133,a);return`<path data-c="${n}" d="${arc(...R[w.q],a-15,a+15)}" style="fill:${{both:'url(#g2)',old:'var(--old)',new:'var(--new)'}[w.t]||'var(--pale)'}"/><text x="${x}" y="${y}" font-size="${w.q==='M'?27:21}" style="fill:${w.t?'#fff':'var(--soft)'}">${w.c.name}</text>`}).join('')
-  +`<path id="ra" d="${arc(238,102,-45,45)}"/><path id="rb" d="${arc(238,102,ANG(col(B))-45,ANG(col(B))+45)}"/><line id="trace"/><path id="hot"/>`
+  +`<path id="ra" d="${arc(238,102,ANG(col(A))-45,ANG(col(A))+45)}"/><path id="rb" d="${arc(238,102,ANG(col(B))-45,ANG(col(B))+45)}"/><line id="trace"/><g id="route"></g><path id="hot"/>`
   +`<text id="hub" y="-10" style="font-size:36px;font-weight:700;fill:var(--ink)"></text><text id="hub2" y="24" style="font-size:16px;fill:var(--soft)"></text>`
   +(([x,y])=>`<g id="knob"><circle cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y}">${B.t+(B.q==='m'?'m':'')}</text></g>`)(pol(243,ANG(col(B))));
+  drawRoute();
 }
 let drag=false;
 $('wheel').onpointerdown=e=>{if(e.target.closest('#knob')){e.preventDefault();drag=true;stop();$('wheel').setPointerCapture(e.pointerId)}};
-$('wheel').onpointermove=e=>{if(!drag)return;const r=$('wheel').getBoundingClientRect(),a=Math.atan2(e.clientX-r.x-r.width/2,-(e.clientY-r.y-r.height/2))*180/Math.PI,c=mod(Math.round(a/30)+col(A),12),pc=mod(c*7-(S.bq==='m'?3:0),12);
+$('wheel').onpointermove=e=>{if(!drag)return;const r=$('wheel').getBoundingClientRect(),a=Math.atan2(e.clientX-r.x-r.width/2,-(e.clientY-r.y-r.height/2))*180/Math.PI,c=mod(Math.round(a/30)+view,12),pc=mod(c*7-(S.bq==='m'?3:0),12);
   if(pc!==S.b&&!(pc===S.a&&S.bq===S.aq)){S.b=pc;S.pick='';change()}};
 $('wheel').onpointerup=$('wheel').onpointercancel=e=>{if(drag){drag=false;$('wheel').dataset.d=1;setTimeout(()=>delete $('wheel').dataset.d,50)}};
 $('wheel').onclick=e=>{const p=e.target.closest('path[data-c]');if(p&&!$('wheel').dataset.d){stop(true);step=-1;play(WD[p.dataset.c].c)}};
@@ -316,9 +358,10 @@ function show(){
   $('hub').textContent=c.name;$('hub2').textContent=j?{old:'old key',both:'on the way',new:'new key'}[j.tag]:'';
   document.documentElement.style.setProperty('--m',j?{old:0,both:.5,new:1}[j.tag]:.5);
   $('hot').setAttribute('d',arc(...R[rq(c)],ANG(col(c))-15,ANG(col(c))+15));
-  const t=$('trace');if(pv&&col(pv)!==col(c)){const p=pol(92,ANG(col(pv))),q=pol(92,ANG(col(c)));['x1','y1','x2','y2'].forEach((k,i)=>t.setAttribute(k,[...p,...q][i]));t.style.display='';t.style.opacity=.28}else t.style.display='none';
+  const t=$('trace');if(!trip&&pv&&col(pv)!==col(c)){const p=pol(92,ANG(col(pv))),q=pol(92,ANG(col(c)));['x1','y1','x2','y2'].forEach((k,i)=>t.setAttribute(k,[...p,...q][i]));t.style.display='';t.style.opacity=.28}else t.style.display='none';
   document.querySelectorAll('#strip button').forEach((b,i)=>b.classList.toggle('on',i===step));
-  $('say').textContent=j?words(j,step):`${c.name}: ${c.notes.join(' ')}. In ${A.name} it is ${num(c,A)}, in ${B.name} it is ${num(c,B)}.`;
+  const home=trip&&trip.leg===trip.stops.length-1&&step===J.length-1?` We are back in ${B.name}, where we started.`:'';
+  $('say').textContent=j?words(j,step)+home:`${c.name}: ${c.notes.join(' ')}. In ${A.name} it is ${num(c,A)}, in ${B.name} it is ${num(c,B)}.`;
   const lit={[48+(c.bass??c.pc)]:c.bass===undefined?c.root:c.notes[2]};vs.forEach(v=>lit[v.m]=v.n);
   document.querySelectorAll('#keys i').forEach(k=>{const n=lit[k.dataset.m];k.className=k.className[0]+(n?inKey(n,A)?' lit':' giv':'');k.textContent=n||''});
 }
@@ -337,14 +380,14 @@ function render(){
   $('jt').textContent=`${A.name} to ${B.name}`+(S.after==='back'?', and back':'');
   $('strip').innerHTML=J.map((j,i)=>`<button class="${j.tag}" data-i="${i}"><b>${j.c.name}</b><dl><dt>in ${A.t+(A.q==='m'?'m':'')}</dt><dd>${j.why==='six'?num({...j.c,q:B.q},A):num(j.c,A)}</dd><dt>in ${B.t+(B.q==='m'?'m':'')}</dt><dd>${num(j.c,B)}${j.why==='six'?', 5th in bass':''}</dd></dl>${j.c.notes.map(n=>`<span${inKey(n,A)?'':' class="x"'}>${n}</span>`).join('')}</button>`).join('');
   $('ho').innerHTML=`${at(A,0,A.q).name}<small>Play the old home</small>`;$('hn').innerHTML=`${at(B,0,B.q).name}<small>Play the new home</small>`;
-  $('sound').value=S.sound;$('vol').value=S.vol;$('len').value=S.len;$('lenv').textContent=(+S.len).toFixed(1)+' s';$('settle').checked=S.settle;
+  $('sound').value=S.sound;$('vol').value=S.vol;$('len').value=S.len;$('lenv').textContent=(+S.len).toFixed(1)+' s';$('settle').checked=S.settle;tripWords();
 }
 // redraw after any choice, resting on the step where the bridge happens
-function change(){save();setup();step=Math.min(J.findIndex(j=>j.why==='home0'||j.why==='homeagain')+(S.settle?4:1),J.length-1);
+function change(){save();setup();if(viewKey!==S.a+S.aq){view=col(A);viewKey=S.a+S.aq}step=Math.min(J.findIndex(j=>j.why==='home0'||j.why==='homeagain')+(S.settle?4:1),J.length-1);
   let v=null,p=null;J.slice(0,step+1).forEach(j=>{v=lead(j.c,v,p);last=p;p=j.c});vs=v;cur=p;render();show()}
 /* ---------- events ---------- */
 const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset,b)};
-for(const k of['method','ending','after'])on(k,b=>{stop();S[k]=b.v;S.pick='';change();$(k).querySelector(`[data-v="${b.v}"]`)?.focus();start()});
+for(const k of['method','ending','after'])on(k,b=>{const going=trip&&k!=='after';stop();S[k]=b.v;S.pick='';change();$(k).querySelector(`[data-v="${b.v}"]`)?.focus();going?around(true):start()});
 on('pivots',b=>{stop();S.pick=b.n;change();start()});
 on('ex',b=>{const x=EX[+b.i];stop();S.aq='M';S.b=mod(S.a+x[1],12);S.bq=x[2];S.method=x[3];S.ending=x[4];S.after='stay';S.pick='';change();$('ex').children[+b.i].focus();start()});
 on('strip',b=>{stop(true);step=+b.i;play(J[step].c)});
@@ -352,17 +395,17 @@ $('ka').onchange=e=>{stop();S.a=parseInt(e.target.value);S.aq=e.target.value.sli
 $('kb').onchange=e=>{stop();S.b=parseInt(e.target.value);S.bq=e.target.value.slice(-1);S.pick='';change()};
 $('swap').onclick=()=>{stop();[S.a,S.b,S.aq,S.bq]=[S.b,S.a,S.bq,S.aq];S.pick='';change()};
 $('settle').onchange=e=>{stop();S.settle=e.target.checked;change()};
-const toggle=()=>job?stop():start();$('play').onclick=toggle;
+const toggle=()=>job?stop():start();$('play').onclick=toggle;$('round').onclick=()=>trip?stop():around();
 const old=()=>{stop(true);step=J.findIndex(j=>j.why==='home0');play(at(A,0,A.q),0,3)},nu=()=>{stop(true);step=-1;play(at(B,0,B.q),0,3);document.documentElement.style.setProperty('--m',1)};
 $('ho').onclick=old;$('hn').onclick=nu;
 $('sound').onchange=e=>{S.sound=e.target.value;save();if(ac)hush(ac.currentTime);if(!job)play(cur)};
 $('vol').oninput=e=>{S.vol=+e.target.value;setVol();save()};
-$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save()};
+$('len').oninput=e=>{S.len=+e.target.value;$('lenv').textContent=S.len.toFixed(1)+' s';save();tripWords()};
 const shift=d=>{stop();S.b=mod(S.b+7*d,12);if(S.b===S.a&&S.bq===S.aq)S.b=mod(S.b+7*d,12);S.pick='';change()};
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
   const k=e.key.toLowerCase();
-  if(k==='p')toggle();else if(k==='o')old();else if(k==='n')nu();
+  if(k==='p')toggle();else if(k==='a')$('round').click();else if(k==='o')old();else if(k==='n')nu();
   else if(k==='arrowright'){e.preventDefault();shift(1)}else if(k==='arrowleft'){e.preventDefault();shift(-1)}
 });
 change();
