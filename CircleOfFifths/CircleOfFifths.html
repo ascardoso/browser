@@ -51,7 +51,7 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
 #ladder .in{background:var(--ink);color:var(--panel);font-weight:600;border-radius:4px}
 #ladder .drop{outline:2px dashed var(--soft);outline-offset:-2px;border-radius:4px}
 #ladder small{display:block;font-size:13px;font-weight:400}
-#keys{position:relative;height:clamp(110px,15vw,170px);background:#22101a;border-top:7px solid var(--pull);border-radius:0 0 6px 6px;overflow:hidden;touch-action:manipulation}
+#keys{position:relative;height:clamp(64px,14vh,130px);background:#22101a;border-top:7px solid var(--pull);border-radius:0 0 6px 6px;overflow:hidden;touch-action:manipulation}
 #keys i{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;font-style:normal;font-size:clamp(13px,1.5vw,17px);font-weight:600;padding-bottom:6px;cursor:pointer;white-space:nowrap}
 #keys .w{height:100%;background:#fffaf3;border-right:1px solid #22101a;color:#fff}
 #keys .b{height:62%;background:#22101a;z-index:1;border-radius:0 0 3px 3px;color:#fff}
@@ -79,6 +79,23 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
 .panel #seq button,.panel #play{background:var(--f,var(--ink))}
 @media(max-width:860px){.top,#now{grid-template-columns:minmax(0,1fr)}svg{max-width:540px}}
 @media(max-width:480px){#pads button{padding:6px 10px;grid-template-columns:2.2em minmax(0,1.2fr) minmax(0,1.2fr) auto;font-size:15px}.seg button{padding:8px 9px}#paths button{padding:8px 7px;font-size:16px}}
+/* one screen: the keyboard stays docked, and the wheel shrinks to fit the window above it */
+html{scroll-padding-bottom:calc(clamp(64px,14vh,130px) + 70px)}
+#dock{position:sticky;bottom:0;z-index:5;background:var(--panel);border-top:2px solid var(--line);padding:0 max(4vw,16px) 8px}
+#dock>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center}
+#kname{font-size:clamp(20px,2.4vw,32px);line-height:1.1;overflow-wrap:anywhere}
+@media(max-width:860px){#dock>div{grid-template-columns:minmax(0,1fr);position:relative}#kname{position:absolute;top:6px;left:0;font-size:18px;opacity:.75}}
+@media(min-width:861px){
+.band:first-of-type{padding-block:12px}
+.top{align-items:start}
+#wheel{max-width:clamp(300px,calc(86vh - 262px),620px)}
+.top h1{font-size:clamp(22px,2.15vw,30px)}#paths button,#tour{font-size:15px;padding-inline:7px}.top h1+p{font-size:15px;line-height:1.35}
+.top button,.top select{min-height:38px;padding-block:4px}.top label{min-height:38px}
+.top .row{margin-top:8px!important}
+#why{margin-top:4px!important}#dirw{margin:4px auto!important;min-height:2.7em!important;font-size:14px;line-height:1.35}
+#pads{margin:8px 0;gap:3px}#pads button{min-height:clamp(29px,4.6vh,46px);padding-block:2px}
+}
+@media(min-width:1200px){#wheel{max-width:clamp(300px,calc(86vh - 220px),620px)}}
 </style>
 </head>
 <body>
@@ -112,8 +129,6 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
   <div><p class="small" id="how"></p><div id="ladder"></div></div>
 </div>
 <p class="small" id="moved"></p>
-<svg id="moves" aria-hidden="true"></svg>
-<div id="keys" aria-hidden="true"></div>
 <div class="row" style="margin-top:14px;gap:8px 20px">
   <div class="seg" id="voice" role="group" aria-label="Voicing"></div>
   <div class="seg" id="style" role="group" aria-label="How notes are played"></div>
@@ -151,6 +166,8 @@ input{accent-color:var(--home)}input[type=range]{width:120px;height:44px}input[t
 <p class="small" style="margin-top:18px">Your altered notes are also used by the altered progression above, by the Across path, and by the Around path when key changes are prepared.</p>
 <p class="small" style="margin-top:28px">For chords that come from outside the key, see <a href="../AlteredChords/AlteredChords.html" style="color:inherit">Altered chords</a> and <a href="../ChromaticMediants/ChromaticMediants.html" style="color:inherit">Chromatic mediants</a>. C and Am share their notes, while C and Cm share a home note: <a href="../Modulation/Modulation.html" style="color:inherit">Modulation</a> uses both to change key. To hear how each note travels from chord to chord, see <a href="../VoiceLeading/VoiceLeading.html" style="color:inherit">Voice leading</a>.</p>
 </section>
+
+<div id="dock"><div><b id="kname" aria-hidden="true"></b><div><svg id="moves" aria-hidden="true"></svg><div id="keys" aria-hidden="true"></div></div></div></div>
 
 <script>
 {
@@ -216,6 +233,7 @@ const KEEP={3:[0,1,2],4:[1,2,3],5:[1,2,3,4],6:[2,3,4,5],7:[1,3,4,6]};
 function voicing(c){
   const bass=c.bass||48+pcOf(c.root); // a tritone swap sets its own bass, so it slides home by a half step in every key
   if(c.tri)return tri=glide(tri,c);
+  if(c.up&&S.voice==='stack'&&c.iv.length<5)return c.iv.map(v=>c.up+v); // bigger chords would run off the keyboard
   if(S.voice==='stack'&&!c.lead)return c.iv.map(v=>bass+v);
   const pcs=(c.keep||KEEP[c.iv.length]).map(j=>(bass+c.iv[j])%12).sort((a,b)=>a-b); let best,cost=1e9;
   for(let r=0;r<pcs.length;r++){
@@ -349,13 +367,18 @@ function relation(q,i,c){
    :q===2&&!mn?{8:`Borrowed from ${other}.`,9:'Home turned minor.'}[o]:'';
   return `${say||`Outside ${keyName(S.key)}.`} ${sh.length?`It shares the note${sh.length>1?'s':''} ${list(sh)}`:'It shares no notes'} with the ${h.name} chord.`;
 }
-const PATHS={around:['Around','Play around the wheel'],zigzag:['Zigzag','Play the zigzag'],triangle:['Triangle','Play the triangle'],square:['Square','Play the square'],across:['Across','Play straight across']};
+const PATHS={scale:['In key','Play all 7 chords'],around:['Around','Play around the wheel'],zigzag:['Zigzag','Play the zigzag'],triangle:['Triangle','Play the triangle'],square:['Square','Play the square'],across:['Across','Play straight across']};
 if(!PATHS[S.path])S.path='around';
 // a path is a list of {at: wedge, b: beats, c: makes the chord, turn: move to the next key first, skip: not drawn}
 function route(){
   const k=S.key,g=sg(),R=ringOf(),w=(q,i)=>[q,mod(i,12)];
   const T=(q,i,b,say)=>({at:w(q,i),b,c:()=>Object.assign(wedgeChord(q,i),{tri:true,say})});
   const home=(i,b,x)=>({at:w(R,i),b,c:()=>Object.assign(byDeg(0),{at:w(R,S.key),lead:S.path==='across'||S.prep}),...x});
+  if(S.path==='scale'){
+    // the seven chords of the key in order, then home an octave up; stacked chords climb instead of dropping back
+    const ds=minor()&&S.harm?[0,1,2,3,7,5,8,0]:[0,1,2,3,4,5,6,0];
+    return ds.map((d,j)=>{const [q,o]=M().at[d];return {at:w(q,k+o),b:2,skip:true,c:()=>Object.assign(byDeg(d),{up:48+pcOf(tonic(S.key))+(j===7?12:steps(d>6)[deg(d)])})}});
+  }
   if(S.path==='zigzag')return [...Array(25)].map((_,n)=>T(n%2?3-R:R,k-(R===2&&n%2?(n+1)/2:n>>1),2,n===24?'Home again, one octave higher than it began.':n?`Step ${n} of 24. Two notes stay and one moves.`:'The start. Watch the piano: one note will move at a time.'));
   if(S.path==='triangle'||S.path==='square'){
     const three=S.path==='triangle',n=three?3:4;
@@ -387,13 +410,16 @@ function drawPath(){
   $('dots').innerHTML=[...new Set(p.map(String))].map(x=>{const a=x.split(',').map(Number),[X,Y]=xy(a).split(' '),here=last&&String(last)===x;return `<circle cx="${X}" cy="${Y}" r="${here?10:5}"/>`}).join('');
 }
 function pathText(){
-  const k=S.key,R=ringOf(),n=(q,i)=>[KEYS,MIN][q-1][mod(i,12)],g=sg();
-  return {around:`Clockwise, each step goes up a ${g>0?'fifth':'fourth'}: ${[0,1,2,3].map(x=>n(R,k+x*g)).join(', ')}. `+(S.prep?'A chord both keys share, then the new V7, leads into each one.':'Neighbouring keys differ by one note.'),
+  const k=S.key,R=ringOf(),n=(q,i)=>[KEYS,MIN,DIM][q-1][mod(i,12)],g=sg();
+  return {scale:`Every chord of ${keyName(k)} in order: ${route().map(e=>e.c().name).join(', ')}.`,
+   around:`Clockwise, each step goes up a ${g>0?'fifth':'fourth'}: ${[0,1,2,3].map(x=>n(R,k+x*g)).join(', ')}. `+(S.prep?'A chord both keys share, then the new V7, leads into each one.':'Neighbouring keys differ by one note.'),
    zigzag:`Voice leading: ${route().slice(0,5).map(e=>n(...e.at)).join(', ')} and on through all 24 major and minor chords. Only one note moves each time.`,
    triangle:`Chromatic mediants, a major third apart: ${[0,4,8,0].map(x=>n(R,k+x)).join(', ')}. One note stays, two slide a half step.`,
    square:`Chromatic mediants, a minor third apart: ${[0,-3,-6,-9,0].map(x=>n(R,k+x)).join(', ')}. One note stays, two slide.`,
    across:`Tritone swap: ${five().name} goes home, then ${across().name} takes its place. They share ${list(guide())}.`}[S.path];
 }
+
+const tourLabel=()=>S.path==='around'&&S.ext===3&&!S.prep?`Play 12 ${S.mode} triads`:PATHS[S.path][1];
 
 /* ---------- page ---------- */
 const W=[0,2,4,5,7,9,11];
@@ -402,7 +428,7 @@ $('keys').innerHTML=[...Array(36)].map((_,j)=>{const m=48+j,w=W.indexOf(j%12),o=
 $('keys').onpointerdown=e=>{const m=+e.target.dataset?.m;if(m){audio();note(m,ac.currentTime+.01,1.4,.25)}};
 function showNow(){
   const c=cur,d=c.d;
-  $('name').textContent=c.name;
+  $('name').textContent=$('kname').textContent=c.name;
   $('about').textContent=c.say?c.say:d<0?`Not one of the chords of ${keyName(S.key)}. Compare how it sounds next to them.`:`${NUM(d)} in ${keyName(S.key)}. ${M().about[d]}`;
   $('next').innerHTML=d<0||touring?'':'<span class="small">Often goes to</span>'+NEXT(d).map(n=>`<button data-d="${n}">${byDeg(n).name}</button>`).join('');
   const n=c.iv.length, played=new Set(midi.map(m=>m%12)), miss=c.notes.filter(x=>!played.has(pcOf(x)));
@@ -483,7 +509,7 @@ function render(){
   seg('mode',S.mode,[['major','Major'],['minor','Minor']]); seg('harm',S.harm?'h':'n',[['n','Natural'],['h','Harmonic']]); $('harm').hidden=!minor();
   seg('dir',S.dir,[['fifths','Fifths'],['fourths','Fourths']]);
   seg('paths',S.path,Object.entries(PATHS).map(([v,a])=>[v,a[0]])); $('prep').checked=S.prep; $('prepl').hidden=S.path!=='around';
-  if(!touring)$('tour').textContent=PATHS[S.path][1];
+  if(!touring)$('tour').textContent=tourLabel();
   const g=sg(), sm=minor()?'m':'', sc=scale(k), nb=x=>tonic(mod(x,12))+sm;
   $('dirw').textContent=pathText(); drawPath();
   $('why').textContent=!minor()?`${MIN[k].slice(0,-1)} minor uses these same seven chords, with ${MIN[k]} as home.`
@@ -512,7 +538,7 @@ function render(){
 
 /* ---------- progression ---------- */
 let playing=false,touring=0,timer=0,due=0,wait=[];
-function stop(){clearTimeout(timer);wait.forEach(clearTimeout);wait=[];if(playing&&ac)hush(ac.currentTime);playing=false;touring=0;step=-1;trail=[];drawPath();$('tour').textContent=PATHS[S.path][1];$('play').textContent='Play';document.querySelectorAll('#seq .on').forEach(b=>b.classList.remove('on'))}
+function stop(){clearTimeout(timer);wait.forEach(clearTimeout);wait=[];if(playing&&ac)hush(ac.currentTime);playing=false;touring=0;step=-1;trail=[];drawPath();$('tour').textContent=tourLabel();$('play').textContent='Play';document.querySelectorAll('#seq .on').forEach(b=>b.classList.remove('on'))}
 let way=[],wi=0;
 function tourTick(){
   if(wi>=way.length)return stop();

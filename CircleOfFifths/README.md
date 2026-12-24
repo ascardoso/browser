@@ -2,6 +2,8 @@
 
 A playable circle of fifths for hearing the chords of every major and minor key, and why some of them want to move. A single HTML file with nothing to install. Its only outside request is for a Google Font, and it works without it.
 
+The piano keyboard stays at the bottom of the window with the name of the chord, so you can watch the notes wherever you are on the page. On a computer, the wheel shrinks to fit above it.
+
 **[Open it online](https://ascardoso.github.io/browser/CircleOfFifths/CircleOfFifths.html)**
 
 ## The wheel
@@ -18,9 +20,11 @@ A playable circle of fifths for hearing the chords of every major and minor key,
 | Yellow | Away |
 | Red | Tension |
 
-## Paths across the wheel
+## Playing a key, and paths across the wheel
 
-Choose a path under the wheel and press play. The route is dotted on the wheel and fills in as the chords sound. Each path is one idea about harmony:
+Choose **In key** under the wheel and press **Play all 7 chords** to hear every chord of the key in order, ending on home. In C major that is C, Dm, Em, F, G, Am, Bdim, C. It follows the chord size you choose, and in harmonic minor it uses the raised chords: Am, Bdim, C, Dm, E, F, G♯dim, Am.
+
+The other choices are paths. The route is dotted on the wheel and fills in as the chords sound. Each path is one idea about harmony:
 
 | Path | Idea | Starting in C major |
 |---|---|---|
@@ -30,14 +34,14 @@ Choose a path under the wheel and press play. The route is dotted on the wheel a
 | Square | Chromatic mediants, a minor third apart | C, E♭, F♯, A, C |
 | Across | Altered chords and the tritone swap | G7, C, G7, D♭7, C (G7 with your altered notes) |
 
-- **Around** moves the home chord from key to key. Tick **Prepare each key change** to make it a real modulation: a chord both keys share comes first, then the V7 of the new key, as in C, Em, D7, G. Those two chords make the new key feel like home. More in [Modulation](../Modulation/).
+- **Around** moves the home chord from key to key. With triads chosen and key changes not prepared, it plays all 12 major triads, or all 12 minor ones. Tick **Prepare each key change** to make it a real modulation: a chord both keys share comes first, then the V7 of the new key, as in C, Em, D7, G. Those two chords make the new key feel like home. More in [Modulation](../Modulation/).
 - **Zigzag** keeps two notes of each chord and moves the third. After 24 steps it is home again, an octave higher. Few songs follow the whole route, but plenty use a piece of it. More in [Voice Leading](../VoiceLeading/).
 - **Triangle** and **Square** go to chords of the same kind as home, a third away and from outside the key. One note stays and two slide, so the change is surprising but smooth. The key centres of John Coltrane's "Giant Steps" are a major third apart, like the corners of the Triangle. More in [Chromatic Mediants](../ChromaticMediants/).
 - **Across** swaps V7 for the chord opposite it. G7 and D♭7 both contain B and F, the two notes that pull towards C, so either can lead home. Jazz players often make this swap in a ii–V–I.
 
 Voice leading explains the others. It is not a type of chord or progression, but how the notes travel between any two chords. Mediants sound smooth because one note stays, and the tritone swap works because B and F stay put.
 
-Arrows above the piano show which notes move and which stay. They appear on the paths, in progressions with chords from outside the key, and on any chords when **Smooth** is chosen. Around shows them only with Smooth or with prepared key changes.
+Arrows above the piano show which notes move and which stay. They appear on the paths, in progressions with chords from outside the key, and on any chords when **Smooth** is chosen. In key shows them only with Smooth, and Around only with Smooth or with prepared key changes.
 
 ## Building chords
 
