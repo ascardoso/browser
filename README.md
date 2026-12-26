@@ -54,19 +54,20 @@ Start here. Each project adds something to the ones before it: one wave, two wav
 
 ### Music theory
 
-A separate path, also from simplest to most complex: name one chord, see the chords in a key, put them in order, connect them smoothly, colour them, leave the key, then use it all in jazz. You can start here without doing the sound projects first.
+A separate path, also from simplest to most complex: name one chord, see the chords in a key, turn any chord to a new root, put them in order, connect them smoothly, colour them, leave the key, then use it all in jazz. You can start here without doing the sound projects first.
 
 | Project | What it does | Open |
 |---|---|---|
 | 1. [MIDI Chord Keyboard](VisualKeyboard/) | Names the chord you are playing in real time, from a MIDI keyboard, the on-screen piano or the computer keyboard. A full 88-key version too. | [`MIDI Chord Keyboard.html`](VisualKeyboard/MIDI%20Chord%20Keyboard.html), [`MIDI_Chord_Keyboard_88.html`](VisualKeyboard/MIDI_Chord_Keyboard_88.html) |
 | 2. [Circle of Fifths](CircleOfFifths/) | A wheel that plays the chords of every major and minor key, by fifths or fourths. Build triads up to 13ths, compare natural and harmonic minor, and hear why chords resolve. | [`CircleOfFifths.html`](CircleOfFifths/CircleOfFifths.html) |
-| 3. [Chord Lab](ChordLab/) | A chord progression builder: pick a key, tap chords onto a strip, rearrange and hear them. Versions with voicings and MIDI export. | [`Chord Lab.html`](ChordLab/Chord%20Lab.html) |
-| 4. [Voice Leading](VoiceLeading/) | Chords as singers' lines. Drag the notes, hear each voice alone, and compare smooth moves with sliding blocks and jumps. Parallel fifths and octaves light up. | [`VoiceLeading.html`](VoiceLeading/VoiceLeading.html) |
-| 5. [Altered Chords](AlteredChords/) | Bend a note without leaving the key: borrowed chords, secondary dominants, the Neapolitan and augmented sixths. Swap plain and altered while it plays, and see where each altered note goes. | [`AlteredChords.html`](AlteredChords/AlteredChords.html) |
-| 6. [Chromatic Mediants](ChromaticMediants/) | Chords a third apart from different keys, drawn as triangles and squares on the circle of fifths. See which note stays and which move, and hear the colour change. | [`ChromaticMediants.html`](ChromaticMediants/ChromaticMediants.html) |
-| 7. [Modulation](Modulation/) | Moving home from one key to another. See the chords two keys share, travel by a shared, borrowed or altered chord, and test whether the new key convinces you. | [`Modulation.html`](Modulation/Modulation.html) |
-| 8. [Changes Coach](ChangesCoach/) | A patient piano practice page for jazz chord changes. Type a tune's chords, play them, and get hints only after you've had time to think. | [`Changes coach.html`](ChangesCoach/Changes%20coach.html) |
-| 9. [Walking Bass](WalkingBass/) | A rule-based jazz walking bass generator with swing and humanization, plus piano comping and ride cymbal. A live browser page and a Python script that writes MIDI files. | [`Walking bass, live chord comp.html`](WalkingBass/Walking%20bass,%20live%20chord%20comp.html), [`walking_bass.py`](WalkingBass/walking_bass.py) |
+| 3. [Chord Shapes](ChordShapes/) | Each kind of chord is one fixed shape on the wheel. Turn it to any root, and the piano shows the keys and how your hand gets there. Play paths around the wheel, then test yourself with the keys dark. | [`ChordShapes.html`](ChordShapes/ChordShapes.html) |
+| 4. [Chord Lab](ChordLab/) | A chord progression builder: pick a key, tap chords onto a strip, rearrange and hear them. Versions with voicings and MIDI export. | [`Chord Lab.html`](ChordLab/Chord%20Lab.html) |
+| 5. [Voice Leading](VoiceLeading/) | Chords as singers' lines. Drag the notes, hear each voice alone, and compare smooth moves with sliding blocks and jumps. Parallel fifths and octaves light up. | [`VoiceLeading.html`](VoiceLeading/VoiceLeading.html) |
+| 6. [Altered Chords](AlteredChords/) | Bend a note without leaving the key: borrowed chords, secondary dominants, the Neapolitan and augmented sixths. Swap plain and altered while it plays, and see where each altered note goes. | [`AlteredChords.html`](AlteredChords/AlteredChords.html) |
+| 7. [Chromatic Mediants](ChromaticMediants/) | Chords a third apart from different keys, drawn as triangles and squares on the circle of fifths. See which note stays and which move, and hear the colour change. | [`ChromaticMediants.html`](ChromaticMediants/ChromaticMediants.html) |
+| 8. [Modulation](Modulation/) | Moving home from one key to another. See the chords two keys share, travel by a shared, borrowed or altered chord, and test whether the new key convinces you. | [`Modulation.html`](Modulation/Modulation.html) |
+| 9. [Changes Coach](ChangesCoach/) | A patient piano practice page for jazz chord changes. Type a tune's chords, play them, and get hints only after you've had time to think. | [`Changes coach.html`](ChangesCoach/Changes%20coach.html) |
+| 10. [Walking Bass](WalkingBass/) | A rule-based jazz walking bass generator with swing and humanization, plus piano comping and ride cymbal. A live browser page and a Python script that writes MIDI files. | [`Walking bass, live chord comp.html`](WalkingBass/Walking%20bass,%20live%20chord%20comp.html), [`walking_bass.py`](WalkingBass/walking_bass.py) |
 
 ### Emergence, visuals and science
 
