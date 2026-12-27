@@ -25,7 +25,7 @@ The root and kind you pick here also set the key for the other two tabs. Minor, 
 
 ## Key
 
-The wheel from [Circle of Fifths](../CircleOfFifths/), with key signatures around the rim and rings of major, minor and diminished chords. Tap any chord to play it, or drag to change key. Switch between major and minor, or turn on 7ths. Going back to Chords, or on to Paths, keeps the key you chose here.
+The wheel from [Circle of Fifths](../CircleOfFifths/), with key signatures around the rim and rings of major, minor and diminished chords. The slice at the bottom is marked 6♯/6♭, because F♯ major and G♭ major are the same keys on the piano. Tap any chord to play it, or drag to change key. Switch between major and minor, or turn on 7ths. Going back to Chords, or on to Paths, keeps the key you chose here.
 
 Here the colours show what a chord does in the key: blue is home, yellow is away and red is tension. Chords from outside the key are plum on the piano. In minor, the fifth chord on the buttons is the major V, as in harmonic minor.
 
