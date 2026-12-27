@@ -4,7 +4,7 @@ A turning wheel that shows how to play any chord. Put the 12 notes in circle of 
 
 It fits on one screen on a phone (upright or sideways), a tablet or a computer.
 
-## Shapes
+## Chords
 
 - Drag the shape to any root, or tap a note. It plays when you let go.
 - There are ten kinds of chord: major, minor, 7, maj7, m7, m7♭5, dim, dim7, aug and sus4. Changing the kind bends the shape. From major to minor, only one point moves.
@@ -19,24 +19,66 @@ It fits on one screen on a phone (upright or sideways), a tablet or a computer.
 
 Above the piano, an arrow is a note that moves and a dot is one that stays. When the two chords have different sizes, a plus is a note to add and a cross is one to lift.
 
+The root and kind you pick here also set the key for the other two tabs. Minor, m7, m7♭5, dim and dim7 set a minor key, and the rest set a major one. The text above the tabs always shows the current key.
+
 ## Key
 
-The wheel from [Circle of Fifths](../CircleOfFifths/), with key signatures around the rim and rings of major, minor and diminished chords. Tap any chord to play it, or drag to change key. Switch between major and minor, or turn on 7ths.
+The wheel from [Circle of Fifths](../CircleOfFifths/), with key signatures around the rim and rings of major, minor and diminished chords. Tap any chord to play it, or drag to change key. Switch between major and minor, or turn on 7ths. Going back to Chords, or on to Paths, keeps the key you chose here.
 
 Here the colours show what a chord does in the key: blue is home, yellow is away and red is tension. Chords from outside the key are plum on the piano. In minor, the fifth chord on the buttons is the major V, as in harmonic minor.
 
+### Progressions
+
+Choose one from the menu and press **Play**. It plays in the current key and lights up each chord on the wheel, the buttons and the piano. Tick **Loop** to repeat it. Without Loop, a progression that ends away from home gets one last home chord.
+
+| Major | Chords |
+|---|---|
+| All seven chords | I ii iii IV V vi vii° I |
+| Pop | I V vi IV |
+| Doo-wop | I vi IV V |
+| Three chords | I IV V |
+| Jazz | ii V I |
+| Turnaround | I vi ii V |
+| Canon | I V vi iii IV I IV V |
+| Falling fifths | I IV vii° iii vi ii V I |
+| 12-bar blues | I I I I IV IV I I V IV I V, always as 7th chords |
+
+| Minor | Chords |
+|---|---|
+| All seven chords | i ii° III iv V VI VII i |
+| Andalusian | i VII VI V |
+| Minor pop | i VI III VII |
+| Rock | i VII VI VII |
+| Three chords | i iv V |
+| Jazz | ii° V i |
+| Falling fifths | i iv VII III VI ii° V i |
+| Minor blues | i i i i iv iv i i VI V i i |
+
+Turn on **7ths** to hear them as 7th chords.
+
 ## Paths
+
+Every path starts from the current key.
 
 | Path | What it does | Starting on C |
 |---|---|---|
 | Around | One step clockwise at a time, through all 12 keys | C, G, D, A and on |
-| Zigzag | Two notes stay and one moves, through all 24 major and minor chords | C, Am, F, Dm, B♭ and on |
+| Zigzag | Two notes stay and one moves, through all 24 major and minor chords. Each chord also fits the next key, so it prepares the move there | C, Am, F, Dm, B♭ and on |
 | Triangle | Chords a major third apart | C, E, A♭, C |
 | Square | Chords a minor third apart | C, E♭, F♯, A, C |
 | Across | Two 7th chords from opposite sides, both leading home | C, G7, C, D♭7, C |
-| In key | The seven chords of the key, in order | C, Dm, Em, F, G, Am, Bdim, C |
 
-**Slower**, **Faster** and **Loop** change how a path plays. Turn **Chords** off to watch the path on the turning shape instead of the chord wheel.
+Tick **In key** and the same paths stay inside the key:
+
+| Path, in key | Starting on C |
+|---|---|
+| Around | C, G, Dm, Am, Em, Bdim, F, C |
+| Zigzag | C, Am, F, Dm, Bdim, G, Em, C |
+| Triangle | C, Em, G, C |
+| Square | C, Em, G, Bdim, C |
+| Across | C, G7, C, Bdim, C |
+
+**Loop** repeats a path. It's off to begin with, and separate from the Loop in Key. **Key wheel** and **Chord wheel** choose which wheel you watch it on: the one from the Key tab, with whole chords, or the one from the Chords tab, with the notes inside each chord.
 
 ## Test
 
@@ -45,15 +87,16 @@ The piano goes dark and the shape stays where it was. You get a chord name: turn
 ## Other buttons
 
 - **Root position** always puts the root at the bottom. With it off, each chord uses the closest keys to the one before.
+- **Speed** is in Key and Paths, from 25 to 200 chords a minute. It sets how fast paths and progressions play and the gap between the two chords in **Hear**.
 - **Hear** plays the last change, and **Swap** goes back and forth between the two chords.
 
 ## Keyboard shortcuts
 
 | Key | Action |
 |---|---|
-| Left / right arrows | Turn the shape, or change key on the chord wheel |
+| Left / right arrows | Turn the shape, or change key on the key wheel |
 | Up / down arrows | Change the kind of chord |
-| 1 to 7 | Play the chords of the key, on the chord wheel |
+| 1 to 7 | Play the chords of the key, on the key wheel |
 | Space | Hear the last change |
 
 ## On an iPhone or iPad
