@@ -96,8 +96,9 @@ The quiz checks whether you know the shape or are only copying the lit keys. Cho
 ## Other buttons
 
 - **Root position** always puts the root at the bottom. With it off, each chord uses the closest keys to the one before.
-- **Speed** is in Key and Paths, from 25 to 200 chords a minute. It sets how fast paths and progressions play and the gap between the two chords in **Hear**.
-- **Hear** plays the last change, and **Swap** goes back and forth between the two chords.
+- **Speed** is in Key and Paths, from 25 to 200 chords a minute. It sets how fast paths and progressions play and the gap between the two chords in **Hear changes**.
+- **Hear changes** plays the chord you came from, then the one you're on. The piano and the wheel show each one as it sounds. Tapping a chord plays only that chord.
+- **Swap chords** goes back to the chord you came from. Press it again to return, to practise one change back and forth.
 
 ## Keyboard shortcuts
 
