@@ -19,7 +19,7 @@ It fits on one screen on a phone (upright or sideways), a tablet or a computer.
 
 Above the piano, an arrow is a note that moves and a dot is one that stays. When the two chords have different sizes, a plus is a note to add and a cross is one to lift.
 
-The root and kind you pick here also set the key for the other two tabs. Minor, m7, m7♭5, dim and dim7 set a minor key, and the rest set a major one. The text above the tabs always shows the current key.
+The root and kind you pick here also set the key for the other two tabs. Minor, m7, m7♭5, dim and dim7 set a minor key, and the rest set a major one. The blue badge and the text above the tabs always show the current key. In Key and Paths, the name beside the badge is the chord playing now.
 
 ## Key
 
