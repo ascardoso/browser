@@ -80,9 +80,18 @@ Tick **In key** and the same paths stay inside the key:
 
 **Loop** repeats a path. It's off to begin with, and separate from the Loop in Key. **Key wheel** and **Chord wheel** choose which wheel you watch it on: the one from the Key tab, with whole chords, or the one from the Chords tab, with the notes inside each chord.
 
-## Test
+## Quiz
 
-The piano goes dark and the shape stays where it was. You get a chord name: turn the shape in your head, then play the notes in any octave. **Show** gives the answer, and **Next** asks another. It counts how many you get without a miss.
+The quiz checks whether you know the shape or are only copying the lit keys. Choose a kind of chord in Chords, then press **Start quiz**. On a phone, it's the round **Quiz me** button by the wheel.
+
+1. You get a chord name. The piano goes dark, and the wheel still shows the chord before it.
+2. Turn the shape in your head to find the notes, then tap them on the piano, in any order and any octave. Right notes light up. A wrong one flashes with stripes.
+3. When you have them all, the wheel turns to the answer and the chord plays.
+
+- **Hear a hint** plays the chord you're looking for.
+- **Show answer** gives it to you, but doesn't count as right.
+- **Next chord** asks another. Choosing a different kind of chord changes the questions.
+- **Stop quiz** ends it. The score starts again next time.
 
 ## Other buttons
 
