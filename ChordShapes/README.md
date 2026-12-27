@@ -12,14 +12,16 @@ It fits on one screen on a phone (upright or sideways), a tablet or a computer.
 
 | Colour | Part of the chord |
 |---|---|
-| Blue | Root |
-| Yellow | 3rd (4th in sus4) |
-| Red | 5th |
-| Green | 7th |
+| Orange | Root |
+| Green | 3rd (4th in sus4) |
+| Purple | 5th |
+| Turquoise | 7th |
+
+These four colours always mean a part of a chord. Blue, yellow and red are only used for what a chord does in the key.
 
 Above the piano, an arrow is a note that moves and a dot is one that stays. When the two chords have different sizes, a plus is a note to add and a cross is one to lift.
 
-The root and kind you pick here also set the key for the other two tabs. Minor, m7, m7♭5, dim and dim7 set a minor key, and the rest set a major one. The blue badge and the text above the tabs always show the current key. In Key and Paths, the name beside the badge is the chord playing now.
+The root and kind you pick here also set the key for the other two tabs. Minor, m7, m7♭5, dim and dim7 set a minor key, and the rest set a major one. The badge and the text above the tabs always show the current key. The badge is orange, like the root. In Key and Paths, the large name just above the piano is the chord playing now.
 
 ## Key
 
@@ -58,11 +60,12 @@ Turn on **7ths** to hear them as 7th chords.
 
 ## Paths
 
-Every path starts from the current key.
+Every path starts from the current key. The dotted line on the wheel is its route, and the solid line shows the last few steps. Progressions in Key draw their route the same way.
 
 | Path | What it does | Starting on C |
 |---|---|---|
-| Around | One step clockwise at a time, through all 12 keys | C, G, D, A and on |
+| 5ths | The circle of fifths: clockwise, up a fifth each time, through all 12 keys | C, G, D, A and on |
+| 4ths | The circle of fourths: counterclockwise, up a fourth each time. It's the same step as V to I, over and over | C, F, B♭, E♭ and on |
 | Zigzag | Two notes stay and one moves, through all 24 major and minor chords. Each chord also fits the next key, so it prepares the move there | C, Am, F, Dm, B♭ and on |
 | Triangle | Chords a major third apart | C, E, A♭, C |
 | Square | Chords a minor third apart | C, E♭, F♯, A, C |
@@ -72,7 +75,8 @@ Tick **In key** and the same paths stay inside the key:
 
 | Path, in key | Starting on C |
 |---|---|
-| Around | C, G, Dm, Am, Em, Bdim, F, C |
+| 5ths | C, G, Dm, Am, Em, Bdim, F, C |
+| 4ths | C, F, Bdim, Em, Am, Dm, G, C |
 | Zigzag | C, Am, F, Dm, Bdim, G, Em, C |
 | Triangle | C, Em, G, C |
 | Square | C, Em, G, Bdim, C |
