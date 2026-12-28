@@ -119,6 +119,15 @@ The quiz checks whether you know the shape or are only copying the lit keys. Cho
 - **Next chord** asks another. Choosing a different kind of chord changes the questions.
 - **Stop quiz** ends it. The score starts again next time.
 
+## MIDI keyboard
+
+Press **MIDI** in Chords. On the web this needs Chrome or another browser with Web MIDI, and the browser asks for permission first. Safari doesn't have it, so the button is hidden there. A green dot means a keyboard is connected.
+
+- **Play a chord** and the wheel turns to it, in any octave or inversion. In Key and Paths, it shows what the chord does in the key. It knows the ten kinds of chord, and a 7, maj7 or m7 without its 5th.
+- **Quiz:** answer on your keys. When it's right, let go and the next question comes by itself.
+- **Play the sound here:** turn this off if your keyboard makes its own sound.
+- **Turn the wheel to the chord I play:** turn this off to play along without moving the wheel.
+
 ## Other buttons
 
 - **Root position** always puts the root at the bottom. With it off, each chord uses the closest keys to the one before.

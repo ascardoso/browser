@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Turning chord shapes</title>
-<meta name="claude:search" content="A chord wheel you can play. The 12 notes sit in circle of fifths order and each kind of chord is one fixed shape: drag the shape to any root and a piano keyboard shows the keys, with arrows for which notes move and which stay. The circle runs through 12 colours, and the root, 3rd, 5th and 7th each keep one colour at every turn, on the wheel and the piano. One screen, for phone, tablet and computer. A key view colours the seven chords of a key as home, away or tension, and paths play around and across the wheel. A quiz hides the keys and asks you to play a chord, and a tutorial plays through every mode. Also a chord finder or transposing wheel.">
+<meta name="claude:search" content="A chord wheel you can play. The 12 notes sit in circle of fifths order and each kind of chord is one fixed shape: drag the shape to any root and a piano keyboard shows the keys, with arrows for which notes move and which stay. The circle runs through 12 colours, and the root, 3rd, 5th and 7th each keep one colour at every turn, on the wheel and the piano. One screen, for phone, tablet and computer. A key view colours the seven chords of a key as home, away or tension, and paths play around and across the wheel. A quiz hides the keys and asks you to play a chord, and a tutorial plays through every mode. A MIDI keyboard can answer the quiz and turn the wheel. Also a chord finder or transposing wheel.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
 <style>
@@ -48,6 +48,19 @@ padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 
 @media (min-aspect-ratio:1/1){.tour #tour{grid-template:"ch tx x" auto "ft tx x" auto/auto minmax(0,1fr) auto;align-items:center;gap:6px 24px}#ttx{font-size:clamp(17px,1.5vw,21px);max-width:60ch}#tn{min-width:4.2em}}
 @media (min-aspect-ratio:1/1) and (min-height:561px) and (max-height:800px){.tour #info:not(.quizzing) #say{display:none}.tour #info{padding-top:0}.tour main{grid-template-rows:minmax(0,1fr) clamp(130px,28%,300px)}}
 @media (min-aspect-ratio:1/1) and (max-height:560px){.tour #tour{grid-template:"tx ft x" auto/minmax(0,1fr) auto auto;gap:4px 12px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}#tch{display:none}#ttx{font-size:15px;line-height:1.25;min-height:3.75em;display:grid;align-content:center}#tft button,#tx{min-height:36px;padding:2px 10px;font-size:15px}#tour #tnext{min-width:64px}#tn{min-width:3.4em;font-size:14px}.tour #info:not(.quizzing) #say,.tour #info #guide{display:none!important}.tour #tabs small{display:none}}
+</style><style>
+#extra{display:none;gap:6px;align-self:start;position:relative;z-index:1}#info[data-tab=shapes] #extra{display:flex;min-height:36px;margin-bottom:-46px}
+#extra button{margin:0!important}#midi{border-radius:22px;padding:4px 14px;min-height:36px}#midi.live::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c0);margin-right:7px}
+@media (min-width:601px) and (min-height:561px){#info[data-tab=shapes] #guide{min-height:36px;align-items:center}}
+@media (min-aspect-ratio:1/1) and (min-height:561px){#info[data-tab=shapes] #extra{margin-bottom:-54px}}
+@media (min-aspect-ratio:1/1) and (min-height:561px) and (max-height:720px){#info[data-tab=shapes] #extra{margin-bottom:-44px}}
+@media (max-width:600px),(max-height:560px){#info.quizzing[data-tab=shapes] #extra{display:none}}
+@media (max-width:600px) and (max-aspect-ratio:1/1){#info[data-tab=shapes] #extra{margin-bottom:-41px}#extra button{padding:4px 12px}}
+@media (min-aspect-ratio:1/1) and (max-height:560px){#info[data-tab=shapes] #extra{min-height:30px;margin-bottom:-35px}#midi{min-height:30px;font-size:14px}}
+.tour #info #extra{display:none}.tour #info[data-tab=shapes] #guide{min-height:0}#info.quizzing[data-tab=shapes] #say{min-height:2.7em}@media (max-aspect-ratio:1/1) and (min-width:601px){#info.quizzing{height:auto!important}}
+#keys .held{box-shadow:inset 0 0 0 4px var(--c0)}
+#mp{width:min(92vw,430px);border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);font:inherit}#mp::backdrop{background:#0008}#mp h2{margin:0 0 6px;font-size:24px;line-height:1.1}#mp p{margin:0 0 10px}
+#mp label{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer}#mp input{width:22px;height:22px;accent-color:var(--ink)}#mp div{display:flex;gap:8px;margin-top:12px}#mp button{flex:1;border-radius:8px}#mclose{background:var(--ink);color:var(--bg)}
 </style></head>
 <body>
 <style>#off{position:fixed;z-index:9;left:50%;top:max(72px,calc(env(safe-area-inset-top) + 12px));transform:translateX(-50%);width:min(92vw,520px);margin:0;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--bg);visibility:hidden;animation:late 0s 1.5s forwards}@keyframes late{to{visibility:visible}}</style>
@@ -111,7 +124,7 @@ h1{margin:0;font-size:clamp(30px,5vmin,60px);line-height:1;font-weight:700;white
 <style>.badge{background:var(--ink);color:var(--bg)}.mk{font-style:normal;font-size:1.05em;line-height:1;flex:none}.guide .mk{width:auto;height:auto;border-radius:0;font-size:17px;background:none}#say .mk{margin-right:6px;font-size:1.2em}#degs small .mk{margin-left:5px}</style>
 <style>#info #now{width:4.7em}@media (max-width:600px) and (max-aspect-ratio:1/1){#info #now{font-size:22px;width:102px}#info #name.badge{font-size:26px}}@media (max-width:380px){#info #now{font-size:19px;width:88px}#info #name.badge{font-size:22px}}@media (min-aspect-ratio:1/1) and (max-height:560px){#info #prog~#foot #now{font-size:17px;width:76px}#info #name.badge{font-size:24px}#info #deck{flex-basis:40%}}@media (min-aspect-ratio:1/1) and (max-height:560px) and (max-width:760px){#info #prog~#foot #now{font-size:14px;width:62px}#info #name.badge{font-size:20px}}</style>
 <div class="top"><span id="kb" class="badge" hidden></span><h1 id="name" class="badge" aria-live="polite">G</h1><div class="seg" id="tabs" role="group" aria-label="What to explore"><div><small id="cn">sets key</small><button id="shapes" aria-pressed="true" aria-describedby="cn">Chords</button></div><div><small id="kn">G major</small><button id="key" aria-pressed="false" aria-describedby="kn">Key</button></div><div><small id="pn">from G</small><button id="paths" aria-pressed="false" aria-describedby="pn">Paths</button></div></div></div>
-<div id="types" class="grid" role="group" aria-label="Kind of chord"><button id="t0" aria-pressed="true">Major</button><button id="t1" aria-pressed="false">Minor</button><button id="t2" aria-pressed="false">7</button><button id="t3" aria-pressed="false">maj7</button><button id="t4" aria-pressed="false">m7</button><button id="t5" aria-pressed="false">m7♭5</button><button id="t6" aria-pressed="false">dim</button><button id="t7" aria-pressed="false">dim7</button><button id="t8" aria-pressed="false">aug</button><button id="t9" aria-pressed="false">sus4</button></div><div id="degs" class="grid" role="group" aria-label="Chords of the key" hidden></div><div id="trips" class="grid" role="group" aria-label="Paths around the wheel" hidden></div><button id="learn2">Tutorial</button><div id="guide" class="guide"></div><div id="opts" class="row" hidden><div><span id="guide2" class="guide"></span><label><input type="checkbox" id="inkey">In key</label><label><input type="checkbox" id="loop">Loop</label></div><div role="radiogroup" aria-label="Wheel to show"><label><input type="radio" name="wheel" id="cw" checked>Key wheel</label><label><input type="radio" name="wheel" id="sw">Chord wheel</label></div></div><div id="prog" class="row" hidden><select id="pick" aria-label="Progression"></select><button id="play">Play</button></div>
+<div id="types" class="grid" role="group" aria-label="Kind of chord"><button id="t0" aria-pressed="true">Major</button><button id="t1" aria-pressed="false">Minor</button><button id="t2" aria-pressed="false">7</button><button id="t3" aria-pressed="false">maj7</button><button id="t4" aria-pressed="false">m7</button><button id="t5" aria-pressed="false">m7♭5</button><button id="t6" aria-pressed="false">dim</button><button id="t7" aria-pressed="false">dim7</button><button id="t8" aria-pressed="false">aug</button><button id="t9" aria-pressed="false">sus4</button></div><div id="degs" class="grid" role="group" aria-label="Chords of the key" hidden></div><div id="trips" class="grid" role="group" aria-label="Paths around the wheel" hidden></div><div id="extra"><button id="learn2">Tutorial</button><button id="midi" hidden>MIDI</button></div><div id="guide" class="guide"></div><div id="opts" class="row" hidden><div><span id="guide2" class="guide"></span><label><input type="checkbox" id="inkey">In key</label><label><input type="checkbox" id="loop">Loop</label></div><div role="radiogroup" aria-label="Wheel to show"><label><input type="radio" name="wheel" id="cw" checked>Key wheel</label><label><input type="radio" name="wheel" id="sw">Chord wheel</label></div></div><div id="prog" class="row" hidden><select id="pick" aria-label="Progression"></select><button id="play">Play</button></div>
 <div id="foot"><p id="say">Drag the shape to turn it, or tap a note. The root you pick here also sets the key for Key and Paths.</p><label id="again" hidden><input type="checkbox" id="loop2">Loop</label></div>
 <div id="quiz"><p id="qt"></p><button id="qh">Hear a hint</button><button id="qn">Show answer</button><button id="qs">Start quiz</button></div>
 <div id="deck" hidden><b id="now" aria-live="polite"></b><label id="tempo" for="speed" hidden><span>Speed</span><input aria-label="Speed" type="range" id="speed" min="25" max="200" step="5" value="60"><output id="cpm" for="speed">60</output></label></div>
@@ -127,6 +140,7 @@ h1{margin:0;font-size:clamp(30px,5vmin,60px);line-height:1;font-weight:700;white
 </style>
 <section id="k"><svg id="moves" viewBox="0 0 968 46" preserveAspectRatio="none" aria-hidden="true"><path d="M311.14285714285717 42C311.14285714285717 9.25714285714285 242 9.25714285714285 242 34" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"></path><path d="M236 34h12l-6 10z" fill="var(--ink)"></path><path d="M449.42857142857144 42C449.42857142857144 9.25714285714285 380.2857142857143 9.25714285714285 380.2857142857143 34" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"></path><path d="M374.2857142857143 34h12l-6 10z" fill="var(--ink)"></path><circle cx="587.7142857142857" cy="36" r="6" fill="var(--p0)" stroke="var(--ink)" stroke-width="2"></circle></svg><div id="keys" aria-hidden="true"><i id="k53" data-m="53" class="wk" style="left:0%;width:7.142857142857142%"></i><i id="k54" data-m="54" class="bk" style="left:4.214285714285715%;width:4.428571428571428%"></i><i id="k55" data-m="55" class="wk" style="left:7.142857142857142%;width:7.142857142857142%"></i><i id="k56" data-m="56" class="bk" style="left:12.071428571428571%;width:4.428571428571428%"></i><i id="k57" data-m="57" class="wk" style="left:14.285714285714285%;width:7.142857142857142%"></i><i id="k58" data-m="58" class="bk" style="left:19.92857142857143%;width:4.428571428571428%"></i><i id="k59" data-m="59" class="wk" style="left: 21.4286%; width: 7.14286%; background: var(--p1); color: #14182b;">B<small>3rd</small></i><i id="k60" data-m="60" class="wk" style="left: 28.5714%; width: 7.14286%;"></i><i id="k61" data-m="61" class="bk" style="left:32.92857142857143%;width:4.428571428571428%"></i><i id="k62" data-m="62" class="wk" style="left: 35.7143%; width: 7.14286%; background: var(--p2); color: #14182b;">D<small>5th</small></i><i id="k63" data-m="63" class="bk" style="left:41.214285714285715%;width:4.428571428571428%"></i><i id="k64" data-m="64" class="wk" style="left: 42.8571%; width: 7.14286%;"></i><i id="k65" data-m="65" class="wk" style="left:50%;width:7.142857142857142%"></i><i id="k66" data-m="66" class="bk" style="left:54.214285714285715%;width:4.428571428571428%"></i><i id="k67" data-m="67" class="wk" style="left: 57.1429%; width: 7.14286%; background: var(--p0); color: #14182b;">G<small>root</small></i><i id="k68" data-m="68" class="bk" style="left:62.07142857142858%;width:4.428571428571428%"></i><i id="k69" data-m="69" class="wk" style="left:64.28571428571429%;width:7.142857142857142%"></i><i id="k70" data-m="70" class="bk" style="left:69.92857142857143%;width:4.428571428571428%"></i><i id="k71" data-m="71" class="wk" style="left:71.42857142857143%;width:7.142857142857142%"></i><i id="k72" data-m="72" class="wk" style="left:78.57142857142857%;width:7.142857142857142%"></i><i id="k73" data-m="73" class="bk" style="left:82.92857142857143%;width:4.428571428571428%"></i><i id="k74" data-m="74" class="wk" style="left:85.71428571428572%;width:7.142857142857142%"></i><i id="k75" data-m="75" class="bk" style="left:91.21428571428571%;width:4.428571428571428%"></i><i id="k76" data-m="76" class="wk" style="left:92.85714285714286%;width:7.142857142857142%"></i></div></section>
 </main>
+<dialog id="mp" aria-labelledby="mt"><h2 id="mt">MIDI keyboard</h2><p id="ms" role="status"></p><label>Play the sound here<input type="checkbox" id="msound" checked></label><label>Turn the wheel to the chord I play<input type="checkbox" id="mfollow" checked></label><div><button id="mblue" hidden>Bluetooth…</button><button id="mclose">Done</button></div></dialog>
 <section id="tour" aria-label="Tutorial"><div id="tch" role="group" aria-label="Part of the tutorial"></div><button id="tx">Close</button><p id="ttx" aria-live="polite"></p><div id="tft"><button id="tback">Back</button><button id="tagain">Again</button><span id="tn"></span><button id="tnext">Next</button></div></section>
 <script>
 (()=>{
@@ -259,7 +273,7 @@ let right=0,asked=0;
 function ask(t=cur.t){let r;do r=Math.random()*12|0;while(r===cur.r);if(cur.t!==t){const q=quiz;quiz=null;go(cur.r,t);quiz=q}quiz={c:make(r,t),got:[],miss:0,msg:'',done:false};show()}
 function solve(told){const q=quiz;q.done=true;asked++;if(!told&&!q.miss)right++;
   const c=q.c;go(c.r,c.t,cur,told?undefined:[...q.got].sort((a,b)=>a-b));near(c.r);
-  q.msg=`${told?'Here it is':'That’s it'}: ${c.name} is ${c.notes.join(', ')}. Right first time: ${right} of ${asked}.`;show();wake();strike(cur.v)}
+  q.msg=`${told?'Here it is':'That’s it'}: ${c.name} is ${c.notes.join(', ')}. Right first time: ${right} of ${asked}.${q.midi&&!tour?' Let go of the keys for the next one.':''}`;show();wake();if(!q.midi)strike(cur.v)}
 function guess(m){const q=quiz,j=q.c.pcs.indexOf(m%12);
   if(j<0){q.miss++;const k=$('k'+m);k.classList.add('no');setTimeout(()=>k.classList.remove('no'),450);q.msg=`${PLAIN[m%12]} isn’t in it.`}
   else{q.got=q.got.filter(x=>x%12!==m%12).concat(m);const n=q.c.pcs.length-q.got.length;q.msg=n?`${q.c.notes[j]} is right, ${n} to go.`:'';if(!n){setTimeout(()=>quiz===q&&!q.done&&solve(),350)}}
@@ -403,7 +417,7 @@ const mouse=matchMedia('(hover:hover) and (pointer:fine)');
 function halt(){tour?.kill?.();if(tour)tour.kill=null}
 function spotlight(q){document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));if(q)document.querySelectorAll(q).forEach(x=>(x.type==='checkbox'||x.type==='radio'?x.parentNode:x).classList.add('spot'))}
 function goTo(n){halt();const[part,text,at,begin,demo]=STEPS[n],me=tour={n,done:false,part};fresh=false;begin();
-  $('ttx').innerHTML=text.replace('FINE',mouse.matches?'On a computer, the arrow keys turn the shape and the space bar plays the last change.':'You can come back to this tutorial any time.');
+  $('ttx').innerHTML=text.replace('FINE',canMidi?'With the MIDI button, you can connect it and answer on its keys.':mouse.matches?'On a computer, the arrow keys turn the shape and the space bar plays the last change.':'You can come back to this tutorial any time.');
   $('tch').innerHTML=PARTS.map(p=>`<button aria-pressed="${p===part}">${p}</button>`).join('');
   $('tn').textContent=`${n+1} of ${STEPS.length}`;$('tback').disabled=!n;$('tagain').disabled=!demo;$('tnext').textContent=n===STEPS.length-1?'Done':'Next';
   me.at=at;spotlight(at);
@@ -418,6 +432,47 @@ $('tch').onclick=e=>{const b=e.target.closest('button');if(b)goTo(STEPS.findInde
 // touching the page yourself stops the demonstration, and you can carry on from there
 document.querySelector('main').addEventListener('pointerdown',e=>{if(tour&&e.isTrusted)halt()},true);
 addEventListener('keydown',e=>{if(!tour)return;if(e.key==='Escape')tourOff();else if(/^(Arrow|[1-7]$)/.test(e.key))halt()},true);
+
+/* MIDI. Notes come in through midiIn(status, note, velocity): from Web MIDI in Chrome, or from the app (window.chordShapesApp) */
+const held=new Map(),sus=new Set(),opt={sound:true,follow:true};let pedal=false,hearing=0,nexting=0,access=null;
+try{Object.assign(opt,JSON.parse(localStorage.getItem('chordshapes-midi')||'{}'))}catch{}
+$('msound').checked=opt.sound;$('mfollow').checked=opt.follow;
+for(const[i,k]of[['msound','sound'],['mfollow','follow']])$(i).onchange=e=>{opt[k]=e.target.checked;try{localStorage.setItem('chordshapes-midi',JSON.stringify(opt))}catch{}};
+// any key of an 88-key piano, moved by octaves onto the two that are drawn
+const fold=m=>m<LO?LO+mod(m-LO,12):m>HI?HI-mod(HI-m,12):m;
+const marks=()=>{const f=new Set([...held.keys()].map(fold));for(let m=LO;m<=HI;m++)$('k'+m).classList.toggle('held',f.has(m))};
+const let0=v=>{if(!v)return;const t=ac.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.07);v.os.forEach(o=>{try{o.stop(t+.6)}catch{}});live=live.filter(x=>x!==v)};
+function midiIn(st,n,vel){const k=st&240;if((st&15)===9)return; // channel 10 is drum pads
+  if(k===176){if(n===64){pedal=vel>63;if(!pedal){sus.forEach(let0);sus.clear()}}return}
+  if(k===144&&vel){let0(held.get(n));let v=null;if(opt.sound){const t=audio();ring([n],t,9);v=live.at(-1);v.g.gain.setValueAtTime(.25+.75*vel/127,t)}
+    held.set(n,v);marks();clearTimeout(nexting);if(trip)stop();
+    if(quiz&&!quiz.done){quiz.midi=true;guess(fold(n))}else{clearTimeout(hearing);hearing=setTimeout(heard,60)}}
+  else if(k===128||k===144){const v=held.get(n);held.delete(n);marks();if(v)pedal?sus.add(v):let0(v);
+    if(!held.size&&quiz?.done&&quiz.midi&&!tour)nexting=setTimeout(()=>{if(quiz?.done)$('qn').click()},900)}}
+// which of the ten shapes is this? With aug and dim7 every note could be the root, so the lowest one wins. A 7th chord may leave out its 5th
+function which(ms){const have=new Set(ms.map(m=>m%12)),low=Math.min(...ms)%12,roots=[low,...[...have].filter(p=>p!==low)];
+  const fits=(p,iv)=>iv.length===have.size&&iv.every(i=>have.has((p+i)%12));
+  for(const cut of[0,1])for(const p of roots)for(let t=0;t<T.length;t++){const iv=T[t][2];if(cut&&!(t>1&&t<5))continue;if(fits(p,cut?[iv[0],iv[1],iv[3]]:iv))return{r:p*7%12,t}}
+  return null}
+function heard(){const ms=[...held.keys()].sort((a,b)=>a-b);if(!opt.follow||quiz||new Set(ms.map(m=>m%12)).size<3||tour&&!STEPS[tour.n][5])return;
+  const c=which(ms);fresh=false;peekOff();
+  if(!c){if(tab==='shapes')$('say').textContent=`${[...new Set(ms.map(m=>PLAIN[m%12]))].join(', ')}: not one of the ten kinds of chord here.`;return}
+  // draw it the way it was played: one key per note, the highest of each, moved by octaves to fit
+  let v=[...new Map(ms.map(m=>[m%12,m])).values()].sort((a,b)=>a-b);const up=Math.ceil((LO-v[0])/12),dn=Math.ceil((v.at(-1)-HI)/12);v=v.map(m=>m+12*(up>0?up:dn>0?-dn:0));
+  if(v[0]<LO||v.at(-1)>HI)v=undefined;
+  const d=tab==='shapes'?-1:degree(c.r,ring3(c.t));go(c.r,c.t,cur,v,d<0?undefined:degName(d));if(v&&cur.v+''!==v+''){cur.v=v;show()}
+  if(tab==='shapes'){follow();show()}aimAt();wake()}
+function midiPorts(names){$('midi').classList.toggle('live',!!names.length);const app=window.chordShapesApp;
+  $('ms').textContent=names.length?`Connected: ${names.join(', ')}. Play a chord and the wheel turns to it, or answer the quiz on your keys.`
+    :'No keyboard found yet. Connect it by USB and switch it on. It appears here by itself.'+(app==='ios'?' For a wireless one, tap Bluetooth.':app==='mac'?' For a wireless one, open Audio MIDI Setup on this Mac and choose Window > Show Bluetooth.':'')}
+Object.assign(window,{midiIn,midiPorts});
+const plug=()=>{const on=[...access.inputs.values()].filter(i=>i.state==='connected');on.forEach(i=>i.onmidimessage=e=>midiIn(...e.data));midiPorts(on.map(i=>i.name))};
+async function webMidi(){if(access)return plug();$('ms').textContent='Your browser may ask for permission to use MIDI. Choose Allow.';
+  try{access=await navigator.requestMIDIAccess();access.onstatechange=plug;plug()}catch{$('ms').textContent='This page wasn’t allowed to use MIDI. Allow it in the browser’s settings for this site. If the page is shown inside another one, open it in its own tab.'}}
+const canMidi=!!(window.chordShapesApp||navigator.requestMIDIAccess);$('midi').hidden=!canMidi;$('mblue').hidden=window.chordShapesApp!=='ios';
+if(window.chordShapesApp)midiPorts([]);else if(canMidi)navigator.permissions?.query({name:'midi'}).then(p=>p.state==='granted'&&webMidi()).catch(()=>{});
+$('midi').onclick=()=>{audio();$('mp').showModal();if(!window.chordShapesApp)webMidi()};$('mclose').onclick=()=>$('mp').close();
+$('mblue').onclick=()=>{$('mp').close();webkit.messageHandlers.app.postMessage('bluetooth')};
 $('off').remove();
 })();
 </script>
