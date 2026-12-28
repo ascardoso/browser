@@ -4,6 +4,15 @@ A turning wheel that shows how to play any chord. Put the 12 notes in circle of 
 
 It fits on one screen on a phone (upright or sideways), a tablet or a computer.
 
+## Tutorial
+
+Press **Tutorial** for a tour of every mode in 24 short steps. It plays the real wheel and piano, with sound. On a phone, the button is in Chords, under the kinds of chord.
+
+- **Next**, **Back** and **Again** move through it. On larger screens, you can also go straight to Chords, Key, Paths or Quiz.
+- Three steps are for you to do: turn the shape to E♭, find a chord outside the key, and answer a quiz question. They notice when you've done it.
+- Touch the page at any time to stop the demonstration and try things yourself.
+- **Close**, or Esc on a keyboard, ends it and puts your settings back.
+
 ## Chords
 
 - Drag the shape to any root, or tap a note. It plays when you let go.
@@ -55,6 +64,7 @@ Choose one from the menu and press **Play**. It plays in the current key and lig
 | Canon | I V vi iii IV I IV V |
 | Falling fifths | I IV vii° iii vi ii V I |
 | 12-bar blues | I I I I IV IV I I V IV I V, always as 7th chords |
+| Borrowed | I III IV iv, with III and iv from outside the key |
 
 | Minor | Chords |
 |---|---|
@@ -66,6 +76,7 @@ Choose one from the menu and press **Play**. It plays in the current key and lig
 | Jazz | ii° V i |
 | Falling fifths | i iv VII III VI ii° V i |
 | Minor blues | i i i i iv iv i i VI V i i |
+| Borrowed | i III VII IV, with IV from outside the key |
 
 Turn on **7ths** to hear them as 7th chords.
 
