@@ -12,22 +12,33 @@ It fits on one screen on a phone (upright or sideways), a tablet or a computer.
 
 | Colour | Part of the chord |
 |---|---|
-| Orange | Root |
-| Green | 3rd (4th in sus4) |
-| Purple | 5th |
+| Red | Root |
+| Yellow | 3rd (4th in sus4) |
+| Blue | 5th |
 | Turquoise | 7th |
 
-These four colours always mean a part of a chord. Blue, yellow and red are only used for what a chord does in the key.
+These four are only used on single notes, on the wheel and the piano, and they mean the same in all three tabs. The pale colours around the ring belong to the 12 keys.
 
 Above the piano, an arrow is a note that moves and a dot is one that stays. When the two chords have different sizes, a plus is a note to add and a cross is one to lift.
 
-The root and kind you pick here also set the key for the other two tabs. Minor, m7, m7♭5, dim and dim7 set a minor key, and the rest set a major one. The badge and the text above the tabs always show the current key. The badge is orange, like the root. In Key and Paths, the large name just above the piano is the chord playing now.
+The root and kind you pick here also set the key for the other two tabs. Minor, m7, m7♭5, dim and dim7 set a minor key, and the rest set a major one. The badge and the text above the tabs always show the current key. The badge is dark, or white in dark mode. In Key and Paths, the large name just above the piano is the chord playing now.
 
 ## Key
 
 The wheel from [Circle of Fifths](../CircleOfFifths/), with key signatures around the rim and rings of major, minor and diminished chords. The slice at the bottom is marked 6♯/6♭, because F♯ major and G♭ major are the same keys on the piano. Tap any chord to play it, or drag to change key. Switch between major and minor, or turn on 7ths. Going back to Chords, or on to Paths, keeps the key you chose here.
 
-Here the colours show what a chord does in the key: blue is home, yellow is away and red is tension. Chords from outside the key are plum on the piano. In minor, the fifth chord on the buttons is the major V, as in harmonic minor.
+Here each chord has the colour and mark of what it does in the key:
+
+| Colour | Mark | Job |
+|---|---|---|
+| Green | ● | Home |
+| Orange | ○ | Away |
+| Purple | ▲ | Tension |
+| Grey | ◇ | Outside the key |
+
+These four are only used on whole chords: the wheel, the buttons and the name above the piano. The piano keys still show the parts of the chord. So the primary colours are for notes and the secondary ones for chords. The marks are there so that nobody has to rely on colour alone.
+
+In minor, the fifth chord on the buttons is the major V, as in harmonic minor.
 
 ### Progressions
 
