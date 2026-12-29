@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-note Lissajous</title>
+<meta name="claude:search" content="A playable oscilloscope that turns two musical notes into one Lissajous figure. Tap two piano keys or pick an interval, then switch between piano tuning, where the shape slowly turns, and pure tuning, where it holds still. Drag the figure to change phase and pinch it to change the interval. Dark green scope screen with a piano keyboard; a music interval and temperament explorer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06211d;--panel:#0d332d;--rim:#2a5a50;--ink:#eefbf3;--soft:#a9cfc1;--lo:#ff8f70;--hi:#ffd95c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Jost,Futura,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--rim);border-radius:10px;min-height:44px;padding:4px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,#scope:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr)}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#stage{position:relative;overflow:hidden}
+#scope{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#full{position:absolute;right:8px;top:8px;width:44px;padding:0;display:grid;place-items:center}
+</style>
+<div id="stage">
+<canvas id="scope" tabindex="0" role="img" aria-label="The figure two notes draw. Left and right arrows change phase, up and down arrows change the interval."></canvas>
+<button id="full" aria-label="Hide panels"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
+</div>
+<style>
+#side{padding:10px 16px;display:grid;gap:10px;align-content:center;grid-auto-rows:max-content;overflow-y:auto}
+h1{font-size:clamp(26px,4.5vw,40px);line-height:1.05;font-weight:500;margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#ratio{font-size:clamp(26px,4.5vw,40px);line-height:1.05;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+#say{margin:0;color:var(--soft);min-height:2.8em}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#06211d;border-color:var(--ink);font-weight:600}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#chips button{flex:none;font-size:15px}
+#chips button[aria-pressed=true]{border-color:var(--hi);color:var(--hi)}
+#chips span{color:var(--soft);margin-left:5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:6px}
+.opts button{font-size:15px;padding:4px 6px}
+#sound[aria-pressed=true]{background:var(--lo);color:#2a0d04;border-color:var(--lo);font-weight:600}
+</style>
+<section id="side">
+<div class="top"><h1 id="name">Perfect fifth</h1><div id="ratio">3:2</div></div>
+<p id="say" aria-live="polite"></p>
+<div class="seg" role="group" aria-label="Tuning"><button id="piano">Piano tuning</button><button id="pure">Pure tuning</button></div>
+<div id="chips" role="group" aria-label="Interval above the lower note"></div>
+<div class="opts"><button id="sound">Sound</button><button id="tone"></button><button id="ears"></button><button id="speed"></button><button id="midi" hidden>MIDI</button></div>
+</section>
+<style>
+#board{display:flex;gap:6px;padding:0 8px max(8px,env(safe-area-inset-bottom))}
+#board>button{width:44px;padding:0;font-size:22px}
+#keys{position:relative;flex:1;height:clamp(84px,17vh,170px);touch-action:none}
+#keys button{position:absolute;top:0;min-height:0;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font-size:13px;border-radius:0 0 7px 7px;touch-action:none}
+.w{height:100%;background:#eef4ea;color:#23443c;border:1px solid #06211d}
+.b{height:60%;background:#0a1714;color:#fff;border:1px solid #06211d;z-index:1}
+#keys .x{background:var(--lo);color:#2a0d04}#keys .y{background:var(--hi);color:#2b2100}
+.bare{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important}
+.bare #side,.bare #board{display:none}.bare #stage{grid-area:1/1!important}
+@media(min-aspect-ratio:1/1){#app{grid-template:minmax(0,1fr) auto/minmax(0,1.35fr) minmax(280px,1fr)}#board{grid-column:1/3}}
+@media(max-height:480px){#side{gap:6px;align-content:start}#say{min-height:0;font-size:15px}}
+</style>
+<div id="board"><button id="down" aria-label="Octave down">−</button><div id="keys"></div><button id="up" aria-label="Octave up">+</button></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,mod=(n,m)=>((n%m)+m)%m;
+const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],nn=m=>NOTE[m%12]+(Math.floor(m/12)-1);
+const IV=[['Unison',1,1],['Minor second',15,16],['Major second',8,9],['Minor third',5,6],['Major third',4,5],['Perfect fourth',3,4],['Tritone',32,45],['Perfect fifth',2,3],['Minor sixth',5,8],['Major sixth',3,5],['Minor seventh',9,16],['Major seventh',8,15],['Octave',1,2]];
+const gcd=(a,b)=>b?gcd(b,a%b):a,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// a:b for any distance, lower note first
+function ratio(d){let o=0;while(d>12){d-=12;o++}let[n,a,b]=IV[d];b*=2**o;const g=gcd(a,b);return{name:n+(o?` + ${o>1?o+' octaves':'octave'}`:''),a:a/g,b:b/g}}
+
+let set={pure:still,rich:false,split:false,slow:false};
+try{set={...set,...JSON.parse(localStorage.getItem('two-note')||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem('two-note',JSON.stringify(set))}catch{}};
+let pair=[60,67],base=60,on=false,held=[],gate=[1,1];
+let P={},pend=0,slowPsi=0;
+
+// one cycle of the tone; the speaker and the picture both use it
+const N=2048,LUT={};
+const HARM={false:[1],true:[1,.5,.34,.22,.14,.09]};
+for(const k in HARM){let h=HARM[k],t=new Float32Array(N+1),mx=0;const f=i=>h.reduce((s,v,j)=>s+v*Math.sin((j+1)*TAU*i/N),0);
+  for(let i=0;i<=N;i++)mx=Math.max(mx,Math.abs(t[i]=f(i)));for(let i=0;i<=N;i++)t[i]/=mx;HARM[k]=h.map(v=>v/mx);LUT[k]=t}
+
+// Exact phase bookkeeping: every frequency change is a dated segment, given to the oscillators and the drawing alike.
+let ac=null,ox,oy,gx,gy,px,py,out,segs=[{t:performance.now()/1000,x:0,y:0,fx:130,fy:196}];
+const now=()=>ac?ac.currentTime:performance.now()/1000;
+const at=t=>{let s=segs[0];for(const q of segs)if(q.t<=t)s=q;return{x:s.x+TAU*s.fx*(t-s.t),y:s.y+TAU*s.fy*(t-s.t)}};
+function push(t,fx,fy){if(ac)t=Math.round(t*ac.sampleRate)/ac.sampleRate;fx=Math.fround(fx);fy=Math.fround(fy);
+  const l=segs.at(-1);t=Math.max(t,l.t);segs.push({t,x:mod(l.x+TAU*l.fx*(t-l.t),TAU),y:mod(l.y+TAU*l.fy*(t-l.t),TAU),fx,fy});
+  if(ac){ox.frequency.setValueAtTime(fx,t);oy.frequency.setValueAtTime(fy,t)}
+  const n=now();while(segs.length>2&&segs[1].t<n-.5)segs.shift()}
+const psiAt=t=>{const p=at(t);return p.y-P.b/P.a*p.x};
+const next=()=>Math.max(now()+.006,segs.at(-1).t);
+// shift the upper note's phase by running it briefly fast or slow, so nothing clicks
+function nudge(d){const s=next(),T=.025;push(s,P.fx,P.fy+d/TAU/T);push(s+T,P.fx,P.fy)}
+
+function tune(fresh){
+  const[lo,hi]=[Math.min(...pair),Math.max(...pair)],r=ratio(hi-lo);
+  P={...r,lo,hi,one:pair.length<2,fx:440*2**((lo-69)/12)};
+  P.fy=set.pure?P.fx*r.b/r.a:440*2**((hi-69)/12);
+  P.rate=P.fy-P.fx*r.b/r.a;                      // turns of phase per second
+  if(Math.abs(P.rate)<1e-6)P.rate=0;
+  const s=next();push(s,P.fx,P.fy);
+  if(fresh){const open=Math.PI/2*(1+(1-r.b)/r.a),st=TAU/r.a;let d=mod(open-psiAt(s),st);if(d>st/2)d-=st;nudge(d);slowPsi=open}
+  levels();show()}
+
+function audio(){
+  if(ac)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  const keep=psiAt(now());ac=new(window.AudioContext||window.webkitAudioContext)();
+  [ox,oy]=[ac.createOscillator(),ac.createOscillator()];[gx,gy,out]=[ac.createGain(),ac.createGain(),ac.createGain()];
+  [px,py]=[ac.createStereoPanner(),ac.createStereoPanner()];gx.gain.value=gy.gain.value=0;out.gain.value=.5;
+  ox.connect(gx).connect(px).connect(out);oy.connect(gy).connect(py).connect(out);out.connect(ac.destination);wave();
+  const t=Math.ceil((ac.currentTime+.02)*ac.sampleRate)/ac.sampleRate;segs=[{t,x:0,y:0,fx:P.fx,fy:P.fy}];
+  ox.frequency.value=Math.fround(P.fx);oy.frequency.value=Math.fround(P.fy);ox.start(t);oy.start(t);nudge(mod(keep+Math.PI,TAU)-Math.PI)}
+function wave(){if(!ac)return;const h=HARM[set.rich],w=ac.createPeriodicWave(new Float32Array(h.length+1),new Float32Array([0,...h]),{disableNormalization:true});ox.setPeriodicWave(w);oy.setPeriodicWave(w)}
+function levels(){if(!ac)return;const t=ac.currentTime,one=P.one;
+  // low notes need more level to sound as loud
+  const lv=f=>Math.min(1,(200/f)**.35);
+  gx.gain.setTargetAtTime(on&&gate[0]?lv(P.fx):0,t,.02);gy.gain.setTargetAtTime(on&&gate[1]&&!one?lv(P.fy):0,t,.02);
+  const w=one?0:set.split?1:.4;px.pan.setTargetAtTime(-w,t,.02);py.pan.setTargetAtTime(w,t,.02)}
+function play(v){if(v)audio();on=v;v?wake():hush.pause();levels();show()}
+// iOS starts sound only as a finger lifts, not as it lands, so ask again on every lift until it runs.
+// A silent looping clip makes iOS treat this as music, which the silent switch does not mute.
+const hush=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');hush.loop=true;hush.setAttribute('playsinline','');
+let asked=0;
+function wake(){if(!on||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(hush.paused)hush.play().catch(()=>{});
+  clearTimeout(asked);asked=setTimeout(()=>{if(on&&ac.state!=='running')$('say').textContent='Your device is holding the sound back. Tap Stop, then Sound.'},900)}
+for(const x of['touchend','pointerup','click','keydown'])addEventListener(x,wake,true);
+
+function press(m,midi){
+  if(midi){held=held.filter(x=>x!==m);held.push(m);pair=held.slice(-2)}
+  else if(pair.includes(m)&&on){if(pair.length>1)pair=pair.filter(x=>x!==m)}
+  else pair=[...pair.filter(x=>x!==m).slice(-1),m];
+  gate=[1,1];tune(true);if(!on)play(true)}
+function release(m){held=held.filter(x=>x!==m);const lo=Math.min(...pair),hi=Math.max(...pair);gate=[held.includes(lo)?1:0,held.includes(hi)?1:0];levels()}
+function widen(d){const lo=Math.min(...pair),hi=Math.max(...pair),n=Math.max(0,Math.min(24,hi-lo+d));if(n===hi-lo&&pair.length>1)return;pair=[lo,lo+n];gate=[1,1];tune(true)}
+
+function show(){
+  $('name').textContent=P.one?'One note':P.name;$('ratio').textContent=P.one?nn(P.lo):`${P.b}:${P.a}`;
+  const c=(P.hi-P.lo)*100-1200*Math.log2(P.b/P.a),r=Math.abs(P.rate*P.a),two=`${nn(P.lo)} and ${nn(P.hi)}. `;
+  $('say').textContent=P.one?'A note against itself is a circle. Play a second note to bend it.'
+    :set.pure?two+`Exactly ${P.b}:${P.a}, so the shape holds still.`
+    :!r?two+'Piano and pure tuning agree here, so the shape holds still.'
+    :two+`The piano is ${Math.abs(c).toFixed(1)} cents ${c<0?'narrow':'wide'}, so the shape comes round ${r<1?`every ${(1/r).toFixed(1)} seconds`:`${r.toFixed(1)} times a second`}${set.slow?' (shown 10 times slower)':''}.`;
+  const pr=(i,v)=>$(i).setAttribute('aria-pressed',v);pr('piano',!set.pure);pr('pure',set.pure);pr('sound',on);
+  $('sound').textContent=on?'Stop':'Sound';$('tone').textContent=set.rich?'Tone: rich':'Tone: sine';$('ears').textContent=set.split?'Ears: split':'Ears: blend';$('speed').textContent=set.slow?'Turn: slow':'Turn: real';
+  document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',!P.one&&+b.dataset.d===P.hi-P.lo));
+  document.querySelectorAll('#keys button').forEach(k=>{const m=+k.dataset.m;k.classList.toggle('x',m===P.lo);k.classList.toggle('y',!P.one&&m===P.hi&&m!==P.lo);k.textContent=m===P.lo||m===P.hi||m%12===0?nn(m):''})}
+
+function keys(){
+  const box=$('keys'),wide=box.clientWidth>560,n=wide?25:17,ms=[...Array(n).keys()].map(i=>base+i),bl=m=>[1,3,6,8,10].includes(m%12),W=100/ms.filter(m=>!bl(m)).length;let i=0;
+  box.innerHTML=ms.map(m=>bl(m)?`<button class="b" data-m="${m}" aria-label="${nn(m)}" style="left:${i*W-W*.31}%;width:${W*.62}%"></button>`:`<button class="w" data-m="${m}" aria-label="${nn(m)}" style="left:${i++*W}%;width:${W}%"></button>`).join('');show()}
+$('chips').innerHTML=[0,12,7,5,4,3,9,8,6,2,10,11,1].map(d=>`<button data-d="${d}">${IV[d][0].replace('Perfect f','F')}<span>${IV[d][2]}:${IV[d][1]}</span></button>`).join('');
+
+$('keys').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(k)press(+k.dataset.m)});
+$('keys').addEventListener('click',e=>{if(!e.detail&&e.target.dataset.m)press(+e.target.dataset.m)}); // keyboard and screen-reader taps
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=Math.min(...pair);pair=[lo,lo+ +b.dataset.d];gate=[1,1];tune(true);if(!on)play(true)};
+$('piano').onclick=()=>{set.pure=false;slowPsi=psiAt(now());save();tune()};$('pure').onclick=()=>{set.pure=true;save();tune()};
+$('sound').onclick=()=>{gate=[1,1];play(!on)};
+$('tone').onclick=()=>{set.rich=!set.rich;save();wave();show()};
+$('ears').onclick=()=>{set.split=!set.split;save();levels();show()};
+$('speed').onclick=()=>{set.slow=!set.slow;slowPsi=psiAt(now());save();show()};
+$('down').onclick=()=>{base=Math.max(24,base-12);keys()};$('up').onclick=()=>{base=Math.min(84,base+12);keys()};
+$('full').onclick=()=>{const b=$('app').classList.toggle('bare');$('full').setAttribute('aria-label',b?'Show panels':'Hide panels')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)play(false)});
+
+// drag = phase, pinch = interval
+const cv=$('scope'),g=cv.getContext('2d'),pts=new Map();let span=0;
+const dist=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2)span=dist()};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x;p.x=e.clientX;p.y=e.clientY;
+  if(pts.size===1)turn(dx*TAU/P.a/Math.min(cv.clientWidth,cv.clientHeight));
+  else if(pts.size===2){const d=Math.trunc((dist()-span)/26);if(d){span+=d*26;widen(d)}}};
+cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+function turn(d){pend+=d;slowPsi+=d}
+cv.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key],v={ArrowUp:1,ArrowDown:-1}[e.key];if(k)turn(k*Math.PI/18/P.a);else if(v)widen(v);else return;e.preventDefault()};
+
+let D=1,last=0;
+function size(){D=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*D;cv.height=cv.clientHeight*D}
+function frame(ts){
+  const dt=Math.min(.1,(ts-last)/1000);last=ts;const t=now();
+  if(pend&&segs.at(-1).t<=t+.012){nudge(pend);pend=0}
+  slowPsi+=TAU*P.rate*dt/10;
+  const psi=set.slow?slowPsi:psiAt(t),W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=Math.min(W,H)*.4;
+  g.globalCompositeOperation='source-over';g.fillStyle='rgba(6,33,29,.34)';g.fillRect(0,0,W,H);
+  // graticule, as on a scope face
+  g.lineWidth=D;g.strokeStyle='rgba(120,190,170,.10)';g.beginPath();const st=R/4;
+  for(let x=cx%st;x<W;x+=st){g.moveTo(x,0);g.lineTo(x,H)}for(let y=cy%st;y<H;y+=st){g.moveTo(0,y);g.lineTo(W,y)}g.stroke();
+  g.strokeStyle='rgba(120,190,170,.22)';g.beginPath();g.moveTo(cx,0);g.lineTo(cx,H);g.moveTo(0,cy);g.lineTo(W,cy);g.stroke();
+  const L=LUT[set.rich],n=Math.max(360,Math.max(P.a,P.b)*(set.rich?90:48)),w=u=>L[(u-Math.floor(u))*N|0],o=psi/TAU,p=new Path2D;
+  for(let i=0;i<n;i++){const u=i/n,X=cx+R*w(P.a*u),Y=cy-R*w(P.b*u+o);i?p.lineTo(X,Y):p.moveTo(X,Y)}p.closePath();
+  const thin=Math.min(1,6/Math.max(P.a,P.b)+.35);g.lineJoin='round';
+  for(const[lw,c]of[[13,'rgba(110,255,190,.05)'],[6,'rgba(130,255,200,.13)'],[2.2,'#dcffeb']]){g.lineWidth=lw*D*thin;g.strokeStyle=c;g.stroke(p)}
+  // which note pushes which way
+  g.font=`500 ${15*D}px Jost,Futura,sans-serif`;g.textAlign='center';g.fillStyle='#ff8f70';g.fillText('← '+nn(P.lo)+' →',cx,Math.min(H-8*D,cy+R+26*D));
+  if(!P.one){g.save();g.translate(Math.max(16*D,cx-R-14*D),cy);g.rotate(-Math.PI/2);g.fillStyle='#ffd95c';g.fillText('← '+nn(P.hi)+' →',0,0);g.restore()}
+  requestAnimationFrame(frame)}
+
+// MIDI: same entry point as Chord Shapes, so the same app shell can feed it
+function midiIn(st,n,v){const k=st&240;if((st&15)===9)return;if(k===144&&v)press(n,true);else if(k===128||k===144)release(n)}
+window.midiIn=midiIn;
+if(navigator.requestMIDIAccess){$('midi').hidden=false;$('midi').onclick=async()=>{audio();ac.resume();
+  try{const m=await navigator.requestMIDIAccess(),plug=()=>{const i=[...m.inputs.values()].filter(x=>x.state==='connected');i.forEach(x=>x.onmidimessage=e=>midiIn(...e.data));$('midi').textContent=i.length?'MIDI on':'MIDI: no keys';$('say').textContent=i.length?`Connected: ${i.map(x=>x.name).join(', ')}. Play two notes.`:'No keyboard found yet. Connect it by USB and it appears here by itself.'};m.onstatechange=plug;plug()}
+  catch{$('say').textContent='MIDI is not allowed inside this page. Open the downloaded file in Chrome to use your keyboard.'}}}
+
+const ro=new ResizeObserver(size);ro.observe(cv);let kw=0;const ko=new ResizeObserver(()=>{const w=$('keys').clientWidth;if(w&&w>560!==kw){kw=w>560;keys()}});
+tune(true);keys();kw=$('keys').clientWidth>560;ko.observe($('keys'));size();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

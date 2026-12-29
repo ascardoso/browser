@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonic Worlds — Chromatic Mediants</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--ink:#edf1f8;--muted:#a6b0c2;--accent:#9ad7d2;--gold:#e6c78b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29354a 0%,var(--bg) 58%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1000px;margin:auto;padding:34px 20px 60px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:0 0 10px;letter-spacing:-.04em}h2{font-size:1.1rem;margin:0 0 12px}p{color:var(--muted);margin:.3rem 0 1rem}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;font-weight:700}.intro{max-width:700px;margin-bottom:26px}
+.panel{background:linear-gradient(145deg,#20283a,#171c29);border:1px solid #354057;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 35px #0003}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.btn,select{border:1px solid #526078;background:#283247;color:var(--ink);border-radius:11px;padding:11px 15px;font:inherit;cursor:pointer}.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);color:#102022;border-color:var(--accent);font-weight:750}.btn.active{outline:2px solid var(--gold)}label{color:var(--muted);font-size:.9rem}input[type=range]{accent-color:var(--accent);width:130px}
+.progressions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.prog{background:#121825;border:1px solid #354057;border-radius:14px;padding:15px;text-align:left;color:var(--ink);cursor:pointer}.prog:hover,.prog.selected{border-color:var(--accent);background:#1b2933}.prog strong{display:block;font-size:1.05rem}.prog small{color:var(--muted)}
+.chords{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.chord{flex:1;min-width:110px;padding:13px 10px;border-radius:13px;background:#121825;border:1px solid #39455c;text-align:center;transition:.2s}.chord.current{border-color:var(--gold);box-shadow:0 0 0 2px #e6c78b35;transform:translateY(-3px)}.chord b{display:block;font-size:1.45rem}.chord span{font-size:.8rem;color:var(--muted)}
+.note-row{display:flex;gap:7px;flex-wrap:wrap}.note{padding:7px 10px;border-radius:8px;background:#2a354a;color:#dce7ef;font-variant-numeric:tabular-nums}.note.shared{background:#27514f;color:#d8fff7;border:1px solid #438e85}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#438e85;margin-right:6px}
+footer{color:#8995a9;font-size:.85rem;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">A listening laboratory</div>
+  <h1>Harmonic Worlds</h1>
+  <p class="intro">A small sound experiment in chromatic mediants, shared tones, and the cycle of major thirds. Press play, let the chords ring, and listen to the room change around the notes that stay.</p>
+
+  <section class="panel">
+    <h2>Choose a harmonic journey</h2>
+    <div class="progressions" id="progressions">
+      <button class="prog selected" data-prog="cycle"><strong>01 · The major-third cycle</strong><small>C → E → Ab → C<br>Three distant major chords, one symmetrical loop.</small></button>
+      <button class="prog" data-prog="minor"><strong>02 · A darker turn</strong><small>C → Eb → Ab → C<br>Minor-third color, then a broad return.</small></button>
+      <button class="prog" data-prog="tonal"><strong>03 · Homeward motion</strong><small>C → Am → F → C<br>A familiar diatonic contrast.</small></button>
+      <button class="prog" data-prog="surprise"><strong>04 · The color shift</strong><small>C → E → Fm → C<br>A chromatic sidestep into a new shade.</small></button>
+    </div>
+    <div class="controls" style="margin-top:18px">
+      <button class="btn primary" id="play">▶ Play journey</button>
+      <button class="btn" id="stop">■ Stop</button>
+      <label>Tempo <input id="tempo" type="range" min="45" max="110" value="68"><span id="tempoVal">68</span> BPM</label>
+      <label>Voicing <select id="voicing"><option value="block">Warm block chords</option><option value="arpeggio">Slow arpeggio</option></select></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 id="journeyTitle">The major-third cycle</h2>
+    <p id="journeyDesc">Hear the root move upward by major thirds: C to E to Ab, then back to C.</p>
+    <div class="chords" id="chords"></div>
+    <div class="legend"><span><i class="dot"></i>Shared note between neighboring chords</span><span>Notes are shown below each chord.</span></div>
+    <div id="notes" class="note-row" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>What to listen for</h2>
+    <p><b style="color:var(--ink)">The anchor:</b> In C → E, the note E stays put. G rises to G♯, while C slips down to B. A tiny voice-leading shift changes the whole harmonic atmosphere.</p>
+    <p><b style="color:var(--ink)">The symmetry:</b> C, E, and A♭ divide the octave into three equal major thirds. After three steps, you arrive back at the starting pitch class.</p>
+    <p><b style="color:var(--ink)">The contrast:</b> Compare the chromatic journeys with C → Am → F → C. The latter stays inside C major; the others deliberately borrow notes from outside it.</p>
+  </section>
+  <footer>Audio is synthesized in your browser using Web Audio. Sound begins only after you press Play. Headphones recommended; start at a comfortable volume.</footer>
+</main>
+<script>
+const data={
+ cycle:{title:"The major-third cycle",desc:"C → E → A♭ → C. Each root is a major third above the previous one.",chords:[["C","C4","E4","G4"],["E","E4","G#4","B4"],["A♭","Ab3","C4","Eb4"],["C","C4","E4","G4"]]},
+ minor:{title:"A darker turn",desc:"C → E♭ → A♭ → C. A minor-third relationship gives the first shift a different emotional weight.",chords:[["C","C4","E4","G4"],["E♭","Eb4","G4","Bb4"],["A♭","Ab3","C4","Eb4"],["C","C4","E4","G4"]]},
+ tonal:{title:"Homeward motion",desc:"C → A minor → F → C. All four chords are diatonic to C major.",chords:[["C","C4","E4","G4"],["Am","A3","C4","E4"],["F","F3","A3","C4"],["C","C4","E4","G4"]]},
+ surprise:{title:"The color shift",desc:"C → E → F minor → C. The E major chord opens a door; F minor changes the light again.",chords:[["C","C4","E4","G4"],["E","E4","G#4","B4"],["Fm","F3","Ab3","C4"],["C","C4","E4","G4"]]}
+};
+let selected="cycle",ctx=null,master=null,runToken=0,activeTimers=[];
+const $=id=>document.getElementById(id);
+function midi(note){const m=note.match(/^([A-G])(#|b)?(\d)$/);const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]];return 12*(+m[3]+1)+base+(m[2]==="#"?1:m[2]==="b"?-1:0)}
+function freq(note){return 440*Math.pow(2,(midi(note)-69)/12)}
+function render(){
+ const d=data[selected];$("journeyTitle").textContent=d.title;$("journeyDesc").textContent=d.desc;
+ $("chords").innerHTML=d.chords.map((c,i)=>`<div class="chord" id="chord${i}"><b>${c[0]}</b><span>${c.slice(1).join(" · ")}</span></div>`).join("");
+ $("notes").innerHTML="";
+ document.querySelectorAll(".prog").forEach(b=>b.classList.toggle("selected",b.dataset.prog===selected));
+}
+function ensureAudio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.22;master.connect(ctx.destination)}if(ctx.state==="suspended")ctx.resume()}
+function tone(note,start,duration,volume=.12){
+ const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="triangle";osc.frequency.value=freq(note);
+ gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.035);gain.gain.setValueAtTime(volume,start+Math.max(.04,duration-.18));gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+duration+.03);
+}
+async function play(){
+ ensureAudio();const token=++runToken;activeTimers.forEach(clearTimeout);activeTimers=[];
+ const d=data[selected],beat=60/+$("tempo").value,hold=beat*3.2,gap=beat*.45,now=ctx.currentTime+.12;
+ d.chords.forEach((c,i)=>{
+   const start=now+i*(hold+gap),notes=c.slice(1);
+   if($("voicing").value==="arpeggio")notes.forEach((n,j)=>tone(n,start+j*.22,hold-j*.22,.10));
+   else notes.forEach((n,j)=>tone(n,start,hold,j===0?.13:.085));
+   const timer=setTimeout(()=>{if(token!==runToken)return;document.querySelectorAll(".chord").forEach(x=>x.classList.remove("current"));const el=$("chord"+i);if(el)el.classList.add("current");$("notes").innerHTML=notes.map(n=>`<span class="note">${n}</span>`).join("")},Math.max(0,(start-ctx.currentTime)*1000));
+   activeTimers.push(timer);
+ });
+ const endTimer=setTimeout(()=>{if(token!==runToken)return;document.querySelectorAll(".chord").forEach(x=>x.classList.remove("current"))},(d.chords.length*(hold+gap))*1000);
+ activeTimers.push(endTimer);
+}
+$("play").addEventListener("click",play);
+$("stop").addEventListener("click",()=>{runToken++;activeTimers.forEach(clearTimeout);activeTimers=[];if(master&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.0001,ctx.currentTime,.04);setTimeout(()=>{if(master)master.gain.setTargetAtTime(.22,ctx.currentTime,.04)},180)}document.querySelectorAll(".chord").forEach(x=>x.classList.remove("current"))});
+$("tempo").addEventListener("input",e=>$("tempoVal").textContent=e.target.value);
+document.querySelectorAll(".prog").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.prog;render()}));
+render();
+</script>
+</body>
+</html>
